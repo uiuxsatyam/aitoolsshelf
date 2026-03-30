@@ -1731,13 +1731,12 @@ export const TOOLS: Tool[] = [
     screenshots: ['https://picsum.photos/seed/speech1/800/450'],
   },
 ];
-
 export const MARKETPLACE_ITEMS: MarketplaceItem[] = [
   {
     id: 'm1',
     title: 'Osh | Conversion Alchemy',
     description: 'A premium conversion-focused template for high-growth SaaS startups.',
-    price: '$127.00',
+    price: '$99.00',
     category: 'Templates',
     image: 'https://picsum.photos/seed/osh/800/600',
     author: {
@@ -1751,29 +1750,13 @@ export const MARKETPLACE_ITEMS: MarketplaceItem[] = [
   },
   {
     id: 'm2',
-    title: 'HomeQuest',
-    description: 'Modern real estate template with advanced property filtering and search.',
-    price: '$49.00',
-    category: 'Templates',
-    image: 'https://picsum.photos/seed/homequest/800/600',
-    author: {
-      name: 'FramerBite',
-      avatar: 'https://picsum.photos/seed/fb-avatar/100/100'
-    },
-    rating: 4.8,
-    sales: 850,
-    tags: ['Real Estate', 'Framer', 'Modern'],
-    isNew: true,
-  },
-  {
-    id: 'm3',
-    title: 'Untitled UI',
+    title: 'Atomik Design System',
     description: 'The ultimate design system for Figma, used by over 10,000 designers.',
     price: '$129.00',
-    category: 'Assets',
+    category: 'Figma Templates',
     image: 'https://picsum.photos/seed/untitled/800/600',
     author: {
-      name: 'Untitled UI',
+      name: 'DesignStork',
       avatar: 'https://picsum.photos/seed/uui-avatar/100/100'
     },
     rating: 4.9,
@@ -1781,83 +1764,177 @@ export const MARKETPLACE_ITEMS: MarketplaceItem[] = [
     tags: ['Design System', 'Figma', 'UI Kit'],
   },
   {
-    id: 'm4',
-    title: 'Optimize',
-    description: 'Multi-layout SaaS Framer template designed for performance and speed.',
-    price: '$49.00',
-    category: 'Templates',
-    image: 'https://picsum.photos/seed/optimize/800/600',
+    id: 'm3',
+    title: 'Aura UI Kit',
+    description: 'Modern and clean UI kit for mobile and web apps.',
+    price: '$59.00',
+    category: 'UI Kits',
+    image: 'https://picsum.photos/seed/aura/800/600',
     author: {
-      name: 'FramerBite',
-      avatar: 'https://picsum.photos/seed/fb-avatar/100/100'
+      name: 'PixelPerfect',
+      avatar: 'https://picsum.photos/seed/pp-avatar/100/100'
     },
-    rating: 4.7,
-    sales: 2100,
-    tags: ['SaaS', 'Framer', 'Performance'],
+    rating: 4.8,
+    sales: 3200,
+    tags: ['UI Kit', 'Mobile', 'Figma'],
     isNew: true,
   },
   {
-    id: 'm5',
-    title: 'CloudPeak',
-    description: 'Elevate your business with this sleek and modern SaaS template.',
-    price: '$49.00',
-    category: 'Templates',
-    image: 'https://picsum.photos/seed/cloudpeak/800/600',
+    id: 'm4',
+    title: 'Helvetica Pro Pack',
+    description: 'The complete Helvetica family for professional design.',
+    price: '$249.00',
+    category: 'Fonts',
+    image: 'https://picsum.photos/seed/font/800/600',
     author: {
-      name: 'FramerBite',
-      avatar: 'https://picsum.photos/seed/fb-avatar/100/100'
+      name: 'Monotype',
+      avatar: 'https://picsum.photos/seed/m-avatar/100/100'
     },
-    rating: 4.8,
-    sales: 640,
-    tags: ['SaaS', 'Business', 'Framer'],
+    rating: 4.9,
+    sales: 500,
+    tags: ['Typography', 'Pro', 'Classic'],
+  },
+  {
+    id: 'm5',
+    title: 'Abstract 3D Pack',
+    description: 'High-resolution 3D illustrations for your next landing page.',
+    price: '$39.00',
+    category: 'Illustrations',
+    image: 'https://picsum.photos/seed/3d/800/600',
+    author: {
+      name: 'VoxelStudio',
+      avatar: 'https://picsum.photos/seed/vs-avatar/100/100'
+    },
+    rating: 4.7,
+    sales: 1800,
+    tags: ['3D', 'Abstract', 'Web'],
     isNew: true,
   },
   {
     id: 'm6',
-    title: 'Healthpedia',
-    description: 'Medical mobile app UI kit with 30+ screens and design system.',
-    price: '$19.00',
-    category: 'Assets',
-    image: 'https://picsum.photos/seed/health/800/600',
+    title: 'SaaS Pro Template',
+    description: 'Professional SaaS landing page template built with Framer.',
+    price: '$49.00',
+    category: 'Framer Templates',
+    image: 'https://picsum.photos/seed/saaspro/800/600',
     author: {
-      name: 'Nucleus UI',
-      avatar: 'https://picsum.photos/seed/nui-avatar/100/100'
+      name: 'FramerBite',
+      avatar: 'https://picsum.photos/seed/fb-avatar/100/100'
     },
-    rating: 4.9,
-    sales: 3200,
-    tags: ['Medical', 'Mobile', 'UI Kit'],
+    rating: 4.8,
+    sales: 2100,
+    tags: ['SaaS', 'Framer', 'Landing Page'],
   },
   {
     id: 'm7',
-    title: 'SaaS Boilerplate Pro',
-    description: 'The ultimate Next.js and Tailwind CSS boilerplate for your next big idea.',
-    price: '$199.00',
-    category: 'Boilerplates',
-    image: 'https://picsum.photos/seed/boilerplate/800/600',
+    title: 'Humaaan Characters',
+    description: 'Flat illustration pack of diverse people and characters.',
+    price: 'Free',
+    category: 'Illustrations',
+    image: 'https://picsum.photos/seed/humaaan/800/600',
     author: {
-      name: 'DevFlow',
-      avatar: 'https://picsum.photos/seed/df-avatar/100/100'
+      name: 'Pablo Stanley',
+      avatar: 'https://picsum.photos/seed/ps-avatar/100/100'
     },
     rating: 4.9,
-    sales: 450,
-    tags: ['Next.js', 'Tailwind', 'SaaS'],
+    sales: 45000,
+    tags: ['Characters', 'Free', 'Community'],
   },
   {
     id: 'm8',
-    title: 'AI Product Strategy',
-    description: 'Comprehensive course on building and scaling AI-driven products.',
-    price: '$299.00',
-    category: 'Courses',
-    image: 'https://picsum.photos/seed/course/800/600',
+    title: 'Inter Pro Typography',
+    description: 'Enhanced Inter font family with exclusive weights and styles.',
+    price: '$29.00',
+    category: 'Fonts',
+    image: 'https://picsum.photos/seed/inter/800/600',
     author: {
-      name: 'AI Academy',
-      avatar: 'https://picsum.photos/seed/aia-avatar/100/100'
+      name: 'Inter Studio',
+      avatar: 'https://picsum.photos/seed/is-avatar/100/100'
     },
     rating: 4.8,
-    sales: 120,
-    tags: ['AI', 'Strategy', 'Product'],
+    sales: 12000,
+    tags: ['Typography', 'Inter', 'Web'],
   },
+  {
+    id: 'm9',
+    title: 'Modern WordPress Theme',
+    description: 'Fully responsive, SEO-optimized theme for modern blogs and portfolios.',
+    price: '$49.00',
+    category: 'Wordpress Themes',
+    image: 'https://picsum.photos/seed/wp/800/600',
+    author: {
+      name: 'ThemeFlow',
+      avatar: 'https://picsum.photos/seed/tf-avatar/100/100'
+    },
+    rating: 4.9,
+    sales: 850,
+    tags: ['WordPress', 'SEO', 'Responsive'],
+    isNew: true,
+  },
+  {
+    id: 'm10',
+    title: 'Tailwind Mastery Kit',
+    description: 'Comprehensive UI kit built with pure Tailwind CSS and React.',
+    price: '$79.00',
+    category: 'Tailwind UI Kits',
+    image: 'https://picsum.photos/seed/tw/800/600',
+    author: {
+      name: 'TailwindExpert',
+      avatar: 'https://picsum.photos/seed/te-avatar/100/100'
+    },
+    rating: 5.0,
+    sales: 2400,
+    tags: ['Tailwind', 'React', 'UI Kits'],
+    isNew: true,
+  },
+  {
+    id: 'm11',
+    title: 'Nexus Design System',
+    description: 'The most comprehensive design system for enterprise products.',
+    price: '$149.00',
+    category: 'Design Systems',
+    image: 'https://picsum.photos/seed/nexus/800/600',
+    author: {
+      name: 'NexusLab',
+      avatar: 'https://picsum.photos/seed/nl-avatar/100/100'
+    },
+    rating: 4.9,
+    sales: 1100,
+    tags: ['Enterprise', 'Figma', 'System'],
+  },
+  {
+    id: 'm12',
+    title: 'Linear Icon Library',
+    description: '3,000+ pixel-perfect mini icons for web and mobile apps.',
+    price: '$25.00',
+    category: 'Icon Library',
+    image: 'https://picsum.photos/seed/icons/800/600',
+    author: {
+      name: 'Iconic',
+      avatar: 'https://picsum.photos/seed/ic-avatar/100/100'
+    },
+    rating: 4.8,
+    sales: 5600,
+    tags: ['Icons', 'Library', 'SVG'],
+    isNew: true,
+  },
+  {
+    id: 'm13',
+    title: 'SEO Power Plugin',
+    description: 'Automate your SEO optimization with AI-powered keyword analysis.',
+    price: '$39.00',
+    category: 'Plugins',
+    image: 'https://picsum.photos/seed/plugin/800/600',
+    author: {
+      name: 'PluginPro',
+      avatar: 'https://picsum.photos/seed/pp-avatar/100/100'
+    },
+    rating: 4.7,
+    sales: 3100,
+    tags: ['SEO', 'AI', 'WordPress'],
+  }
 ];
+
 
 export const ARTICLES: Article[] = [
   {
@@ -1900,7 +1977,7 @@ export const COLLECTIONS: Collection[] = [
     title: 'Essential AI for Startups',
     description: 'A curated list of AI tools to help your startup scale faster and smarter.',
     toolIds: ['1', '4', '5'],
-    coverImage: '/assets/collections/startup.png',
+    coverImage: '/collections/startup_ai_cover.png',
     toolCount: 12,
     author: {
       name: 'Alex Rivera',
@@ -1913,7 +1990,7 @@ export const COLLECTIONS: Collection[] = [
     title: 'Creative Suite 2.0',
     description: 'The best generative AI tools for designers, artists, and content creators.',
     toolIds: ['2', '3', '6'],
-    coverImage: '/assets/collections/creative.png',
+    coverImage: '/collections/creative_ai_cover.png',
     toolCount: 8,
     author: {
       name: 'Sarah Chen',
@@ -1926,7 +2003,7 @@ export const COLLECTIONS: Collection[] = [
     title: 'Developer Productivity Pack',
     description: 'Turbocharge your coding workflow with these advanced AI assistants.',
     toolIds: ['4', '5'],
-    coverImage: '/assets/collections/dev.png',
+    coverImage: '/collections/dev_ai_cover.png',
     toolCount: 15,
     author: {
       name: 'Marcus Thorne',
@@ -1939,7 +2016,7 @@ export const COLLECTIONS: Collection[] = [
     title: 'Content Marketing Mastery',
     description: 'Everything you need to plan, write, and optimize your content strategy.',
     toolIds: ['1', '5', '6'],
-    coverImage: '/assets/collections/marketing.png',
+    coverImage: '/collections/marketing_ai_cover.png',
     toolCount: 10,
     author: {
       name: 'Elena Gilbert',
@@ -1952,7 +2029,7 @@ export const COLLECTIONS: Collection[] = [
     title: 'UI/UX Design Essentials',
     description: 'The ultimate toolkit for modern interface designers and user experience researchers.',
     toolIds: ['15', '23', '31'],
-    coverImage: '/assets/collections/uiux.png',
+    coverImage: '/collections/uiux_ai_cover.png',
     toolCount: 9,
     author: {
       name: 'David Miller',
@@ -1968,7 +2045,7 @@ export const COUPONS: Coupon[] = [
     toolId: '1',
     toolName: 'Jasper',
     toolLogo: 'https://picsum.photos/seed/jasper/100/100',
-    code: 'TOOLSHELF20',
+    code: 'AITOOLSHELF20',
     discount: '20% OFF',
     description: 'Get 20% off on all annual plans. Valid for new users only.',
     expiryDate: 'Dec 31, 2026',

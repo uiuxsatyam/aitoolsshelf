@@ -44,7 +44,7 @@ export interface MarketplaceItem {
   title: string;
   description: string;
   price: string;
-  category: 'Templates' | 'Boilerplates' | 'Courses' | 'Ebooks' | 'Assets';
+  category: 'Templates' | 'Boilerplates' | 'Courses' | 'Ebooks' | 'Assets' | 'Framer Templates' | 'Figma Templates' | 'UI Kits' | 'Fonts' | 'Illustrations' | 'Wordpress Themes' | 'Tailwind UI Kits' | 'Design Systems' | 'Icon Library' | 'Plugins';
   image: string;
   author: {
     name: string;

@@ -96,9 +96,8 @@ const MarketplacePage: React.FC<{
   setIsSubmitModalOpen: (open: boolean) => void;
   setModalType: (type: 'submission' | 'coupon') => void;
 }> = ({ items, onSelectItem, isSubmitModalOpen, setIsSubmitModalOpen, setModalType }) => {
-  const [activeCategory, setActiveCategory] = useState<string>('Templates');
   const [wishlist, setWishlist] = useState<string[]>([]);
-  const categories = ['Templates', 'Boilerplates', 'Courses', 'Ebooks', 'Assets'];
+  const categories = ['Templates', 'Framer Templates', 'Figma Templates', 'Wordpress Themes', 'Tailwind UI Kits', 'Design Systems', 'Icon Library', 'Plugins', 'UI Kits', 'Fonts', 'Illustrations', 'Boilerplates', 'Courses', 'Ebooks', 'Assets'];
 
   const toggleWishlist = (e: React.MouseEvent, id: string) => {
     e.stopPropagation();
@@ -110,10 +109,6 @@ const MarketplacePage: React.FC<{
   const featuredItems = useMemo(() => {
     return items.slice(0, 3);
   }, [items]);
-
-  const filteredItems = useMemo(() => {
-    return items.filter(item => item.category === activeCategory);
-  }, [activeCategory, items]);
 
   return (
     <div className="space-y-16 pb-20 pt-6">
@@ -133,7 +128,7 @@ const MarketplacePage: React.FC<{
               Premium Marketplace
             </motion.div>
             <h1 className="text-5xl md:text-7xl font-bold font-display text-white tracking-tight leading-none">
-              Elevate your <span className="text-primary">AI Workflow</span>
+              Elevate your <span className="text-primary italic text-accent">AI Workflow</span>
             </h1>
             <p className="text-xl text-text-secondary">
               Discover premium templates, boilerplates, and assets crafted by world-class creators to accelerate your next big idea.
@@ -150,7 +145,7 @@ const MarketplacePage: React.FC<{
                 Submit a Product
               </button>
               <button className="px-8 py-4 rounded-2xl bg-white/5 border border-white/10 text-white font-bold text-sm hover:bg-white/10 transition-all">
-                Browse All
+                Browse Archive
               </button>
             </div>
           </div>
@@ -162,15 +157,16 @@ const MarketplacePage: React.FC<{
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: i * 0.1 }}
-                className="aspect-[4/5] rounded-2xl bg-white/5 border border-white/10 p-4 space-y-4 group/card cursor-pointer"
+                whileHover={{ y: -5 }}
+                className="aspect-[4/5] rounded-2xl bg-white/5 border border-white/10 p-4 space-y-4 group/card cursor-pointer hover:border-primary/30 transition-all"
                 onClick={() => onSelectItem(item)}
               >
-                <div className="aspect-square rounded-xl overflow-hidden">
+                <div className="aspect-square rounded-xl overflow-hidden shadow-2xl">
                   <img src={item.image} className="w-full h-full object-cover group-hover/card:scale-110 transition-transform duration-700" alt="" referrerPolicy="no-referrer" />
                 </div>
                 <div className="space-y-1">
-                  <p className="text-xs font-bold text-primary uppercase tracking-widest">{item.category}</p>
-                  <h3 className="text-sm font-bold text-white line-clamp-1">{item.title}</h3>
+                  <p className="text-[10px] font-bold text-primary uppercase tracking-[0.2em]">{item.category}</p>
+                  <h3 className="text-sm font-bold text-white line-clamp-1 group-hover/card:text-primary transition-colors">{item.title}</h3>
                 </div>
               </motion.div>
             ))}
@@ -178,212 +174,120 @@ const MarketplacePage: React.FC<{
         </div>
       </div>
       
-      {/* Featured Section */}
-      <section className="space-y-8">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
-              <Star className="w-5 h-5 text-primary" />
-            </div>
-            <h2 className="text-3xl font-bold font-display">Featured Excellence</h2>
-          </div>
-          <div className="flex items-center gap-2">
-            <button className="p-2 rounded-lg bg-white/5 border border-white/10 text-text-secondary hover:text-white transition-all">
-              <ArrowLeft className="w-5 h-5" />
-            </button>
-            <button className="p-2 rounded-lg bg-white/5 border border-white/10 text-text-secondary hover:text-white transition-all">
-              <ArrowRight className="w-5 h-5" />
-            </button>
-          </div>
-        </div>
+      {/* Dynamic Sections by Category */}
+      {categories.map((category) => {
+        const categoryItems = items.filter(item => item.category === category);
+        if (categoryItems.length === 0) return null;
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {featuredItems.map((item, idx) => (
-            <motion.div
-              key={item.id}
-              whileHover={{ y: -10 }}
-              className="group cursor-pointer bg-[#0A0A0A] border border-white/5 rounded-[2rem] overflow-hidden hover:border-primary/30 transition-all duration-500"
-              onClick={() => onSelectItem(item)}
-            >
-              <div className="relative aspect-[16/10] overflow-hidden">
-                <img src={item.image} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" alt="" referrerPolicy="no-referrer" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                <div className="absolute top-4 left-4 flex gap-2">
-                  <span className="px-3 py-1 rounded-full bg-black/50 backdrop-blur-md border border-white/10 text-[10px] font-bold text-white uppercase tracking-widest">
-                    Featured
-                  </span>
-                  {item.isNew && (
-                    <span className="px-3 py-1 rounded-full bg-primary/80 backdrop-blur-md text-[10px] font-bold text-white uppercase tracking-widest">
-                      New
-                    </span>
-                  )}
-                </div>
-                <button 
-                  onClick={(e) => toggleWishlist(e, item.id)}
-                  className={`absolute top-4 right-4 w-10 h-10 rounded-full flex items-center justify-center backdrop-blur-md border border-white/10 transition-all ${
-                    wishlist.includes(item.id) ? 'bg-red-500 text-white border-red-500' : 'bg-black/50 text-white hover:bg-white hover:text-black'
-                  }`}
-                >
-                  <Heart className={`w-5 h-5 ${wishlist.includes(item.id) ? 'fill-current' : ''}`} />
-                </button>
-              </div>
-              <div className="p-8 space-y-4">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-primary uppercase tracking-[0.2em]">{item.category}</span>
-                  <div className="flex items-center gap-1 text-accent">
-                    <Star className="w-3 h-3 fill-current" />
-                    <span className="text-xs font-bold">{item.rating}</span>
-                  </div>
-                </div>
-                <h3 className="text-2xl font-bold text-white group-hover:text-primary transition-colors leading-tight">{item.title}</h3>
-                <div className="flex items-center justify-between pt-4 border-t border-white/5">
-                  <div className="flex items-center gap-3">
-                    <img src={item.author.avatar} className="w-8 h-8 rounded-full border border-white/10" alt="" referrerPolicy="no-referrer" />
-                    <span className="text-sm text-text-secondary font-medium">{item.author.name}</span>
-                  </div>
-                  <span className="text-xl font-bold text-white">{item.price}</span>
-                </div>
-              </div>
-            </motion.div>
-          ))}
-        </div>
-      </section>
-
-      {/* Browse Section */}
-      <section className="space-y-10">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-          <div className="space-y-2">
-            <h2 className="text-3xl font-bold font-display">Browse Marketplace</h2>
-            <p className="text-text-secondary">Filter by category to find exactly what you need.</p>
-          </div>
-          <div className="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar">
-            {categories.map(cat => (
-              <button
-                key={cat}
-                onClick={() => setActiveCategory(cat)}
-                className={`px-6 py-2.5 rounded-xl text-sm font-bold transition-all duration-300 border whitespace-nowrap ${
-                  activeCategory === cat 
-                    ? 'bg-white text-black border-white shadow-[0_0_20px_rgba(255,255,255,0.2)]' 
-                    : 'bg-white/5 text-text-secondary border-white/10 hover:bg-white/10'
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {filteredItems.map((item, idx) => (
-            <motion.div
-              key={item.id}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: idx * 0.05 }}
-              className="group cursor-pointer space-y-5"
-              onClick={() => onSelectItem(item)}
-            >
-              <div className="relative aspect-[4/3] rounded-[2rem] overflow-hidden border border-white/5 group-hover:border-primary/30 transition-all duration-500">
-                <img 
-                  src={item.image} 
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" 
-                  alt={item.title} 
-                  referrerPolicy="no-referrer" 
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                <button 
-                  onClick={(e) => toggleWishlist(e, item.id)}
-                  className={`absolute top-4 right-4 w-10 h-10 rounded-full flex items-center justify-center backdrop-blur-md border border-white/10 transition-all ${
-                    wishlist.includes(item.id) ? 'bg-red-500 text-white border-red-500' : 'bg-black/50 text-white hover:bg-white hover:text-black'
-                  }`}
-                >
-                  <Heart className={`w-5 h-5 ${wishlist.includes(item.id) ? 'fill-current' : ''}`} />
-                </button>
-                {item.isNew && (
-                  <div className="absolute top-4 left-4 px-3 py-1 rounded-full bg-primary/80 backdrop-blur-md text-[10px] font-bold text-white uppercase tracking-widest">
-                    NEW
-                  </div>
-                )}
-                <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between opacity-0 group-hover:opacity-100 transition-all duration-500 translate-y-4 group-hover:translate-y-0">
-                  <div className="flex items-center gap-2">
-                    <div className="flex items-center gap-1 text-accent bg-black/50 backdrop-blur-md px-2 py-1 rounded-lg border border-white/10">
-                      <Star className="w-3 h-3 fill-current" />
-                      <span className="text-[10px] font-bold">{item.rating}</span>
-                    </div>
-                    <div className="text-[10px] font-bold text-white bg-black/50 backdrop-blur-md px-2 py-1 rounded-lg border border-white/10 uppercase tracking-widest">
-                      {item.sales} Sales
-                    </div>
-                  </div>
-                  <div className="bg-white text-black px-3 py-1 rounded-lg text-[10px] font-bold uppercase tracking-widest">
-                    View Details
-                  </div>
-                </div>
-              </div>
-              <div className="px-2 space-y-3">
-                <div className="flex items-start justify-between gap-4">
-                  <h3 className="text-xl font-bold text-white group-hover:text-primary transition-colors line-clamp-1">{item.title}</h3>
-                  <span className="text-xl font-bold text-white whitespace-nowrap">{item.price}</span>
-                </div>
+        return (
+          <section key={category} className="space-y-10 group">
+            <div className="flex items-center justify-between border-b border-white/5 pb-6">
+              <div className="space-y-1">
                 <div className="flex items-center gap-3">
-                  <img src={item.author.avatar} className="w-6 h-6 rounded-full border border-white/10" alt="" referrerPolicy="no-referrer" />
-                  <span className="text-sm text-text-secondary font-medium">{item.author.name}</span>
+                  <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
+                    <Layers className="w-4 h-4 text-primary" />
+                  </div>
+                  <h2 className="text-3xl font-bold font-display text-white tracking-tight">{category}</h2>
                 </div>
+                <p className="text-text-secondary text-sm ml-11">The best curated {category.toLowerCase()} for your projects.</p>
               </div>
-            </motion.div>
-          ))}
-        </div>
-
-        <div className="flex justify-center pt-8">
-          <button className="px-12 py-4 rounded-2xl bg-white/5 border border-white/10 text-white font-bold text-sm hover:bg-white/10 transition-all flex items-center gap-2">
-            Load More Products <ChevronDown className="w-4 h-4" />
-          </button>
-        </div>
-      </section>
-
-      {/* Notion Templates Section */}
-      <section className="pt-16 border-t border-white/5 space-y-10">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center">
-              <FileText className="w-5 h-5 text-white" />
+              <button 
+                className="group/more flex items-center gap-2 text-sm font-bold text-text-secondary hover:text-white transition-colors"
+                onClick={() => {}} // Could link to a category-specific page
+              >
+                View all <ArrowRight className="w-4 h-4 group-hover/more:translate-x-1 transition-transform" />
+              </button>
             </div>
-            <h2 className="text-2xl font-bold font-display">Notion Templates</h2>
-          </div>
-          <button className="text-sm font-bold text-text-secondary hover:text-white flex items-center gap-2 transition-colors">
-            Notion Library <ArrowRight className="w-4 h-4" />
-          </button>
-        </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {[1, 2, 3, 4].map((_, i) => (
-            <motion.div
-              key={i}
-              whileHover={{ y: -8 }}
-              className="group cursor-pointer bg-white/[0.02] border border-white/5 rounded-3xl overflow-hidden hover:border-primary/30 transition-all"
-            >
-              <div className="aspect-video relative overflow-hidden">
-                <img 
-                  src={`https://picsum.photos/seed/notion-${i}/800/600`} 
-                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" 
-                  alt="" 
-                  referrerPolicy="no-referrer" 
-                />
-              </div>
-              <div className="p-6 space-y-2">
-                <h4 className="font-bold text-white group-hover:text-primary transition-colors">Ultimate Life Planner</h4>
-                <p className="text-xs text-text-secondary line-clamp-1">The only Notion template you'll ever need.</p>
-              </div>
-            </motion.div>
-          ))}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+              {categoryItems.slice(0, 4).map((item, idx) => (
+                <motion.div
+                  key={item.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: idx * 0.05 }}
+                  whileHover={{ y: -8 }}
+                  className="group/item cursor-pointer space-y-4"
+                  onClick={() => onSelectItem(item)}
+                >
+                  <div className="relative aspect-[4/3] rounded-[2rem] overflow-hidden border border-white/5 group-hover/item:border-primary/30 transition-all duration-500 shadow-xl bg-card shimmer">
+                    <img 
+                      src={item.image} 
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover/item:scale-105 relative z-10" 
+                      alt={item.title} 
+                      referrerPolicy="no-referrer" 
+                      onLoad={(e) => e.currentTarget.parentElement?.classList.remove('shimmer')}
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover/item:opacity-100 transition-opacity duration-500" />
+                    
+                    <button 
+                      onClick={(e) => toggleWishlist(e, item.id)}
+                      className={`absolute top-4 right-4 w-9 h-9 rounded-full flex items-center justify-center backdrop-blur-md border border-white/10 transition-all ${
+                        wishlist.includes(item.id) ? 'bg-red-500 text-white border-red-500' : 'bg-black/50 text-white hover:bg-white hover:text-black'
+                      }`}
+                    >
+                      <Heart className={`w-4 h-4 ${wishlist.includes(item.id) ? 'fill-current' : ''}`} />
+                    </button>
+
+                    {item.isNew && (
+                      <div className="absolute top-4 left-4 px-3 py-1 rounded-full bg-primary/90 backdrop-blur-md text-[9px] font-bold text-white uppercase tracking-widest shadow-lg">
+                        NEW
+                      </div>
+                    )}
+
+                    <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between opacity-0 group-hover/item:opacity-100 transition-all duration-500 translate-y-4 group-hover/item:translate-y-0">
+                      <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-1 text-accent bg-black/60 backdrop-blur-md px-2 py-1 rounded-lg border border-white/10">
+                          <Star className="w-3 h-3 fill-current" />
+                          <span className="text-[10px] font-bold">{item.rating}</span>
+                        </div>
+                      </div>
+                      <div className="bg-white text-black px-3 py-1 rounded-lg text-[9px] font-bold uppercase tracking-widest shadow-xl">
+                        Explore
+                      </div>
+                    </div>
+                  </div>
+                  <div className="px-1 space-y-2">
+                    <div className="flex items-start justify-between gap-4">
+                      <h3 className="text-lg font-bold text-white group-hover/item:text-primary transition-colors line-clamp-1">{item.title}</h3>
+                      <span className="text-sm font-bold text-text-secondary whitespace-nowrap">{item.price}</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <img src={item.author.avatar} className="w-5 h-5 rounded-full border border-white/10" alt="" referrerPolicy="no-referrer" />
+                        <span className="text-xs text-text-secondary font-medium group-hover/item:text-white transition-colors">{item.author.name}</span>
+                      </div>
+                      <span className="text-[10px] font-bold text-text-secondary/60 uppercase tracking-widest">{item.sales} Sales</span>
+                    </div>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          </section>
+        );
+      })}
+
+      {/* Suggestion Section */}
+      <section className="relative p-12 rounded-[3.5rem] bg-gradient-to-br from-primary/10 via-card to-secondary/10 border border-white/5 overflow-hidden text-center space-y-8">
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-64 h-64 bg-primary/20 blur-[80px] rounded-full -mt-32" />
+        <div className="space-y-4 relative z-10">
+          <h2 className="text-4xl font-bold font-display text-white italic">Can't find what you're looking for?</h2>
+          <p className="text-xl text-text-secondary max-w-2xl mx-auto italic opacity-80">We're constantly adding new premium assets. Let us know what you need and we'll hunt it down for you.</p>
         </div>
+        <button className="relative z-10 px-10 py-5 rounded-2xl bg-white text-black font-bold text-lg hover:scale-105 active:scale-95 transition-all shadow-2xl">
+          Request a Template
+        </button>
       </section>
     </div>
   );
 };
 
 const ArticlesPage: React.FC<{ articles: Article[]; onSelectArticle: (article: Article) => void }> = ({ articles, onSelectArticle }) => {
+  const topPicks = articles.slice(0, 2);
+  const latestArticles = articles.slice(2);
+
   return (
-    <div className="space-y-16 pb-20">
+    <div className="space-y-16 pb-20 pt-6">
       <header className="text-center max-w-3xl mx-auto py-12">
         <motion.div
           initial={{ opacity: 0, scale: 0.9 }}
@@ -397,44 +301,99 @@ const ArticlesPage: React.FC<{ articles: Article[]; onSelectArticle: (article: A
         <p className="text-xl text-text-secondary">Deep dives into technology, tutorials, and the future of artificial intelligence.</p>
       </header>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
-        {articles.map((article, idx) => (
-          <motion.div
-            key={article.id}
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: idx * 0.1 }}
-            onClick={() => onSelectArticle(article)}
-            className="group cursor-pointer"
-          >
-            <div className="relative aspect-[16/9] rounded-[2.5rem] overflow-hidden mb-8 border border-white/5">
-              <img src={article.image} className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" alt={article.title} referrerPolicy="no-referrer" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-60 group-hover:opacity-40 transition-opacity" />
-              <div className="absolute top-6 left-6">
-                <span className="px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-xs font-bold text-white uppercase tracking-widest">
-                  {article.category}
-                </span>
-              </div>
+      {/* Top Picks Section */}
+      {topPicks.length > 0 && (
+        <section className="space-y-8">
+          <div className="flex items-center gap-3 border-b border-white/5 pb-4">
+            <div className="w-8 h-8 rounded-lg bg-orange-500/10 flex items-center justify-center">
+              <Star className="text-orange-500 w-4 h-4" />
             </div>
-            <div className="px-4">
-              <div className="flex items-center gap-4 text-sm text-text-secondary mb-4">
-                <span className="flex items-center gap-1.5"><Calendar className="w-4 h-4" /> {article.date}</span>
-                <span className="w-1 h-1 rounded-full bg-white/20" />
-                <span className="flex items-center gap-1.5"><Clock className="w-4 h-4" /> {article.readTime}</span>
-              </div>
-              <h2 className="text-3xl font-bold text-white mb-4 group-hover:text-secondary transition-colors leading-tight">{article.title}</h2>
-              <p className="text-lg text-text-secondary line-clamp-2 mb-6 leading-relaxed">{article.subtitle}</p>
-              <div className="flex items-center gap-3">
-                <img src={article.author.avatar} className="w-10 h-10 rounded-full border border-white/10" alt="" referrerPolicy="no-referrer" />
-                <div>
-                  <p className="text-sm font-bold text-white">{article.author.name}</p>
-                  <p className="text-xs text-text-secondary">{article.author.role}</p>
+            <h2 className="text-3xl font-bold font-display text-white">Top Picks of the Week</h2>
+          </div>
+          
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
+            {topPicks.map((article, idx) => (
+              <motion.div
+                key={article.id}
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: idx * 0.1 }}
+                onClick={() => onSelectArticle(article)}
+                className="group cursor-pointer relative rounded-[2.5rem] overflow-hidden border border-white/10 hover:border-orange-500/30 transition-all duration-500 shadow-2xl"
+              >
+                <div className="aspect-[16/10]">
+                  <img src={article.image} className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" alt={article.title} referrerPolicy="no-referrer" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#050505] via-[#050505]/40 to-transparent" />
+                  <div className="absolute top-6 left-6 flex gap-2">
+                     <span className="px-4 py-1.5 rounded-full bg-orange-500 text-xs font-bold text-white uppercase tracking-widest shadow-lg">Featured</span>
+                     <span className="px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-xs font-bold text-white uppercase tracking-widest">{article.category}</span>
+                  </div>
+                  
+                  <div className="absolute bottom-0 left-0 right-0 p-8 space-y-4">
+                    <h2 className="text-2xl md:text-3xl font-bold text-white group-hover:text-orange-400 transition-colors leading-tight">{article.title}</h2>
+                    <p className="text-text-secondary line-clamp-2 leading-relaxed">{article.subtitle}</p>
+                    <div className="flex items-center justify-between pt-4 border-t border-white/10">
+                      <div className="flex items-center gap-3">
+                        <img src={article.author.avatar} className="w-8 h-8 rounded-full" alt="" referrerPolicy="no-referrer" />
+                        <p className="text-sm font-bold text-white">{article.author.name}</p>
+                      </div>
+                      <span className="text-xs text-text-secondary flex items-center gap-1.5"><Clock className="w-4 h-4" /> {article.readTime}</span>
+                    </div>
+                  </div>
                 </div>
-              </div>
+              </motion.div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Latest Articles Section */}
+      {latestArticles.length > 0 && (
+        <section className="space-y-8 pt-8">
+          <div className="flex items-center gap-3 border-b border-white/5 pb-4">
+            <div className="w-8 h-8 rounded-lg bg-secondary/10 flex items-center justify-center">
+              <FileText className="text-secondary w-4 h-4" />
             </div>
-          </motion.div>
-        ))}
-      </div>
+            <h2 className="text-3xl font-bold font-display text-white">Latest Insights</h2>
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {latestArticles.map((article, idx) => (
+              <motion.div
+                key={article.id}
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: idx * 0.1 }}
+                onClick={() => onSelectArticle(article)}
+                className="group cursor-pointer bg-card rounded-[2rem] border border-white/5 overflow-hidden hover:border-secondary/30 transition-all duration-500 shadow-xl"
+              >
+                <div className="relative aspect-[16/9] overflow-hidden">
+                  <img src={article.image} className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" alt={article.title} referrerPolicy="no-referrer" />
+                  <div className="absolute top-4 left-4">
+                    <span className="px-3 py-1 rounded-full bg-black/50 backdrop-blur-md border border-white/20 text-[10px] font-bold text-white uppercase tracking-widest">
+                      {article.category}
+                    </span>
+                  </div>
+                </div>
+                <div className="p-6 space-y-4">
+                  <div className="flex items-center gap-4 text-xs text-text-secondary">
+                    <span className="flex items-center gap-1.5"><Calendar className="w-3 h-3" /> {article.date}</span>
+                    <span className="w-1 h-1 rounded-full bg-white/20" />
+                    <span className="flex items-center gap-1.5"><Clock className="w-3 h-3" /> {article.readTime}</span>
+                  </div>
+                  <h3 className="text-xl font-bold text-white group-hover:text-secondary transition-colors leading-snug line-clamp-2">{article.title}</h3>
+                  <div className="flex items-center gap-3 pt-4 border-t border-white/5">
+                    <img src={article.author.avatar} className="w-6 h-6 rounded-full" alt="" referrerPolicy="no-referrer" />
+                    <div>
+                      <p className="text-[11px] font-bold text-white">{article.author.name}</p>
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 };
@@ -516,7 +475,7 @@ const AIAssistant: React.FC<{ isOpen: boolean; onClose: () => void; tools: Tool[
   const [messages, setMessages] = useState<{ role: 'user' | 'assistant'; content: string; chips?: string[] }[]>([
     { 
       role: 'assistant', 
-      content: "Hello! I'm your ToolShelf concierge. How can I help you today?",
+      content: "Hello! I'm your AIToolShelf concierge. How can I help you today?",
       chips: ["Special Offers", "Design Tools", "Content Creation", "New Stacks"]
     }
   ]);
@@ -543,7 +502,7 @@ const AIAssistant: React.FC<{ isOpen: boolean; onClose: () => void; tools: Tool[
         model: "gemini-1.5-flash",
         contents: [{
           role: "user",
-          parts: [{ text: `You are an AI assistant for "ToolShelf", a directory of AI tools. 
+          parts: [{ text: `You are an AI assistant for "AIToolShelf", a directory of AI tools. 
             Here is the list of available tools in our directory: ${JSON.stringify(tools.slice(0, 50).map(t => ({ name: t.name, category: t.category, tagline: t.tagline, tags: t.tags })))}.
             
             User asks: ${userMessage}
@@ -581,7 +540,7 @@ const AIAssistant: React.FC<{ isOpen: boolean; onClose: () => void; tools: Tool[
             className="fixed bottom-8 right-8 w-full max-w-[420px] h-[720px] bg-[#0A0A0A]/95 backdrop-blur-3xl rounded-[2.5rem] z-[110] shadow-[0_20px_60px_-15px_rgba(0,0,0,0.7)] flex flex-col overflow-hidden border border-white/10"
           >
             {/* Header */}
-            <div className="bg-gradient-to-r from-blue-600 to-purple-600 p-8 pb-10 relative overflow-hidden shrink-0">
+            <div className="bg-gradient-to-r from-orange-500 to-orange-600 p-8 pb-10 relative overflow-hidden shrink-0">
               <div className="absolute top-0 right-0 p-6 flex gap-4 text-white/60">
                 <button className="hover:text-white transition-colors"><MoreHorizontal className="w-5 h-5" /></button>
                 <button onClick={onClose} className="hover:text-white transition-colors"><Minus className="w-5 h-5" /></button>
@@ -593,13 +552,13 @@ const AIAssistant: React.FC<{ isOpen: boolean; onClose: () => void; tools: Tool[
                   </div>
                 </div>
                 <div className="text-left">
-                  <h3 className="text-2xl font-bold text-white tracking-tight">ToolShelf</h3>
-                  <p className="text-blue-100 text-sm font-medium opacity-80">You can ask me anything</p>
+                  <h3 className="text-2xl font-bold text-white tracking-tight">AIToolShelf</h3>
+                  <p className="text-orange-100 text-sm font-medium opacity-80">You can ask me anything</p>
                 </div>
               </div>
               {/* Decorative Blur Elements */}
               <div className="absolute -bottom-10 -left-10 w-40 h-40 bg-white/10 blur-3xl rounded-full" />
-              <div className="absolute -top-10 -right-10 w-40 h-40 bg-purple-400/20 blur-3xl rounded-full" />
+              <div className="absolute -top-10 -right-10 w-40 h-40 bg-orange-400/20 blur-3xl rounded-full" />
             </div>
 
             {/* Chat Area */}
@@ -615,11 +574,11 @@ const AIAssistant: React.FC<{ isOpen: boolean; onClose: () => void; tools: Tool[
                     className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start items-start gap-4'}`}
                   >
                     {msg.role === 'assistant' && (
-                      <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center shrink-0 shadow-lg text-[10px] text-white font-bold tracking-tighter">TS</div>
+                      <div className="w-8 h-8 rounded-full bg-orange-500 flex items-center justify-center shrink-0 shadow-lg text-[10px] text-white font-bold tracking-tighter">TS</div>
                     )}
                     <div className={`max-w-[82%] px-6 py-4 text-sm leading-relaxed shadow-sm ${
                       msg.role === 'user' 
-                        ? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-[2rem] rounded-tr-none' 
+                        ? 'bg-orange-500 text-white rounded-[2rem] rounded-tr-none' 
                         : 'bg-white/5 border border-white/10 text-gray-200 backdrop-blur-sm rounded-[2rem] rounded-tl-none font-medium'
                     }`}>
                       {msg.content}
@@ -631,7 +590,7 @@ const AIAssistant: React.FC<{ isOpen: boolean; onClose: () => void; tools: Tool[
                         <button
                           key={chip}
                           onClick={() => handleSend(chip)}
-                          className="px-5 py-2 rounded-full border border-white/10 bg-white/5 text-[11px] font-bold text-blue-400 shadow-sm hover:bg-blue-600 hover:text-white hover:border-blue-600 transition-all active:scale-95"
+                          className="px-5 py-2 rounded-full border border-white/10 bg-white/5 text-[11px] font-bold text-orange-400 shadow-sm hover:bg-orange-500 hover:text-white hover:border-orange-500 transition-all active:scale-95"
                         >
                           {chip}
                         </button>
@@ -642,11 +601,11 @@ const AIAssistant: React.FC<{ isOpen: boolean; onClose: () => void; tools: Tool[
               ))}
               {isLoading && (
                 <div className="flex justify-start items-center gap-4">
-                  <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center shrink-0 shadow-lg text-[10px] text-white font-bold tracking-tighter">TS</div>
+                  <div className="w-8 h-8 rounded-full bg-orange-500 flex items-center justify-center shrink-0 shadow-lg text-[10px] text-white font-bold tracking-tighter">TS</div>
                   <div className="bg-white/5 border border-white/10 px-6 py-4 rounded-[2rem] rounded-tl-none flex gap-1.5 shadow-sm">
-                    <div className="w-1.5 h-1.5 bg-blue-400 rounded-full animate-bounce" />
-                    <div className="w-1.5 h-1.5 bg-blue-500 rounded-full animate-bounce [animation-delay:0.2s]" />
-                    <div className="w-1.5 h-1.5 bg-blue-600 rounded-full animate-bounce [animation-delay:0.4s]" />
+                    <div className="w-1.5 h-1.5 bg-orange-400 rounded-full animate-bounce" />
+                    <div className="w-1.5 h-1.5 bg-orange-500 rounded-full animate-bounce [animation-delay:0.2s]" />
+                    <div className="w-1.5 h-1.5 bg-orange-600 rounded-full animate-bounce [animation-delay:0.4s]" />
                   </div>
                 </div>
               )}
@@ -657,7 +616,7 @@ const AIAssistant: React.FC<{ isOpen: boolean; onClose: () => void; tools: Tool[
               <div className="relative flex items-center gap-4">
                 <div className="flex-1 relative group">
                   <div className="absolute inset-y-0 left-0 pl-1 border-r border-white/10 flex items-center justify-center w-10">
-                    <div className="w-5 h-5 border-2 border-white/20 rounded-sm rotate-45 transform transition-colors group-focus-within:border-blue-500" />
+                    <div className="w-5 h-5 border-2 border-white/20 rounded-sm rotate-45 transform transition-colors group-focus-within:border-orange-500" />
                   </div>
                   <input
                     type="text"
@@ -669,12 +628,12 @@ const AIAssistant: React.FC<{ isOpen: boolean; onClose: () => void; tools: Tool[
                   />
                 </div>
                 <div className="flex items-center gap-4">
-                  <button className="text-gray-500 hover:text-blue-400 transition-colors"><Smile className="w-6 h-6" /></button>
-                  <button className="text-gray-500 hover:text-blue-400 transition-colors"><Paperclip className="w-6 h-6" /></button>
+                  <button className="text-gray-500 hover:text-orange-400 transition-colors"><Smile className="w-6 h-6" /></button>
+                  <button className="text-gray-500 hover:text-orange-400 transition-colors"><Paperclip className="w-6 h-6" /></button>
                   <button
                     onClick={() => handleSend()}
                     disabled={isLoading || !input.trim()}
-                    className="w-12 h-12 rounded-full bg-gradient-to-br from-blue-600 to-purple-600 text-white flex items-center justify-center hover:shadow-xl hover:shadow-blue-500/20 transition-all disabled:opacity-30 disabled:grayscale group active:scale-90"
+                    className="w-12 h-12 rounded-full bg-orange-500 text-white flex items-center justify-center hover:shadow-xl hover:shadow-orange-500/20 transition-all disabled:opacity-30 disabled:grayscale group active:scale-90"
                   >
                     <ArrowUp className="w-6 h-6 transition-transform group-hover:-translate-y-0.5" />
                   </button>
@@ -752,6 +711,13 @@ const App: React.FC = () => {
     return () => scrollArea?.removeEventListener('scroll', handleScroll);
   }, []);
 
+  // Reset scroll on navigation
+  useEffect(() => {
+    if (mainScrollRef.current) {
+      mainScrollRef.current.scrollTo(0, 0);
+    }
+  }, [view, selectedCategory, selectedTool, selectedCollection, selectedArticle, selectedMarketplaceItem]);
+
   const filteredTools = useMemo(() => {
     return tools.filter(tool => {
       const name = tool.name || '';
@@ -765,7 +731,13 @@ const App: React.FC = () => {
     });
   }, [searchQuery, selectedCategory, tools]);
 
-  const featuredTools = useMemo(() => tools.filter(t => t.isFeatured), [tools]);
+  const featuredTools = useMemo(() => {
+    const featured = tools.filter(t => t.isFeatured);
+    if (selectedCategory) {
+      return featured.filter(tool => tool.category === selectedCategory);
+    }
+    return featured;
+  }, [tools, selectedCategory]);
 
   return (
     <div className="flex h-screen bg-background overflow-hidden font-sans">
@@ -789,7 +761,7 @@ const App: React.FC = () => {
                 </div>
               </div>
               <div className="text-center space-y-2">
-                <h3 className="text-xl font-bold text-white font-display">Initializing ToolShelf</h3>
+                <h3 className="text-xl font-bold text-white font-display">Initializing AIToolShelf</h3>
                 <p className="text-text-secondary">Fetching the latest AI tools from the cloud...</p>
               </div>
             </div>
@@ -809,15 +781,15 @@ const App: React.FC = () => {
             onClick={() => {setView('explore'); setSelectedTool(null); setSelectedCategory(null); setSelectedCollection(null); setSelectedArticle(null);}}
           >
             <div className="relative w-12 h-12 flex items-center justify-center">
-              <div className="absolute inset-0 bg-gradient-to-tr from-primary via-secondary to-accent rounded-2xl rotate-6 group-hover:rotate-12 transition-transform duration-500 opacity-20 blur-sm" />
-              <div className="relative w-10 h-10 bg-gradient-to-br from-primary via-secondary to-primary rounded-xl flex items-center justify-center shadow-[0_0_20px_rgba(59,130,246,0.4)] group-hover:shadow-[0_0_30px_rgba(59,130,246,0.6)] transition-all duration-500 overflow-hidden">
+              <div className="absolute inset-0 bg-gradient-to-tr from-orange-500 via-orange-600 to-amber-500 rounded-2xl rotate-6 group-hover:rotate-12 transition-transform duration-500 opacity-20 blur-sm" />
+              <div className="relative w-10 h-10 bg-gradient-to-br from-orange-500 via-orange-600 to-orange-500 rounded-xl flex items-center justify-center shadow-[0_0_20px_rgba(255,107,0,0.4)] group-hover:shadow-[0_0_30px_rgba(255,107,0,0.6)] transition-all duration-500 overflow-hidden">
                 <div className="absolute inset-0 bg-[linear-gradient(45deg,transparent_25%,rgba(255,255,255,0.2)_50%,transparent_75%)] bg-[length:250%_250%] animate-shimmer" />
                 <Library className="text-white w-6 h-6 relative z-10" />
               </div>
             </div>
             <div className="flex flex-col">
-              <span className="text-2xl font-black tracking-tighter text-white font-display leading-none">ToolShelf</span>
-              <span className="text-[10px] font-bold text-primary tracking-[0.3em] uppercase mt-1">AI Directory</span>
+              <span className="text-2xl font-black tracking-tighter text-white font-display leading-none">AIToolShelf</span>
+              <span className="text-[10px] font-bold text-orange-500 tracking-[0.3em] uppercase mt-1">AI Directory</span>
             </div>
           </motion.div>
 
@@ -861,11 +833,11 @@ const App: React.FC = () => {
                   }}
                 />
                 <SidebarItem 
-                  icon={<ShoppingBag className="w-4 h-4" />} 
-                  label="Marketplace" 
-                  active={view === 'marketplace'}
+                  icon={<Mail className="w-4 h-4" />} 
+                  label="Newsletter" 
+                  active={view === 'newsletter'}
                   onClick={() => {
-                    setView('marketplace');
+                    setView('newsletter');
                     setSelectedTool(null);
                     setSelectedCategory(null);
                     setSelectedCollection(null);
@@ -912,7 +884,7 @@ const App: React.FC = () => {
                   >
                     <img src={tool.logo} className="w-8 h-8 rounded-lg object-cover border border-white/10" alt="" referrerPolicy="no-referrer" />
                     <div className="flex-1 min-w-0">
-                      <p className="text-xs font-bold text-white truncate group-hover/trending:text-primary transition-colors">{tool.name}</p>
+                      <p className="text-xs font-bold text-white truncate group-hover/trending:text-orange-500 transition-colors">{tool.name}</p>
                       <p className="text-[10px] text-text-secondary truncate">{tool.tagline}</p>
                     </div>
                   </motion.div>
@@ -954,14 +926,14 @@ const App: React.FC = () => {
                 className={`relative py-2 transition-colors hover:text-white ${view === 'explore' && !selectedTool && !selectedCategory && !selectedCollection && !selectedArticle && !selectedMarketplaceItem ? 'text-white' : ''}`}
               >
                 Explore
-                {view === 'explore' && !selectedTool && !selectedCategory && !selectedCollection && !selectedArticle && !selectedMarketplaceItem && <motion.div layoutId="nav-underline" className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary shadow-[0_0_10px_rgba(59,130,246,0.8)]" />}
+                {view === 'explore' && !selectedTool && !selectedCategory && !selectedCollection && !selectedArticle && !selectedMarketplaceItem && <motion.div layoutId="nav-underline" className="absolute bottom-0 left-0 right-0 h-0.5 bg-orange-500 shadow-[0_0_10px_rgba(255,107,0,0.8)]" />}
               </button>
               <button 
                 onClick={() => {setView('coupons'); setSelectedTool(null); setSelectedCategory(null); setSelectedCollection(null); setSelectedArticle(null); setSelectedMarketplaceItem(null);}}
                 className={`relative py-2 transition-colors hover:text-white ${view === 'coupons' ? 'text-white' : ''}`}
               >
                 Coupon Codes
-                {view === 'coupons' && <motion.div layoutId="nav-underline" className="absolute bottom-0 left-0 right-0 h-0.5 bg-orange-500 shadow-[0_0_10px_rgba(249,115,22,0.8)]" />}
+                {view === 'coupons' && <motion.div layoutId="nav-underline" className="absolute bottom-0 left-0 right-0 h-0.5 bg-orange-500 shadow-[0_0_10px_rgba(255,107,0,0.8)]" />}
               </button>
               <button 
                 onClick={() => {setView('newest'); setSelectedTool(null); setSelectedCategory(null); setSelectedCollection(null); setSelectedArticle(null); setSelectedMarketplaceItem(null);}}
@@ -969,7 +941,7 @@ const App: React.FC = () => {
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 Newest Additions
-                {view === 'newest' && <motion.div layoutId="nav-underline" className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-500 shadow-[0_0_10px_rgba(59,130,246,0.8)]" />}
+                {view === 'newest' && <motion.div layoutId="nav-underline" className="absolute bottom-0 left-0 right-0 h-0.5 bg-orange-500 shadow-[0_0_10px_rgba(255,107,0,0.8)]" />}
               </button>
               <button 
                 onClick={() => {setView('marketplace'); setSelectedTool(null); setSelectedCategory(null); setSelectedCollection(null); setSelectedArticle(null); setSelectedMarketplaceItem(null);}}
@@ -977,7 +949,15 @@ const App: React.FC = () => {
               >
                 <ShoppingBag className="w-3.5 h-3.5" />
                 Marketplace
-                {view === 'marketplace' && <motion.div layoutId="nav-underline" className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary shadow-[0_0_10px_rgba(59,130,246,0.8)]" />}
+                {view === 'marketplace' && <motion.div layoutId="nav-underline" className="absolute bottom-0 left-0 right-0 h-0.5 bg-orange-500 shadow-[0_0_10px_rgba(255,107,0,0.8)]" />}
+              </button>
+              <button 
+                onClick={() => {setView('newsletter'); setSelectedTool(null); setSelectedCategory(null); setSelectedCollection(null); setSelectedArticle(null); setSelectedMarketplaceItem(null);}}
+                className={`relative py-2 transition-colors hover:text-white flex items-center gap-2 ${view === 'newsletter' ? 'text-white' : ''}`}
+              >
+                <Mail className="w-3.5 h-3.5" />
+                Newsletter
+                {view === 'newsletter' && <motion.div layoutId="nav-underline" className="absolute bottom-0 left-0 right-0 h-0.5 bg-orange-500 shadow-[0_0_10px_rgba(255,107,0,0.8)]" />}
               </button>
             </div>
           </div>
@@ -1044,6 +1024,8 @@ const App: React.FC = () => {
                 setIsSubmitModalOpen={setIsSubmitModalOpen} 
                 setModalType={setModalType} 
               />
+            ) : view === 'newsletter' ? (
+              <NewsletterPage />
             ) : view === 'articles' ? (
               <ArticlesPage articles={articles} onSelectArticle={setSelectedArticle} />
             ) : view === 'collections' ? (
@@ -1116,72 +1098,93 @@ const App: React.FC = () => {
 
                 {/* Hero Section */}
                 {!selectedCategory && (
-                  <section className="relative rounded-[3rem] overflow-hidden bg-card border border-white/5 p-16 md:p-24 text-center shadow-2xl grid-bg group">
-                  <div className="absolute inset-0 overflow-hidden pointer-events-none">
-                    <motion.div 
-                      animate={{ 
-                        scale: [1, 1.2, 1],
-                        opacity: [0.3, 0.5, 0.3],
-                        x: [0, 50, 0],
-                        y: [0, -30, 0]
-                      }}
-                      transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
-                      className="absolute -top-48 -left-48 w-[40rem] h-[40rem] bg-primary/20 blur-[150px] rounded-full" 
-                    />
-                    <motion.div 
-                      animate={{ 
-                        scale: [1.2, 1, 1.2],
-                        opacity: [0.2, 0.4, 0.2],
-                        x: [0, -60, 0],
-                        y: [0, 40, 0]
-                      }}
-                      transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
-                      className="absolute -bottom-48 -right-48 w-[40rem] h-[40rem] bg-secondary/20 blur-[150px] rounded-full" 
-                    />
-                  </div>
-
-                  <div className="relative z-10 max-w-5xl mx-auto space-y-10">
-                    <motion.div
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.1 }}
-                      className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-white/5 border border-white/10 text-text-secondary text-[10px] font-bold uppercase tracking-[0.3em] backdrop-blur-md"
-                    >
-                      <Sparkles className="w-3.5 h-3.5 text-primary" />
-                      <span>The Definitive AI Directory</span>
-                    </motion.div>
-                    
-                    <h1 className="text-6xl md:text-8xl font-bold tracking-tighter leading-[0.95] font-display">
-                      Supercharge your <br /> 
-                      <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-white to-secondary animate-gradient-x">Creative Workflow</span>
-                    </h1>
-                    
-                    <p className="text-text-secondary text-xl md:text-2xl max-w-3xl mx-auto leading-relaxed font-medium">
-                      Discover, compare, and master 1,000+ AI tools curated for the next generation of digital pioneers.
-                    </p>
-                    
-                    <div className="flex flex-col sm:flex-row items-center justify-center gap-4 max-w-2xl mx-auto pt-6">
-                      <div className="relative flex-1 w-full group/input">
-                        <div className="absolute -inset-0.5 bg-gradient-to-r from-primary/50 to-secondary/50 rounded-2xl blur opacity-0 group-focus-within/input:opacity-100 transition duration-500"></div>
-                        <div className="relative flex items-center">
-                          <Search className="absolute left-5 text-text-secondary w-5 h-5" />
-                          <input 
-                            type="text" 
-                            placeholder="Search by tool name, task, or category..." 
-                            className="w-full bg-background border border-white/10 rounded-2xl pl-14 pr-6 py-5 outline-none focus:ring-0 transition-all text-lg"
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                          />
-                        </div>
-                      </div>
-                      <button className="relative px-12 py-5 text-xl font-bold text-white rounded-2xl transition-all duration-300 overflow-hidden group shadow-[0_15px_30px_-5px_rgba(0,0,0,0.4),0_10px_15px_-5px_rgba(0,0,0,0.2),inset_0_1px_1px_rgba(255,255,255,0.2)] hover:shadow-[0_20px_40px_-5px_rgba(0,0,0,0.5),0_15px_20px_-5px_rgba(0,0,0,0.3),inset_0_1px_1px_rgba(255,255,255,0.3)] active:scale-95 active:shadow-inner bg-card border border-white/20">
-                        <div className="absolute inset-0 bg-gradient-to-b from-white/5 to-transparent opacity-100" />
-                        <div className="absolute inset-0 bg-primary/20 opacity-0 group-hover:opacity-100 transition-opacity bg-gradient-to-br from-primary/30 to-secondary/30" />
-                        <span className="relative z-10 flex items-center justify-center gap-2">
-                          Search Now <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-                        </span>
-                      </button>
+                  <section className="relative rounded-[3.5rem] overflow-hidden bg-[#0A0A0A] border border-white/5 p-16 md:p-32 text-center shadow-[0_50px_100px_-20px_rgba(0,0,0,0.5)] group transition-all duration-700 hover:border-orange-500/10">
+                    <div className="absolute inset-0 overflow-hidden pointer-events-none">
+                      {/* Premium Mesh Gradient Layers */}
+                      <motion.div 
+                        animate={{ 
+                          scale: [1, 1.4, 1],
+                          opacity: [0.15, 0.3, 0.15],
+                          x: ['-25%', '25%', '-25%'],
+                          y: ['-25%', '25%', '-25%']
+                        }}
+                        transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+                        className="absolute -top-[20%] -left-[20%] w-[140%] h-[140%] bg-gradient-to-br from-orange-600/30 via-transparent to-transparent blur-[120px] rounded-full" 
+                      />
+                      <motion.div 
+                        animate={{ 
+                          scale: [1.2, 0.8, 1.2],
+                          opacity: [0.1, 0.25, 0.1],
+                          x: ['25%', '-25%', '25%'],
+                          y: ['25%', '-25%', '25%']
+                        }}
+                        transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
+                        className="absolute -bottom-[20%] -right-[20%] w-[140%] h-[140%] bg-gradient-to-tl from-amber-500/20 via-transparent to-transparent blur-[120px] rounded-full" 
+                      />
+                      <motion.div 
+                        animate={{ 
+                          rotate: [0, 360],
+                          scale: [1, 1.1, 1],
+                        }}
+                        transition={{ duration: 30, repeat: Infinity, ease: "linear" }}
+                        className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(255,107,0,0.05),transparent_50%)]"
+                      />
                     </div>
+
+                    <div className="relative z-10 max-w-6xl mx-auto space-y-12">
+                      <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.1 }}
+                        className="inline-flex items-center gap-3 px-6 py-2.5 rounded-full bg-white/[0.03] border border-white/10 text-white/60 text-[11px] font-bold uppercase tracking-[0.4em] backdrop-blur-3xl shadow-2xl"
+                      >
+                        <div className="relative flex h-2 w-2">
+                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-400 opacity-75"></span>
+                          <span className="relative inline-flex rounded-full h-2 w-2 bg-orange-500"></span>
+                        </div>
+                        <span>The Ultimate Creative AI Hub</span>
+                      </motion.div>
+                      
+                      <div className="space-y-6">
+                        <h1 className="text-7xl md:text-9xl font-black tracking-tight leading-[0.85] font-display text-white">
+                          Supercharge your <br /> 
+                          <span className="relative inline-block mt-4">
+                            <span className="text-transparent bg-clip-text bg-gradient-to-b from-white via-white to-white/40">Workflow</span>
+                            <div className="absolute -bottom-2 inset-x-0 h-1 bg-gradient-to-r from-transparent via-orange-500/50 to-transparent blur-[2px]" />
+                          </span>
+                        </h1>
+                        
+                        <p className="text-white/50 text-xl md:text-2xl max-w-3xl mx-auto leading-relaxed font-medium tracking-tight">
+                          Find the perfect AI tool for any creative task. Curated collections, exclusive deals, and community ratings at your fingertips.
+                        </p>
+                      </div>
+                      
+                      <div className="flex flex-col sm:flex-row items-center justify-center gap-4 max-w-4xl mx-auto pt-8">
+                        <div className="relative flex-1 w-full group/input">
+                          <div className="absolute -inset-1 bg-gradient-to-r from-orange-500/20 to-orange-600/20 rounded-3xl blur-[15px] opacity-0 group-focus-within/input:opacity-100 transition duration-1000"></div>
+                          <div className="relative flex items-center">
+                            <Search className="absolute left-6 text-white/30 w-6 h-6 group-focus-within/input:text-orange-500 transition-colors" />
+                            <input 
+                              type="text" 
+                              placeholder="Search 1,000+ AI tools, templates, and courses..." 
+                              className="w-full bg-[#050505]/80 backdrop-blur-3xl border border-white/10 rounded-3xl pl-16 pr-8 py-7 outline-none focus:border-orange-500/30 transition-all text-xl text-white placeholder:text-white/20 shadow-2xl"
+                              value={searchQuery}
+                              onChange={(e) => setSearchQuery(e.target.value)}
+                            />
+                            {/* Inner Glow Border */}
+                            <div className="absolute inset-0 rounded-3xl border border-white/5 pointer-events-none" />
+                          </div>
+                        </div>
+                        <button className="relative h-[74px] px-12 group overflow-hidden rounded-[1.5rem] bg-orange-600 font-bold text-white shadow-[0_20px_50px_rgba(255,107,0,0.3)] hover:shadow-[0_25px_60px_rgba(255,107,0,0.4)] active:scale-95 transition-all duration-300">
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                          <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(255,255,255,0.2),transparent_70%)]" />
+                          <span className="relative z-10 flex items-center justify-center gap-3 text-lg tracking-tight">
+                            Search Now <ArrowRight className="w-6 h-6 group-hover:translate-x-1 transition-transform" />
+                          </span>
+                          {/* Shine Effect */}
+                          <div className="absolute top-0 -left-[100%] w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent skew-x-[30deg] group-hover:left-[100%] transition-all duration-1000 ease-in-out" />
+                        </button>
+                      </div>
 
                     <div className="flex flex-wrap items-center justify-center gap-8 pt-10">
                       <div className="flex items-center gap-4">
@@ -1306,164 +1309,143 @@ const App: React.FC = () => {
                     </button>
                   ))}
                 </div>
-
                 {/* Featured Section */}
-                <section>
+                <section className="min-h-[450px]">
                   <div className="flex items-center justify-between mb-8">
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 rounded-xl bg-accent/10 flex items-center justify-center">
                         <Zap className="text-accent w-5 h-5" />
                       </div>
-                      <h2 className="text-3xl font-bold font-display">Featured Excellence</h2>
-                    </div>
-                    <div className="flex gap-2">
-                      <button className="p-2 rounded-lg bg-white/5 hover:bg-white/10 transition-colors"><ChevronRight className="w-5 h-5 rotate-180" /></button>
-                      <button className="p-2 rounded-lg bg-white/5 hover:bg-white/10 transition-colors"><ChevronRight className="w-5 h-5" /></button>
+                      <h2 className="text-3xl font-bold font-display text-white">
+                        {selectedCategory ? `Featured in ${categories.find(c => c.id === selectedCategory)?.name}` : 'Featured Excellence'}
+                      </h2>
                     </div>
                   </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                    {featuredTools.map((tool, idx) => (
-                      <FeaturedCard key={tool.id} tool={tool} index={idx} onClick={() => setSelectedTool(tool)} />
-                    ))}
-                  </div>
-                </section>
-
-                {/* Browse by Category Section */}
-                <section className="space-y-10 pt-16 border-t border-white/5">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center">
-                        <LayoutGrid className="text-primary w-6 h-6" />
+                  
+                  <div className="relative">
+                    {isLoading ? (
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        {[1, 2, 3].map(i => <FeaturedSkeleton key={`feat-skeleton-${i}`} />)}
                       </div>
-                      <div>
-                        <h2 className="text-3xl font-bold font-display">Explore by Category</h2>
-                        <p className="text-text-secondary text-sm">Find tools tailored to your specific industry</p>
+                    ) : featuredTools.length > 0 ? (
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        {featuredTools.map((tool, idx) => (
+                          <FeaturedCard key={`featured-${tool.id}`} tool={tool} index={idx} onClick={() => setSelectedTool(tool)} />
+                        ))}
                       </div>
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
-                    {categories.map((cat, idx) => (
-                      <motion.button
-                        key={cat.id}
-                        whileHover={{ y: -4, backgroundColor: 'rgba(59, 130, 246, 0.05)' }}
-                        onClick={() => setSelectedCategory(cat.id)}
-                        className="flex flex-col items-center gap-4 p-8 rounded-[2rem] bg-card border border-white/5 transition-all group"
-                      >
-                        <div className="w-14 h-14 rounded-2xl bg-white/5 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
-                          <span className="text-2xl group-hover:scale-110 transition-transform">{cat.name[0]}</span>
+                    ) : (
+                      <div className="p-12 rounded-[2.5rem] bg-card border border-white/5 text-center flex flex-col items-center justify-center min-h-[200px]">
+                        <div className="w-16 h-16 rounded-full bg-white/5 flex items-center justify-center mb-4">
+                          <Zap className="text-text-secondary/30 w-8 h-8" />
                         </div>
-                        <div className="text-center">
-                          <p className="text-sm font-bold text-white group-hover:text-primary transition-colors">{cat.name}</p>
-                          <p className="text-[10px] font-medium text-text-secondary uppercase tracking-wider">{tools.filter(t => t.category === cat.id).length} Tools</p>
-                        </div>
-                      </motion.button>
-                    ))}
-                  </div>
-                </section>
-
-                {/* Browse by Use Case Section */}
-                <section className="space-y-10 pt-16 border-t border-white/5">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 rounded-2xl bg-secondary/10 flex items-center justify-center">
-                        <ShieldCheck className="text-secondary w-6 h-6" />
+                        <p className="text-text-secondary font-medium">No featured tools in this category yet.</p>
                       </div>
-                      <div>
-                        <h2 className="text-3xl font-bold font-display">Browse by Use Case</h2>
-                        <p className="text-text-secondary text-sm">Solve specific problems with targeted AI solutions</p>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {Array.from(new Set(tools.flatMap(t => t.useCases))).slice(0, 6).map((useCase, idx) => (
-                      <motion.button
-                        key={useCase}
-                        whileHover={{ x: 8 }}
-                        onClick={() => setSearchQuery(useCase)}
-                        className="flex items-center justify-between p-6 rounded-2xl bg-card border border-white/5 hover:border-secondary/50 transition-all group"
-                      >
-                        <div className="flex items-center gap-4">
-                        <div className="w-10 h-10 rounded-xl bg-secondary/10 flex items-center justify-center text-secondary group-hover:bg-secondary group-hover:text-white transition-all">
-                          <ArrowRight className="w-5 h-5" />
-                        </div>
-                        <span className="font-bold text-white text-lg">{useCase}</span>
-                      </div>
-                      <span className="text-xs font-bold text-text-secondary group-hover:text-secondary transition-colors">
-                        {tools.filter(t => (t.useCases || []).includes(useCase)).length} Tools
-                      </span>
-                      </motion.button>
-                    ))}
-                  </div>
-                </section>
-
-                {/* Browse by Workflow Section */}
-                <section className="space-y-10 pt-16 border-t border-white/5">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 rounded-2xl bg-accent/10 flex items-center justify-center">
-                        <Zap className="text-accent w-6 h-6" />
-                      </div>
-                      <div>
-                        <h2 className="text-3xl font-bold font-display">Optimize your Workflow</h2>
-                        <p className="text-text-secondary text-sm">Streamline your process with these specialized tags</p>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
-                    {Array.from(new Set(tools.flatMap(t => t.tags))).slice(0, 12).map((tag, idx) => (
-                      <motion.button
-                        key={tag}
-                        whileHover={{ scale: 1.05, borderColor: 'rgba(16, 185, 129, 0.5)' }}
-                        onClick={() => setSearchQuery(tag)}
-                        className="flex flex-col items-center gap-4 p-8 rounded-[2.5rem] bg-card border border-white/5 transition-all group relative overflow-hidden"
-                      >
-                        <div className="absolute top-0 right-0 p-4 opacity-0 group-hover:opacity-100 transition-opacity">
-                          <Plus className="w-4 h-4 text-accent" />
-                        </div>
-                        <div className="w-14 h-14 rounded-2xl bg-white/5 flex items-center justify-center group-hover:bg-accent/20 transition-colors">
-                          <Sparkles className="w-7 h-7 text-text-secondary group-hover:text-accent" />
-                        </div>
-                        <div className="text-center">
-                          <p className="text-sm font-bold text-white group-hover:text-accent transition-colors">{tag}</p>
-                          <p className="text-[10px] font-medium text-text-secondary uppercase tracking-wider">{(tools || []).filter(t => (t.tags || []).includes(tag)).length} Tools</p>
-                        </div>
-                      </motion.button>
-                    ))}
+                    )}
                   </div>
                 </section>
 
                 {/* Main Directory Grid */}
-                <section id="directory">
+                <section id="directory" className="pt-16 border-t border-white/5">
                   <div className="flex items-center justify-between mb-10">
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
                         <LayoutGrid className="text-primary w-5 h-5" />
                       </div>
                       <h2 className="text-3xl font-bold font-display">
-                        {selectedCategory ? categories.find(c => c.id === selectedCategory)?.name : 'Full Directory'}
+                        {selectedCategory ? `All ${categories.find(c => c.id === selectedCategory)?.name} Tools` : 'Full Directory'}
                       </h2>
                     </div>
                     <div className="flex items-center gap-4">
                       <span className="text-sm text-text-secondary font-medium">{filteredTools.length} tools found</span>
-                      <div className="flex items-center gap-1 bg-white/5 p-1 rounded-xl">
-                        <button className="p-2 rounded-lg bg-white/10 text-primary"><LayoutGrid className="w-4 h-4" /></button>
-                        <button className="p-2 rounded-lg text-text-secondary hover:text-white transition-colors"><List className="w-4 h-4" /></button>
-                      </div>
                     </div>
                   </div>
 
                   <motion.div 
                     layout
-                    className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
+                    className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 min-h-[600px]"
                   >
-                    <AnimatePresence mode="popLayout">
+                    <AnimatePresence mode="sync">
                       {filteredTools.map((tool, idx) => (
-                        <ToolCard key={tool.id} tool={tool} index={idx} onClick={() => setSelectedTool(tool)} />
+                        <ToolCard key={`tool-${tool.id}`} tool={tool} index={idx} onClick={() => setSelectedTool(tool)} />
                       ))}
                     </AnimatePresence>
                   </motion.div>
                 </section>
 
+                {/* Explore Sections (Moved below for categories) */}
+                <div className="space-y-24">
+                  {/* Browse by Category Section */}
+                  <section className="space-y-10 pt-16 border-t border-white/5">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-4">
+                        <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center">
+                          <LayoutGrid className="text-primary w-6 h-6" />
+                        </div>
+                        <div>
+                          <h2 className="text-3xl font-bold font-display">Explore other Categories</h2>
+                          <p className="text-text-secondary text-sm">Find tools tailored to your specific industry</p>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
+                      {categories.map((cat) => (
+                        <motion.button
+                          key={cat.id}
+                          whileHover={{ y: -4, backgroundColor: 'rgba(59, 130, 246, 0.05)' }}
+                          onClick={() => {
+                            setSelectedCategory(cat.id);
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                          }}
+                          className={`flex flex-col items-center gap-4 p-8 rounded-[2rem] border transition-all group ${selectedCategory === cat.id ? 'bg-primary/10 border-primary/30' : 'bg-card border-white/5'}`}
+                        >
+                          <div className="w-14 h-14 rounded-2xl bg-white/5 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
+                            <span className="text-2xl group-hover:scale-110 transition-transform">{cat.name[0]}</span>
+                          </div>
+                          <div className="text-center">
+                            <p className="text-sm font-bold text-white group-hover:text-primary transition-colors">{cat.name}</p>
+                            <p className="text-[10px] font-medium text-text-secondary uppercase tracking-wider">{tools.filter(t => t.category === cat.id).length} Tools</p>
+                          </div>
+                        </motion.button>
+                      ))}
+                    </div>
+                  </section>
+
+                  {/* Browse by Workflow Section */}
+                  <section className="space-y-10 pt-16 border-t border-white/5">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-4">
+                        <div className="w-12 h-12 rounded-2xl bg-accent/10 flex items-center justify-center">
+                          <Zap className="text-accent w-6 h-6" />
+                        </div>
+                        <div>
+                          <h2 className="text-3xl font-bold font-display">Optimize your Workflow</h2>
+                          <p className="text-text-secondary text-sm">Streamline your process with these specialized tags</p>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
+                      {Array.from(new Set(tools.flatMap(t => t.tags))).slice(0, 12).map((tag) => (
+                        <motion.button
+                          key={tag}
+                          whileHover={{ scale: 1.05, borderColor: 'rgba(16, 185, 129, 0.5)' }}
+                          onClick={() => setSearchQuery(tag)}
+                          className="flex flex-col items-center gap-4 p-8 rounded-[2.5rem] bg-card border border-white/5 transition-all group relative overflow-hidden"
+                        >
+                          <div className="absolute top-0 right-0 p-4 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <Plus className="w-4 h-4 text-accent" />
+                          </div>
+                          <div className="w-14 h-14 rounded-2xl bg-white/5 flex items-center justify-center group-hover:bg-accent/20 transition-colors">
+                            <Sparkles className="w-7 h-7 text-text-secondary group-hover:text-accent" />
+                          </div>
+                          <div className="text-center">
+                            <p className="text-sm font-bold text-white group-hover:text-accent transition-colors">{tag}</p>
+                            <p className="text-[10px] font-medium text-text-secondary uppercase tracking-wider">{(tools || []).filter(t => (t.tags || []).includes(tag)).length} Tools</p>
+                          </div>
+                        </motion.button>
+                      ))}
+                    </div>
+                  </section>
+                </div>
 
                 {/* Newsletter Section */}
                 <section className="py-32 relative overflow-hidden">
@@ -1499,7 +1481,7 @@ const App: React.FC = () => {
                           <Library className="text-white w-6 h-6" />
                         </div>
                         <div className="flex flex-col">
-                          <span className="text-xl font-black tracking-tighter text-white font-display leading-none">ToolShelf</span>
+                          <span className="text-xl font-black tracking-tighter text-white font-display leading-none">AIToolShelf</span>
                           <span className="text-[8px] font-bold text-primary tracking-[0.3em] uppercase">AI Directory</span>
                         </div>
                       </div>
@@ -1541,7 +1523,7 @@ const App: React.FC = () => {
                     </div>
                   </div>
                   <div className="pt-8 border-t border-white/5 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-text-secondary font-medium">
-                    <p>© 2026 ToolShelf. All rights reserved.</p>
+                    <p>© 2026 AIToolShelf. All rights reserved.</p>
                     <div className="flex items-center gap-6">
                       <a href="#" className="hover:text-white transition-colors">Status</a>
                       <a href="#" className="hover:text-white transition-colors">Security</a>
@@ -1681,25 +1663,41 @@ const FooterSocial: React.FC<{ icon: React.ReactNode }> = ({ icon }) => (
   </button>
 );
 
+const FeaturedSkeleton: React.FC = () => (
+  <div className="space-y-6">
+    <div className="aspect-[16/10] rounded-[3rem] bg-white/5 shimmer border border-white/5" />
+    <div className="flex items-start justify-between px-4">
+      <div className="space-y-3 flex-1">
+        <div className="h-7 bg-white/5 rounded-lg w-3/4 shimmer" />
+        <div className="h-4 bg-white/5 rounded-lg w-1/2 shimmer" />
+      </div>
+      <div className="w-12 h-8 bg-white/5 rounded-xl shimmer" />
+    </div>
+  </div>
+);
+
 const FloatingElement: React.FC<{ icon: React.ReactNode; label: string; count: string; top?: string; bottom?: string; left?: string; right?: string; color: string }> = ({ icon, label, count, top, bottom, left, right, color }) => (
   <motion.div 
-    animate={{ y: [0, -10, 0] }}
-    transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+    animate={{ 
+      y: [0, -15, 0],
+      rotate: [-1, 1, -1]
+    }}
+    transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
     className="absolute flex flex-col items-center gap-1 group/chip z-20"
     style={{ top, bottom, left, right }}
   >
-    <div className={`px-5 py-3 rounded-2xl bg-card/60 backdrop-blur-2xl border-2 border-${color}-500/30 shadow-[0_0_30px_-5px_rgba(0,0,0,0.5),0_0_15px_rgba(0,0,0,0.3)] flex items-center gap-4 group-hover/chip:border-${color}-500/60 group-hover/chip:shadow-[0_0_40px_-5px_rgba(0,0,0,0.6),0_0_20px_rgba(0,0,0,0.4)] transition-all duration-500 relative overflow-hidden`}>
-      <div className={`absolute inset-0 bg-${color}-500/5 opacity-50 group-hover/chip:opacity-100 transition-opacity`} />
-      <div className={`w-10 h-10 rounded-xl bg-${color}-500/20 flex items-center justify-center text-${color}-400 relative z-10 shadow-[inset_0_1px_1px_rgba(255,255,255,0.1)]`}>
+    <div className={`px-6 py-4 rounded-[1.5rem] bg-[#0A0A0A]/80 backdrop-blur-3xl border border-white/10 shadow-[0_30px_60px_-15px_rgba(0,0,0,0.5)] flex items-center gap-5 group-hover/chip:border-orange-500/50 group-hover/chip:shadow-[0_0_50px_rgba(255,107,0,0.2)] transition-all duration-700 relative overflow-hidden`}>
+      <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent opacity-50" />
+      <div className={`w-12 h-12 rounded-2xl bg-orange-500/10 flex items-center justify-center text-orange-500 relative z-10 shadow-[inset_0_1px_1px_rgba(255,255,255,0.1)] group-hover/chip:bg-orange-500 group-hover/chip:text-white transition-all duration-500`}>
         {icon}
       </div>
       <div className="text-left relative z-10">
-        <p className="text-xs font-bold text-white tracking-wide">{label}</p>
-        <p className={`text-[10px] font-bold text-${color}-400/80 uppercase tracking-widest`}>{count}</p>
+        <p className="text-sm font-bold text-white tracking-tight">{label}</p>
+        <p className={`text-[11px] font-bold text-orange-500/80 uppercase tracking-[0.2em]`}>{count}</p>
       </div>
     </div>
-    {/* Inner Glow Border Stroke Effect */}
-    <div className={`absolute -inset-[2px] rounded-[1.2rem] bg-gradient-to-br from-${color}-500/40 via-transparent to-${color}-500/10 blur-[1px] -z-10 group-hover/chip:from-${color}-400/60 transition-all duration-500`} />
+    {/* Glow Border Stroke Effect */}
+    <div className="absolute -inset-[3px] rounded-[1.7rem] bg-gradient-to-br from-orange-500/40 via-transparent to-orange-500/10 blur-[2px] opacity-0 group-hover/chip:opacity-100 transition-all duration-700 -z-10" />
   </motion.div>
 );
 
@@ -1712,12 +1710,13 @@ const FeaturedCard: React.FC<{ tool: Tool; index: number; onClick: () => void }>
     onClick={onClick}
     className="group cursor-pointer space-y-6"
   >
-    <div className="aspect-[16/10] rounded-[3rem] overflow-hidden border border-white/5 bg-card relative shadow-2xl group-hover:shadow-primary/20 transition-all duration-500">
+    <div className="aspect-[16/10] rounded-[3rem] overflow-hidden border border-white/5 bg-card relative shadow-2xl group-hover:shadow-primary/20 transition-all duration-500 shimmer">
       <img 
         src={tool.screenshots[0]} 
         alt={tool.name} 
-        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000 ease-out"
+        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000 ease-out relative z-10"
         referrerPolicy="no-referrer"
+        onLoad={(e) => e.currentTarget.parentElement?.classList.remove('shimmer')}
       />
       <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-500 flex items-end p-10">
         <div className="flex items-center justify-between w-full">
@@ -1775,14 +1774,15 @@ const ToolCard: React.FC<{ tool: Tool; index: number; onClick: () => void }> = (
     <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-secondary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
     
     {/* Tool Thumbnail */}
-    <div className="relative h-48 -mx-8 -mt-8 mb-6 overflow-hidden rounded-t-[2rem]">
+    <div className="relative h-48 -mx-8 -mt-8 mb-6 overflow-hidden rounded-t-[2rem] shimmer bg-white/5">
       <img 
         src={tool.thumbnail || (tool.screenshots && tool.screenshots.length > 0 ? tool.screenshots[0] : 'https://images.unsplash.com/photo-1677442136019-21780ecad995')} 
         alt={`${tool.name} preview`} 
-        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 relative z-10"
         referrerPolicy="no-referrer"
+        onLoad={(e) => e.currentTarget.parentElement?.classList.remove('shimmer')}
       />
-      <div className="absolute inset-0 bg-gradient-to-t from-card via-transparent to-transparent opacity-60" />
+      <div className="absolute inset-0 bg-gradient-to-t from-card via-transparent to-transparent opacity-60 z-20" />
       
       {/* Floating Badge */}
       {tool.isNew && (
@@ -1793,13 +1793,14 @@ const ToolCard: React.FC<{ tool: Tool; index: number; onClick: () => void }> = (
     </div>
 
     <div className="flex items-start gap-5 mb-6 relative z-10">
-      <div className="relative">
+      <div className="relative w-16 h-16 shrink-0 shimmer rounded-2xl">
         <div className="absolute -inset-2 bg-primary/20 blur-xl rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
         <img 
           src={tool.logo} 
           alt={tool.name} 
-          className="relative w-16 h-16 rounded-2xl object-cover border border-white/10 shadow-2xl group-hover:scale-110 transition-transform duration-500"
+          className="relative w-16 h-16 rounded-2xl object-cover border border-white/10 shadow-2xl group-hover:scale-110 transition-transform duration-500 z-10"
           referrerPolicy="no-referrer"
+          onLoad={(e) => e.currentTarget.parentElement?.classList.remove('shimmer')}
         />
         {tool.isTrending && (
           <div className="absolute -top-2 -right-2 w-6 h-6 bg-orange-500 rounded-full flex items-center justify-center shadow-xl border-2 border-card">
@@ -1819,7 +1820,7 @@ const ToolCard: React.FC<{ tool: Tool; index: number; onClick: () => void }> = (
       <div className="flex items-center gap-4">
         <span className={`text-[9px] font-bold px-2.5 py-1 rounded-lg uppercase tracking-widest border ${
           tool.pricing === 'Free' ? 'bg-green-500/10 text-green-500 border-green-500/20' : 
-          tool.pricing === 'Freemium' ? 'bg-blue-500/10 text-blue-500 border-blue-500/20' : 'bg-orange-500/10 text-orange-500 border-orange-500/20'
+          tool.pricing === 'Freemium' ? 'bg-orange-500/10 text-orange-500 border-orange-500/20' : 'bg-amber-500/10 text-amber-500 border-amber-500/20'
         }`}>
           {tool.pricing}
         </span>
@@ -2041,8 +2042,8 @@ const ToolDetail: React.FC<{ tool: Tool; tools: Tool[]; onBack: () => void }> = 
           <button className="text-primary font-bold text-sm hover:underline">View All</button>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {tools.filter(t => t.category === tool.category && t.id !== tool.id).slice(0, 4).map((t, idx) => (
-            <ToolCard key={t.id} tool={t} index={idx} onClick={() => onBack(t)} />
+          {tools.filter(t => t.category === tool.category && t.id !== tool.id).slice(0, 4).map((t) => (
+            <ToolCard key={`similar-${t.id}`} tool={t} index={0} onClick={() => onBack(t)} />
           ))}
         </div>
       </div>
@@ -2112,7 +2113,7 @@ const CollectionsPage: React.FC<{
                 <img src={featuredCollection?.author?.avatar || ''} alt={featuredCollection?.author?.name || 'Curator'} className="w-12 h-12 rounded-full border-2 border-white/20 shadow-xl" referrerPolicy="no-referrer" />
                 <div className="text-left">
                   <p className="text-xs text-white/60 font-medium tracking-wider uppercase">Curated by</p>
-                  <p className="text-base font-bold text-white">{featuredCollection?.author?.name || 'ToolShelf Team'}</p>
+                  <p className="text-base font-bold text-white">{featuredCollection?.author?.name || 'AIToolShelf Team'}</p>
                 </div>
               </div>
               <div className="w-px h-10 bg-white/20" />
@@ -2170,7 +2171,7 @@ const CollectionsPage: React.FC<{
                   <img src={collection.author?.avatar || ''} alt={collection.author?.name || 'Curator'} className="w-10 h-10 rounded-full border border-white/10 shadow-lg" referrerPolicy="no-referrer" />
                   <div className="text-left">
                     <p className="text-[10px] text-text-secondary font-bold uppercase tracking-widest">Curator</p>
-                    <p className="text-sm font-bold text-white">{collection.author?.name || 'ToolShelf'}</p>
+                    <p className="text-sm font-bold text-white">{collection.author?.name || 'AIToolShelf'}</p>
                   </div>
                 </div>
                 <div className="flex -space-x-3">
@@ -2455,7 +2456,7 @@ const CollectionDetail: React.FC<{ collection: Collection; tools: Tool[]; onBack
               <img src={collection?.author?.avatar || ''} alt={collection?.author?.name || 'Curator'} className="w-16 h-16 rounded-full border-2 border-white/20 shadow-2xl" referrerPolicy="no-referrer" />
               <div>
                 <p className="text-xs text-text-secondary font-bold uppercase tracking-widest mb-1">Curated by</p>
-                <p className="text-xl font-bold text-white">{collection?.author?.name || 'ToolShelf'}</p>
+                <p className="text-xl font-bold text-white">{collection?.author?.name || 'AIToolShelf'}</p>
               </div>
             </div>
             <div className="w-px h-12 bg-white/10" />
@@ -2480,6 +2481,132 @@ const CollectionDetail: React.FC<{ collection: Collection; tools: Tool[]; onBack
           ))}
         </div>
       </div>
+    </motion.div>
+  );
+};
+
+const NewsletterPage: React.FC = () => {
+  return (
+    <motion.div 
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -20 }}
+      className="space-y-16 pb-20 pt-6"
+    >
+      {/* Hero Section */}
+      <div className="relative py-24 px-10 rounded-[3rem] bg-[#0A0A0A] border border-white/5 overflow-hidden group">
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-transparent to-secondary/10 opacity-50" />
+        <div className="absolute -top-24 -left-24 w-96 h-96 bg-primary/10 blur-[100px] rounded-full opacity-50" />
+        
+        <div className="relative z-10 flex flex-col items-center text-center max-w-3xl mx-auto space-y-8">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-bold uppercase tracking-widest"
+          >
+            <Mail className="w-4 h-4" /> Weekly AI Insights
+          </motion.div>
+          
+          <h1 className="text-5xl md:text-7xl font-bold font-display text-white tracking-tight leading-none">
+            Stay ahead of the <span className="text-primary italic">AI Curve</span>
+          </h1>
+          
+          <p className="text-xl text-text-secondary leading-relaxed">
+            Join 50,000+ creators and developers getting the latest AI tools, workflow hacks, and industry news delivered to their inbox every Monday morning.
+          </p>
+          
+          <form className="w-full max-w-xl flex flex-col md:flex-row gap-4 p-2 rounded-[2rem] bg-white/5 border border-white/10 backdrop-blur-xl">
+            <input 
+              type="email" 
+              placeholder="Enter your email address" 
+              className="flex-1 bg-transparent px-8 py-5 rounded-2xl focus:outline-none text-white font-medium placeholder:text-text-secondary/50"
+            />
+            <button className="bg-primary hover:bg-primary-hover text-white px-10 py-5 rounded-2xl font-bold transition-all shadow-2xl shadow-primary/40 flex items-center justify-center gap-3 group whitespace-nowrap">
+              Subscribe Now <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+            </button>
+          </form>
+          
+          <div className="flex items-center gap-8 pt-4">
+            <div className="flex -space-x-3">
+              {[1, 2, 3, 4].map(i => (
+                <img key={i} src={`https://i.pravatar.cc/100?img=${i + 10}`} className="w-10 h-10 rounded-full border-2 border-background" alt="" />
+              ))}
+              <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-[10px] font-bold text-white border-2 border-background">+12k</div>
+            </div>
+            <p className="text-sm text-text-secondary font-medium">Trusted by teams at OpenAI, Google & Meta</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Recent Editions */}
+      <section className="space-y-10">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 rounded-2xl bg-secondary/10 flex items-center justify-center">
+              <Layers className="text-secondary w-6 h-6" />
+            </div>
+            <div>
+              <h2 className="text-3xl font-bold font-display text-white">Recent Editions</h2>
+              <p className="text-text-secondary text-sm">Catch up on what you might have missed</p>
+            </div>
+          </div>
+          <button className="text-sm font-bold text-primary hover:underline">View All Archive</button>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {[
+            { date: 'March 24, 2026', title: 'The Rise of Agentic AI Workflows', description: 'How new autonomous agents are changing the way we build software and manage products.', tools: 12 },
+            { date: 'March 17, 2026', title: 'Top 10 Video Generation Tools', description: 'A comprehensive comparison of the latest video models from Sora to Runway Gen-3.', tools: 8 },
+            { date: 'March 10, 2026', title: 'Designing with AI: New Paradigms', description: 'Breaking down how Figma and Framer are integrating AI into the core design loop.', tools: 15 }
+          ].map((edition, idx) => (
+            <motion.div
+              key={idx}
+              whileHover={{ y: -8 }}
+              className="p-8 rounded-[2rem] bg-card border border-white/5 space-y-6 hover:border-primary/20 transition-all cursor-pointer group"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-text-secondary uppercase tracking-widest">{edition.date}</span>
+                <span className="px-3 py-1 rounded-full bg-white/5 text-[10px] font-bold text-primary uppercase tracking-widest">{edition.tools} Tools</span>
+              </div>
+              <h3 className="text-2xl font-bold text-white group-hover:text-primary transition-colors leading-tight">{edition.title}</h3>
+              <p className="text-text-secondary leading-relaxed line-clamp-3">{edition.description}</p>
+              <div className="pt-4 flex items-center gap-2 text-sm font-bold text-white">
+                Read Edition <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      </section>
+
+      {/* Perks Section */}
+      <section className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center bg-primary/5 rounded-[3rem] p-12 border border-primary/10">
+        <div className="space-y-6">
+          <h2 className="text-4xl font-bold font-display text-white leading-tight">Why subscribe to <span className="text-primary italic">AIToolShelf Weekly?</span></h2>
+          <ul className="space-y-4">
+            {[
+              "Exclusive early access to new AI tool launches",
+              "Curated 'Tool Stacks' for specific industries",
+              "Member-only discounts & coupon codes",
+              "Deep dives into AI industry trends & news"
+            ].map((perk, i) => (
+              <li key={i} className="flex items-start gap-3">
+                <div className="w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center mt-0.5">
+                  <Check className="w-3.5 h-3.5 text-primary" />
+                </div>
+                <span className="text-text-secondary font-medium">{perk}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="relative aspect-video rounded-2xl overflow-hidden shadow-2xl border border-white/10 group">
+          <img src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=2070&auto=format&fit=crop" className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700" alt="" />
+          <div className="absolute inset-0 bg-primary/20 flex items-center justify-center">
+            <div className="w-16 h-16 rounded-full bg-white flex items-center justify-center shadow-2xl animate-pulse">
+              <Sparkles className="w-8 h-8 text-primary" />
+            </div>
+          </div>
+        </div>
+      </section>
     </motion.div>
   );
 };
@@ -2757,13 +2884,12 @@ const NewestAdditionsPage: React.FC<{ tools: Tool[]; categories: Category[]; onS
   }, [tools]);
 
   return (
-    <div className="min-h-screen pt-24 pb-12 px-4 sm:px-6 lg:px-8 bg-[#050505]">
-      <div className="max-w-7xl mx-auto">
-        <div className="mb-12 text-center">
+    <div className="space-y-16 pb-20 pt-6">
+      <div className="mb-12 text-center">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-500 text-xs font-medium mb-4"
+            className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-500/10 border border-orange-500/20 text-orange-500 text-xs font-medium mb-4"
           >
             <Sparkles className="w-3 h-3" />
             Freshly Added
@@ -2774,7 +2900,7 @@ const NewestAdditionsPage: React.FC<{ tools: Tool[]; categories: Category[]; onS
             transition={{ delay: 0.1 }}
             className="text-4xl sm:text-5xl font-bold text-white mb-4 tracking-tight"
           >
-            Newest <span className="text-blue-500">AI Additions</span>
+            Newest <span className="text-orange-500">AI Additions</span>
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 20 }}
@@ -2815,14 +2941,13 @@ const NewestAdditionsPage: React.FC<{ tools: Tool[]; categories: Category[]; onS
                   {cat.name}
                 </div>
               ))}
-              <div className="px-4 py-2 rounded-xl bg-blue-500 text-white text-sm font-bold cursor-pointer hover:bg-blue-600 transition-colors">
+              <div className="px-4 py-2 rounded-xl bg-orange-500 text-white text-sm font-bold cursor-pointer hover:bg-orange-600 transition-colors">
                 View All Categories
               </div>
             </div>
           </div>
-          <div className="absolute top-0 right-0 w-64 h-64 bg-blue-500/5 blur-3xl rounded-full -mr-32 -mt-32 group-hover:bg-blue-500/10 transition-all" />
+          <div className="absolute top-0 right-0 w-64 h-64 bg-orange-500/5 blur-3xl rounded-full -mr-32 -mt-32 group-hover:bg-orange-500/10 transition-all" />
         </motion.div>
-      </div>
     </div>
   );
 };
