@@ -1,0 +1,2830 @@
+import React, { useState, useMemo, useEffect } from 'react';
+import { 
+  Search, 
+  Menu, 
+  X, 
+  ChevronDown, 
+  ArrowRight, 
+  ArrowLeft,
+  Mail,
+  Star, 
+  ExternalLink, 
+  Bookmark, 
+  Zap, 
+  TrendingUp, 
+  Sparkles,
+  LayoutGrid,
+  List,
+  Filter,
+  User,
+  Plus,
+  Home,
+  BookOpen,
+  Layers,
+  ShoppingBag,
+  Send,
+  ChevronRight,
+  Heart,
+  Clock,
+  Download,
+  Settings,
+  MoreHorizontal,
+  Share2,
+  Copy,
+  Check,
+  Calendar,
+  Globe,
+  ShieldCheck,
+  MessageSquare,
+  ShoppingCart,
+  FileText,
+  Tag,
+  DownloadCloud,
+  StarHalf,
+  Bot,
+  Cpu,
+  BrainCircuit,
+  Library,
+  Minus,
+  Smile,
+  Paperclip,
+  ArrowUp
+} from 'lucide-react';
+import { GoogleGenAI } from "@google/genai";
+import { motion, AnimatePresence } from 'motion/react';
+import { Tool, Category, Collection, MarketplaceItem, Article, Coupon } from './types';
+import { dbService } from './lib/db';
+
+const Modal: React.FC<{ isOpen: boolean; onClose: () => void; title: string; children: React.ReactNode }> = ({ isOpen, onClose, title, children }) => {
+  if (!isOpen) return null;
+
+  return (
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6">
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        onClick={onClose}
+        className="absolute inset-0 bg-black/80 backdrop-blur-sm"
+      />
+      <motion.div
+        initial={{ opacity: 0, scale: 0.9, y: 20 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.9, y: 20 }}
+        className="relative w-full max-w-lg bg-[#0A0A0A] border border-white/10 rounded-[2.5rem] shadow-2xl overflow-hidden"
+      >
+        <div className="p-8 space-y-6">
+          <div className="flex items-center justify-between">
+            <h2 className="text-2xl font-bold text-white font-display">{title}</h2>
+            <button onClick={onClose} className="p-2 rounded-xl bg-white/5 text-text-secondary hover:text-white transition-colors">
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+          {children}
+        </div>
+      </motion.div>
+    </div>
+  );
+};
+
+
+
+const MarketplacePage: React.FC<{ 
+  items: MarketplaceItem[];
+  onSelectItem: (item: MarketplaceItem) => void; 
+  isSubmitModalOpen: boolean; 
+  setIsSubmitModalOpen: (open: boolean) => void;
+  setModalType: (type: 'submission' | 'coupon') => void;
+}> = ({ items, onSelectItem, isSubmitModalOpen, setIsSubmitModalOpen, setModalType }) => {
+  const [activeCategory, setActiveCategory] = useState<string>('Templates');
+  const [wishlist, setWishlist] = useState<string[]>([]);
+  const categories = ['Templates', 'Boilerplates', 'Courses', 'Ebooks', 'Assets'];
+
+  const toggleWishlist = (e: React.MouseEvent, id: string) => {
+    e.stopPropagation();
+    setWishlist(prev => 
+      prev.includes(id) ? prev.filter(i => i !== id) : [...prev, id]
+    );
+  };
+
+  const featuredItems = useMemo(() => {
+    return items.slice(0, 3);
+  }, [items]);
+
+  const filteredItems = useMemo(() => {
+    return items.filter(item => item.category === activeCategory);
+  }, [activeCategory, items]);
+
+  return (
+    <div className="space-y-16 pb-20 pt-6">
+      {/* Hero Section */}
+      <div className="relative py-20 px-10 rounded-[3rem] bg-[#0A0A0A] border border-white/5 overflow-hidden group">
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-transparent to-secondary/10 opacity-50" />
+        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/5 blur-[120px] rounded-full -mr-64 -mt-64 animate-pulse" />
+        
+        <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-12">
+          <div className="space-y-6 text-center md:text-left max-w-2xl">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-bold uppercase tracking-widest"
+            >
+              <ShoppingBag className="w-3 h-3" />
+              Premium Marketplace
+            </motion.div>
+            <h1 className="text-5xl md:text-7xl font-bold font-display text-white tracking-tight leading-none">
+              Elevate your <span className="text-primary">AI Workflow</span>
+            </h1>
+            <p className="text-xl text-text-secondary">
+              Discover premium templates, boilerplates, and assets crafted by world-class creators to accelerate your next big idea.
+            </p>
+            <div className="flex flex-wrap items-center justify-center md:justify-start gap-4 pt-4">
+              <button 
+                onClick={() => {
+                  setModalType('submission');
+                  setIsSubmitModalOpen(true);
+                }}
+                className="px-8 py-4 rounded-2xl bg-primary text-white font-bold text-sm shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all flex items-center gap-2"
+              >
+                <Zap className="w-4 h-4" />
+                Submit a Product
+              </button>
+              <button className="px-8 py-4 rounded-2xl bg-white/5 border border-white/10 text-white font-bold text-sm hover:bg-white/10 transition-all">
+                Browse All
+              </button>
+            </div>
+          </div>
+          
+          <div className="hidden lg:grid grid-cols-2 gap-4 w-full max-w-md">
+            {featuredItems.slice(0, 2).map((item, i) => (
+              <motion.div
+                key={item.id}
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: i * 0.1 }}
+                className="aspect-[4/5] rounded-2xl bg-white/5 border border-white/10 p-4 space-y-4 group/card cursor-pointer"
+                onClick={() => onSelectItem(item)}
+              >
+                <div className="aspect-square rounded-xl overflow-hidden">
+                  <img src={item.image} className="w-full h-full object-cover group-hover/card:scale-110 transition-transform duration-700" alt="" referrerPolicy="no-referrer" />
+                </div>
+                <div className="space-y-1">
+                  <p className="text-xs font-bold text-primary uppercase tracking-widest">{item.category}</p>
+                  <h3 className="text-sm font-bold text-white line-clamp-1">{item.title}</h3>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </div>
+      
+      {/* Featured Section */}
+      <section className="space-y-8">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
+              <Star className="w-5 h-5 text-primary" />
+            </div>
+            <h2 className="text-3xl font-bold font-display">Featured Excellence</h2>
+          </div>
+          <div className="flex items-center gap-2">
+            <button className="p-2 rounded-lg bg-white/5 border border-white/10 text-text-secondary hover:text-white transition-all">
+              <ArrowLeft className="w-5 h-5" />
+            </button>
+            <button className="p-2 rounded-lg bg-white/5 border border-white/10 text-text-secondary hover:text-white transition-all">
+              <ArrowRight className="w-5 h-5" />
+            </button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          {featuredItems.map((item, idx) => (
+            <motion.div
+              key={item.id}
+              whileHover={{ y: -10 }}
+              className="group cursor-pointer bg-[#0A0A0A] border border-white/5 rounded-[2rem] overflow-hidden hover:border-primary/30 transition-all duration-500"
+              onClick={() => onSelectItem(item)}
+            >
+              <div className="relative aspect-[16/10] overflow-hidden">
+                <img src={item.image} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" alt="" referrerPolicy="no-referrer" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                <div className="absolute top-4 left-4 flex gap-2">
+                  <span className="px-3 py-1 rounded-full bg-black/50 backdrop-blur-md border border-white/10 text-[10px] font-bold text-white uppercase tracking-widest">
+                    Featured
+                  </span>
+                  {item.isNew && (
+                    <span className="px-3 py-1 rounded-full bg-primary/80 backdrop-blur-md text-[10px] font-bold text-white uppercase tracking-widest">
+                      New
+                    </span>
+                  )}
+                </div>
+                <button 
+                  onClick={(e) => toggleWishlist(e, item.id)}
+                  className={`absolute top-4 right-4 w-10 h-10 rounded-full flex items-center justify-center backdrop-blur-md border border-white/10 transition-all ${
+                    wishlist.includes(item.id) ? 'bg-red-500 text-white border-red-500' : 'bg-black/50 text-white hover:bg-white hover:text-black'
+                  }`}
+                >
+                  <Heart className={`w-5 h-5 ${wishlist.includes(item.id) ? 'fill-current' : ''}`} />
+                </button>
+              </div>
+              <div className="p-8 space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-primary uppercase tracking-[0.2em]">{item.category}</span>
+                  <div className="flex items-center gap-1 text-accent">
+                    <Star className="w-3 h-3 fill-current" />
+                    <span className="text-xs font-bold">{item.rating}</span>
+                  </div>
+                </div>
+                <h3 className="text-2xl font-bold text-white group-hover:text-primary transition-colors leading-tight">{item.title}</h3>
+                <div className="flex items-center justify-between pt-4 border-t border-white/5">
+                  <div className="flex items-center gap-3">
+                    <img src={item.author.avatar} className="w-8 h-8 rounded-full border border-white/10" alt="" referrerPolicy="no-referrer" />
+                    <span className="text-sm text-text-secondary font-medium">{item.author.name}</span>
+                  </div>
+                  <span className="text-xl font-bold text-white">{item.price}</span>
+                </div>
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      </section>
+
+      {/* Browse Section */}
+      <section className="space-y-10">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div className="space-y-2">
+            <h2 className="text-3xl font-bold font-display">Browse Marketplace</h2>
+            <p className="text-text-secondary">Filter by category to find exactly what you need.</p>
+          </div>
+          <div className="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar">
+            {categories.map(cat => (
+              <button
+                key={cat}
+                onClick={() => setActiveCategory(cat)}
+                className={`px-6 py-2.5 rounded-xl text-sm font-bold transition-all duration-300 border whitespace-nowrap ${
+                  activeCategory === cat 
+                    ? 'bg-white text-black border-white shadow-[0_0_20px_rgba(255,255,255,0.2)]' 
+                    : 'bg-white/5 text-text-secondary border-white/10 hover:bg-white/10'
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {filteredItems.map((item, idx) => (
+            <motion.div
+              key={item.id}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: idx * 0.05 }}
+              className="group cursor-pointer space-y-5"
+              onClick={() => onSelectItem(item)}
+            >
+              <div className="relative aspect-[4/3] rounded-[2rem] overflow-hidden border border-white/5 group-hover:border-primary/30 transition-all duration-500">
+                <img 
+                  src={item.image} 
+                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" 
+                  alt={item.title} 
+                  referrerPolicy="no-referrer" 
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                <button 
+                  onClick={(e) => toggleWishlist(e, item.id)}
+                  className={`absolute top-4 right-4 w-10 h-10 rounded-full flex items-center justify-center backdrop-blur-md border border-white/10 transition-all ${
+                    wishlist.includes(item.id) ? 'bg-red-500 text-white border-red-500' : 'bg-black/50 text-white hover:bg-white hover:text-black'
+                  }`}
+                >
+                  <Heart className={`w-5 h-5 ${wishlist.includes(item.id) ? 'fill-current' : ''}`} />
+                </button>
+                {item.isNew && (
+                  <div className="absolute top-4 left-4 px-3 py-1 rounded-full bg-primary/80 backdrop-blur-md text-[10px] font-bold text-white uppercase tracking-widest">
+                    NEW
+                  </div>
+                )}
+                <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between opacity-0 group-hover:opacity-100 transition-all duration-500 translate-y-4 group-hover:translate-y-0">
+                  <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1 text-accent bg-black/50 backdrop-blur-md px-2 py-1 rounded-lg border border-white/10">
+                      <Star className="w-3 h-3 fill-current" />
+                      <span className="text-[10px] font-bold">{item.rating}</span>
+                    </div>
+                    <div className="text-[10px] font-bold text-white bg-black/50 backdrop-blur-md px-2 py-1 rounded-lg border border-white/10 uppercase tracking-widest">
+                      {item.sales} Sales
+                    </div>
+                  </div>
+                  <div className="bg-white text-black px-3 py-1 rounded-lg text-[10px] font-bold uppercase tracking-widest">
+                    View Details
+                  </div>
+                </div>
+              </div>
+              <div className="px-2 space-y-3">
+                <div className="flex items-start justify-between gap-4">
+                  <h3 className="text-xl font-bold text-white group-hover:text-primary transition-colors line-clamp-1">{item.title}</h3>
+                  <span className="text-xl font-bold text-white whitespace-nowrap">{item.price}</span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <img src={item.author.avatar} className="w-6 h-6 rounded-full border border-white/10" alt="" referrerPolicy="no-referrer" />
+                  <span className="text-sm text-text-secondary font-medium">{item.author.name}</span>
+                </div>
+              </div>
+            </motion.div>
+          ))}
+        </div>
+
+        <div className="flex justify-center pt-8">
+          <button className="px-12 py-4 rounded-2xl bg-white/5 border border-white/10 text-white font-bold text-sm hover:bg-white/10 transition-all flex items-center gap-2">
+            Load More Products <ChevronDown className="w-4 h-4" />
+          </button>
+        </div>
+      </section>
+
+      {/* Notion Templates Section */}
+      <section className="pt-16 border-t border-white/5 space-y-10">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center">
+              <FileText className="w-5 h-5 text-white" />
+            </div>
+            <h2 className="text-2xl font-bold font-display">Notion Templates</h2>
+          </div>
+          <button className="text-sm font-bold text-text-secondary hover:text-white flex items-center gap-2 transition-colors">
+            Notion Library <ArrowRight className="w-4 h-4" />
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {[1, 2, 3, 4].map((_, i) => (
+            <motion.div
+              key={i}
+              whileHover={{ y: -8 }}
+              className="group cursor-pointer bg-white/[0.02] border border-white/5 rounded-3xl overflow-hidden hover:border-primary/30 transition-all"
+            >
+              <div className="aspect-video relative overflow-hidden">
+                <img 
+                  src={`https://picsum.photos/seed/notion-${i}/800/600`} 
+                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" 
+                  alt="" 
+                  referrerPolicy="no-referrer" 
+                />
+              </div>
+              <div className="p-6 space-y-2">
+                <h4 className="font-bold text-white group-hover:text-primary transition-colors">Ultimate Life Planner</h4>
+                <p className="text-xs text-text-secondary line-clamp-1">The only Notion template you'll ever need.</p>
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+};
+
+const ArticlesPage: React.FC<{ articles: Article[]; onSelectArticle: (article: Article) => void }> = ({ articles, onSelectArticle }) => {
+  return (
+    <div className="space-y-16 pb-20">
+      <header className="text-center max-w-3xl mx-auto py-12">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary/10 border border-secondary/20 text-secondary text-xs font-bold tracking-wider uppercase mb-6"
+        >
+          <FileText className="w-3 h-3" />
+          AI Insights & News
+        </motion.div>
+        <h1 className="text-5xl md:text-6xl font-bold text-white mb-6 font-display">Latest from the <span className="text-transparent bg-clip-text bg-gradient-to-r from-secondary to-primary">AI Frontier</span></h1>
+        <p className="text-xl text-text-secondary">Deep dives into technology, tutorials, and the future of artificial intelligence.</p>
+      </header>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
+        {articles.map((article, idx) => (
+          <motion.div
+            key={article.id}
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: idx * 0.1 }}
+            onClick={() => onSelectArticle(article)}
+            className="group cursor-pointer"
+          >
+            <div className="relative aspect-[16/9] rounded-[2.5rem] overflow-hidden mb-8 border border-white/5">
+              <img src={article.image} className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" alt={article.title} referrerPolicy="no-referrer" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-60 group-hover:opacity-40 transition-opacity" />
+              <div className="absolute top-6 left-6">
+                <span className="px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-xs font-bold text-white uppercase tracking-widest">
+                  {article.category}
+                </span>
+              </div>
+            </div>
+            <div className="px-4">
+              <div className="flex items-center gap-4 text-sm text-text-secondary mb-4">
+                <span className="flex items-center gap-1.5"><Calendar className="w-4 h-4" /> {article.date}</span>
+                <span className="w-1 h-1 rounded-full bg-white/20" />
+                <span className="flex items-center gap-1.5"><Clock className="w-4 h-4" /> {article.readTime}</span>
+              </div>
+              <h2 className="text-3xl font-bold text-white mb-4 group-hover:text-secondary transition-colors leading-tight">{article.title}</h2>
+              <p className="text-lg text-text-secondary line-clamp-2 mb-6 leading-relaxed">{article.subtitle}</p>
+              <div className="flex items-center gap-3">
+                <img src={article.author.avatar} className="w-10 h-10 rounded-full border border-white/10" alt="" referrerPolicy="no-referrer" />
+                <div>
+                  <p className="text-sm font-bold text-white">{article.author.name}</p>
+                  <p className="text-xs text-text-secondary">{article.author.role}</p>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+const ArticleDetail: React.FC<{ article: Article; onBack: () => void }> = ({ article, onBack }) => {
+  return (
+    <motion.div 
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      className="max-w-4xl mx-auto pb-20"
+    >
+      <button 
+        onClick={onBack}
+        className="flex items-center gap-2 text-text-secondary hover:text-white transition-colors mb-12 group"
+      >
+        <ArrowLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform" />
+        Back to Articles
+      </button>
+
+      <header className="mb-16">
+        <div className="flex items-center gap-3 text-secondary font-bold text-sm uppercase tracking-widest mb-6">
+          <span className="px-3 py-1 rounded-full bg-secondary/10 border border-secondary/20">{article.category}</span>
+          <span className="text-white/20">•</span>
+          <span>{article.date}</span>
+        </div>
+        <h1 className="text-5xl md:text-7xl font-bold text-white mb-8 font-display leading-[1.1]">{article.title}</h1>
+        <p className="text-2xl text-text-secondary leading-relaxed mb-10">{article.subtitle}</p>
+        
+        <div className="flex items-center justify-between py-8 border-y border-white/5">
+          <div className="flex items-center gap-4">
+            <img src={article.author.avatar} className="w-14 h-14 rounded-full border-2 border-secondary/20" alt="" referrerPolicy="no-referrer" />
+            <div>
+              <p className="text-lg font-bold text-white">{article.author.name}</p>
+              <p className="text-sm text-text-secondary">{article.author.role}</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-4">
+            <button className="p-3 rounded-full bg-white/5 border border-white/10 text-white hover:bg-white/10 transition-all"><Share2 className="w-5 h-5" /></button>
+            <button className="p-3 rounded-full bg-white/5 border border-white/10 text-white hover:bg-white/10 transition-all"><Bookmark className="w-5 h-5" /></button>
+          </div>
+        </div>
+      </header>
+
+      <div className="aspect-[21/9] rounded-[3rem] overflow-hidden mb-16 border border-white/5">
+        <img src={article.image} className="w-full h-full object-cover" alt="" referrerPolicy="no-referrer" />
+      </div>
+
+      <div className="prose prose-invert prose-lg max-w-none">
+        <p className="text-xl text-text-secondary leading-[1.8] mb-8">
+          {article.content}
+        </p>
+        <p className="text-xl text-text-secondary leading-[1.8] mb-8">
+          Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.
+        </p>
+        <h2 className="text-3xl font-bold text-white mt-16 mb-8">The Impact of AI on Creativity</h2>
+        <p className="text-xl text-text-secondary leading-[1.8] mb-8">
+          Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.
+        </p>
+        <blockquote className="border-l-4 border-secondary pl-8 my-12 italic text-2xl text-white font-serif">
+          "The best way to predict the future is to create it, and AI is the ultimate tool for creation."
+        </blockquote>
+      </div>
+
+      <footer className="mt-20 pt-12 border-t border-white/5">
+        <div className="flex flex-wrap gap-3">
+          {article.tags.map(tag => (
+            <span key={tag} className="px-4 py-2 rounded-full bg-white/5 border border-white/10 text-sm text-text-secondary hover:text-white transition-colors cursor-pointer">
+              #{tag}
+            </span>
+          ))}
+        </div>
+      </footer>
+    </motion.div>
+  );
+};
+
+
+const AIAssistant: React.FC<{ isOpen: boolean; onClose: () => void; tools: Tool[] }> = ({ isOpen, onClose, tools }) => {
+  const [messages, setMessages] = useState<{ role: 'user' | 'assistant'; content: string; chips?: string[] }[]>([
+    { 
+      role: 'assistant', 
+      content: "Hello! I'm your ToolShelf concierge. How can I help you today?",
+      chips: ["Special Offers", "Design Tools", "Content Creation", "New Stacks"]
+    }
+  ]);
+  const [input, setInput] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const scrollRef = React.useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+    }
+  }, [messages]);
+
+  const handleSend = async (userMessage: string = input.trim()) => {
+    if (!userMessage || isLoading) return;
+
+    setInput('');
+    setMessages(prev => [...prev, { role: 'user', content: userMessage }]);
+    setIsLoading(true);
+
+    try {
+      const ai = new GoogleGenAI({ apiKey: import.meta.env.VITE_GEMINI_API_KEY || '' });
+      const response = await ai.models.generateContent({
+        model: "gemini-1.5-flash",
+        contents: [{
+          role: "user",
+          parts: [{ text: `You are an AI assistant for "ToolShelf", a directory of AI tools. 
+            Here is the list of available tools in our directory: ${JSON.stringify(tools.slice(0, 50).map(t => ({ name: t.name, category: t.category, tagline: t.tagline, tags: t.tags })))}.
+            
+            User asks: ${userMessage}
+            
+            Provide helpful recommendations, suggest tool stacks for specific workflows, and guide the user. Keep your response concise, professional, and friendly. If appropriate, suggest 2-3 short quick-action follow-up questions.` }]
+        }]
+      });
+
+      const aiResponse = response.text || "I'm sorry, I couldn't generate a response.";
+      setMessages(prev => [...prev, { role: 'assistant', content: aiResponse }]);
+    } catch (error) {
+      console.error("AI Error:", error);
+      setMessages(prev => [...prev, { role: 'assistant', content: "I encountered a small hiccup. Could you try asking that again?" }]);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <AnimatePresence>
+      {isOpen && (
+        <>
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={onClose}
+            className="fixed inset-0 bg-black/40 backdrop-blur-md z-[100]"
+          />
+          <motion.div
+            initial={{ x: '100%', opacity: 0, filter: 'blur(10px)' }}
+            animate={{ x: 0, opacity: 1, filter: 'blur(0px)' }}
+            exit={{ x: '100%', opacity: 0, filter: 'blur(10px)' }}
+            transition={{ type: 'tween', ease: 'easeInOut', duration: 0.2 }}
+            className="fixed bottom-8 right-8 w-full max-w-[420px] h-[720px] bg-[#0A0A0A]/95 backdrop-blur-3xl rounded-[2.5rem] z-[110] shadow-[0_20px_60px_-15px_rgba(0,0,0,0.7)] flex flex-col overflow-hidden border border-white/10"
+          >
+            {/* Header */}
+            <div className="bg-gradient-to-r from-blue-600 to-purple-600 p-8 pb-10 relative overflow-hidden shrink-0">
+              <div className="absolute top-0 right-0 p-6 flex gap-4 text-white/60">
+                <button className="hover:text-white transition-colors"><MoreHorizontal className="w-5 h-5" /></button>
+                <button onClick={onClose} className="hover:text-white transition-colors"><Minus className="w-5 h-5" /></button>
+              </div>
+              <div className="flex items-center gap-5 relative z-10">
+                <div className="w-16 h-16 rounded-full bg-white/10 backdrop-blur-md flex items-center justify-center border-2 border-white/20 shadow-xl overflow-hidden p-1">
+                  <div className="w-full h-full rounded-full bg-white flex items-center justify-center overflow-hidden">
+                    <img src="https://picsum.photos/seed/curator/100/100" alt="Concierge" className="w-full h-full object-cover" />
+                  </div>
+                </div>
+                <div className="text-left">
+                  <h3 className="text-2xl font-bold text-white tracking-tight">ToolShelf</h3>
+                  <p className="text-blue-100 text-sm font-medium opacity-80">You can ask me anything</p>
+                </div>
+              </div>
+              {/* Decorative Blur Elements */}
+              <div className="absolute -bottom-10 -left-10 w-40 h-40 bg-white/10 blur-3xl rounded-full" />
+              <div className="absolute -top-10 -right-10 w-40 h-40 bg-purple-400/20 blur-3xl rounded-full" />
+            </div>
+
+            {/* Chat Area */}
+            <div 
+              ref={scrollRef}
+              className="flex-1 overflow-y-auto p-8 pt-10 space-y-8 bg-black/20 custom-scrollbar"
+            >
+              {messages.map((msg, i) => (
+                <div key={i} className="space-y-4">
+                  <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start items-start gap-4'}`}
+                  >
+                    {msg.role === 'assistant' && (
+                      <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center shrink-0 shadow-lg text-[10px] text-white font-bold tracking-tighter">TS</div>
+                    )}
+                    <div className={`max-w-[82%] px-6 py-4 text-sm leading-relaxed shadow-sm ${
+                      msg.role === 'user' 
+                        ? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-[2rem] rounded-tr-none' 
+                        : 'bg-white/5 border border-white/10 text-gray-200 backdrop-blur-sm rounded-[2rem] rounded-tl-none font-medium'
+                    }`}>
+                      {msg.content}
+                    </div>
+                  </motion.div>
+                  {msg.chips && (
+                    <div className="flex flex-wrap gap-3 pl-12 pr-4">
+                      {msg.chips.map(chip => (
+                        <button
+                          key={chip}
+                          onClick={() => handleSend(chip)}
+                          className="px-5 py-2 rounded-full border border-white/10 bg-white/5 text-[11px] font-bold text-blue-400 shadow-sm hover:bg-blue-600 hover:text-white hover:border-blue-600 transition-all active:scale-95"
+                        >
+                          {chip}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))}
+              {isLoading && (
+                <div className="flex justify-start items-center gap-4">
+                  <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center shrink-0 shadow-lg text-[10px] text-white font-bold tracking-tighter">TS</div>
+                  <div className="bg-white/5 border border-white/10 px-6 py-4 rounded-[2rem] rounded-tl-none flex gap-1.5 shadow-sm">
+                    <div className="w-1.5 h-1.5 bg-blue-400 rounded-full animate-bounce" />
+                    <div className="w-1.5 h-1.5 bg-blue-500 rounded-full animate-bounce [animation-delay:0.2s]" />
+                    <div className="w-1.5 h-1.5 bg-blue-600 rounded-full animate-bounce [animation-delay:0.4s]" />
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Input Area */}
+            <div className="p-8 border-t border-white/5 bg-[#0A0A0A]">
+              <div className="relative flex items-center gap-4">
+                <div className="flex-1 relative group">
+                  <div className="absolute inset-y-0 left-0 pl-1 border-r border-white/10 flex items-center justify-center w-10">
+                    <div className="w-5 h-5 border-2 border-white/20 rounded-sm rotate-45 transform transition-colors group-focus-within:border-blue-500" />
+                  </div>
+                  <input
+                    type="text"
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    onKeyDown={(e) => e.key === 'Enter' && handleSend()}
+                    placeholder="Search tools, ask anything..."
+                    className="w-full bg-transparent border-none py-4 pl-12 pr-4 text-sm focus:ring-0 outline-none transition-all text-white placeholder:text-gray-600 font-medium"
+                  />
+                </div>
+                <div className="flex items-center gap-4">
+                  <button className="text-gray-500 hover:text-blue-400 transition-colors"><Smile className="w-6 h-6" /></button>
+                  <button className="text-gray-500 hover:text-blue-400 transition-colors"><Paperclip className="w-6 h-6" /></button>
+                  <button
+                    onClick={() => handleSend()}
+                    disabled={isLoading || !input.trim()}
+                    className="w-12 h-12 rounded-full bg-gradient-to-br from-blue-600 to-purple-600 text-white flex items-center justify-center hover:shadow-xl hover:shadow-blue-500/20 transition-all disabled:opacity-30 disabled:grayscale group active:scale-90"
+                  >
+                    <ArrowUp className="w-6 h-6 transition-transform group-hover:-translate-y-0.5" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        </>
+      )}
+    </AnimatePresence>
+  );
+};
+
+const App: React.FC = () => {
+  const [view, setView] = useState<'explore' | 'collections' | 'marketplace' | 'articles' | 'coupons' | 'newest'>('explore');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [selectedTool, setSelectedTool] = useState<Tool | null>(null);
+  const [selectedCollection, setSelectedCollection] = useState<Collection | null>(null);
+  const [selectedArticle, setSelectedArticle] = useState<Article | null>(null);
+  const [selectedMarketplaceItem, setSelectedMarketplaceItem] = useState<MarketplaceItem | null>(null);
+  const [isAIAssistantOpen, setIsAIAssistantOpen] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [isSubmitModalOpen, setIsSubmitModalOpen] = useState(false);
+  const [modalType, setModalType] = useState<'submission' | 'coupon'>('submission');
+  const mainScrollRef = React.useRef<HTMLDivElement>(null);
+  const [isScrolled, setIsScrolled] = useState(false);
+  
+  // Database State
+  const [tools, setTools] = useState<Tool[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [collections, setCollections] = useState<Collection[]>([]);
+  const [marketplaceItems, setMarketplaceItems] = useState<MarketplaceItem[]>([]);
+  const [articles, setArticles] = useState<Article[]>([]);
+  const [coupons, setCoupons] = useState<Coupon[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      setIsLoading(true);
+      try {
+        const [toolsData, catData, colData, marketData, artData, coupData] = await Promise.all([
+          dbService.getTools(),
+          dbService.getCategories(),
+          dbService.getCollections(),
+          dbService.getMarketplace(),
+          dbService.getArticles(),
+          dbService.getCoupons()
+        ]);
+        
+        setTools(toolsData);
+        setCategories(catData);
+        setCollections(colData);
+        setMarketplaceItems(marketData);
+        setArticles(artData);
+        setCoupons(coupData);
+      } catch (error) {
+        console.error("Error fetching data from Firebase:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    
+    fetchData();
+  }, []);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      if (mainScrollRef.current) {
+        setIsScrolled(mainScrollRef.current.scrollTop > 20);
+      }
+    };
+    const scrollArea = mainScrollRef.current;
+    scrollArea?.addEventListener('scroll', handleScroll);
+    return () => scrollArea?.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const filteredTools = useMemo(() => {
+    return tools.filter(tool => {
+      const name = tool.name || '';
+      const tagline = tool.tagline || '';
+      const tags = tool.tags || [];
+      const matchesSearch = name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                          tagline.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                          tags.some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase()));
+      const matchesCategory = selectedCategory ? tool.category === selectedCategory : true;
+      return matchesSearch && matchesCategory;
+    });
+  }, [searchQuery, selectedCategory, tools]);
+
+  const featuredTools = useMemo(() => tools.filter(t => t.isFeatured), [tools]);
+
+  return (
+    <div className="flex h-screen bg-background overflow-hidden font-sans">
+      <div className="noise" />
+      
+      {/* Loading Overlay */}
+      <AnimatePresence>
+        {isLoading && (
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[1000] bg-background/80 backdrop-blur-md flex items-center justify-center p-8"
+          >
+            <div className="flex flex-col items-center gap-6">
+              <div className="relative w-20 h-20">
+                <div className="absolute inset-0 border-4 border-primary/20 rounded-full" />
+                <div className="absolute inset-0 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <Library className="w-8 h-8 text-primary" />
+                </div>
+              </div>
+              <div className="text-center space-y-2">
+                <h3 className="text-xl font-bold text-white font-display">Initializing ToolShelf</h3>
+                <p className="text-text-secondary">Fetching the latest AI tools from the cloud...</p>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+      
+      {/* Sidebar */}
+      <aside 
+        className={`fixed inset-y-0 left-0 z-50 w-64 bg-card/80 backdrop-blur-xl border-r border-white/5 transition-all duration-500 ease-in-out transform ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'} lg:relative lg:translate-x-0`}
+      >
+        <div className="flex flex-col h-full p-6">
+          {/* Logo */}
+          <motion.div 
+            whileHover={{ scale: 1.02 }}
+            className="flex items-center gap-3 px-2 mb-10 cursor-pointer group" 
+            onClick={() => {setView('explore'); setSelectedTool(null); setSelectedCategory(null); setSelectedCollection(null); setSelectedArticle(null);}}
+          >
+            <div className="relative w-12 h-12 flex items-center justify-center">
+              <div className="absolute inset-0 bg-gradient-to-tr from-primary via-secondary to-accent rounded-2xl rotate-6 group-hover:rotate-12 transition-transform duration-500 opacity-20 blur-sm" />
+              <div className="relative w-10 h-10 bg-gradient-to-br from-primary via-secondary to-primary rounded-xl flex items-center justify-center shadow-[0_0_20px_rgba(59,130,246,0.4)] group-hover:shadow-[0_0_30px_rgba(59,130,246,0.6)] transition-all duration-500 overflow-hidden">
+                <div className="absolute inset-0 bg-[linear-gradient(45deg,transparent_25%,rgba(255,255,255,0.2)_50%,transparent_75%)] bg-[length:250%_250%] animate-shimmer" />
+                <Library className="text-white w-6 h-6 relative z-10" />
+              </div>
+            </div>
+            <div className="flex flex-col">
+              <span className="text-2xl font-black tracking-tighter text-white font-display leading-none">ToolShelf</span>
+              <span className="text-[10px] font-bold text-primary tracking-[0.3em] uppercase mt-1">AI Directory</span>
+            </div>
+          </motion.div>
+
+          {/* Navigation */}
+          <nav className="flex-1 space-y-1.5 overflow-y-auto custom-scrollbar pr-2">
+            <SidebarItem icon={<Home className="w-4 h-4" />} label="Explore" active={view === 'explore' && !selectedCategory && !selectedTool} onClick={() => {setView('explore'); setSelectedCategory(null); setSelectedTool(null); setSelectedCollection(null); setSelectedArticle(null);}} />
+            <SidebarItem icon={<FileText className="w-4 h-4" />} label="Articles" active={view === 'articles' && !selectedArticle} onClick={() => {setView('articles'); setSelectedArticle(null); setSelectedTool(null); setSelectedCategory(null); setSelectedCollection(null);}} />
+            <SidebarItem icon={<Layers className="w-4 h-4" />} label="Collections" active={view === 'collections' && !selectedCollection} onClick={() => {setView('collections'); setSelectedCollection(null); setSelectedTool(null); setSelectedCategory(null); setSelectedArticle(null);}} badge="Hot" />
+            <SidebarItem icon={<ShoppingCart className="w-4 h-4" />} label="Marketplace" active={view === 'marketplace' && !selectedMarketplaceItem} onClick={() => {setView('marketplace'); setSelectedTool(null); setSelectedCategory(null); setSelectedCollection(null); setSelectedArticle(null); setSelectedMarketplaceItem(null);}} />
+            <SidebarItem icon={<User className="w-4 h-4" />} label="Profile" />
+
+            <div className="pt-8 pb-4">
+              <p className="px-4 text-[10px] font-bold uppercase tracking-[0.2em] text-text-secondary/60 mb-4">Browse</p>
+              <div className="space-y-1">
+                <SidebarItem 
+                  icon={<Tag className="w-4 h-4" />} 
+                  label="Coupon Codes" 
+                  active={view === 'coupons'}
+                  onClick={() => {
+                    setView('coupons');
+                    setSelectedTool(null);
+                    setSelectedCategory(null);
+                    setSelectedCollection(null);
+                    setSelectedArticle(null);
+                    setSelectedMarketplaceItem(null);
+                    setIsSidebarOpen(false);
+                  }}
+                />
+                <SidebarItem 
+                  icon={<Sparkles className="w-4 h-4" />} 
+                  label="Newest Additions" 
+                  active={view === 'newest'}
+                  onClick={() => {
+                    setView('newest');
+                    setSelectedTool(null);
+                    setSelectedCategory(null);
+                    setSelectedCollection(null);
+                    setSelectedArticle(null);
+                    setSelectedMarketplaceItem(null);
+                    setIsSidebarOpen(false);
+                  }}
+                />
+                <SidebarItem 
+                  icon={<ShoppingBag className="w-4 h-4" />} 
+                  label="Marketplace" 
+                  active={view === 'marketplace'}
+                  onClick={() => {
+                    setView('marketplace');
+                    setSelectedTool(null);
+                    setSelectedCategory(null);
+                    setSelectedCollection(null);
+                    setSelectedArticle(null);
+                    setSelectedMarketplaceItem(null);
+                    setIsSidebarOpen(false);
+                  }}
+                />
+              </div>
+            </div>
+
+            <div className="pt-4 pb-4">
+              <p className="px-4 text-[10px] font-bold uppercase tracking-[0.2em] text-text-secondary/60 mb-4">Categories</p>
+              <div className="space-y-1">
+                {categories.map(cat => (
+                  <SidebarItem 
+                    key={cat.id} 
+                    icon={<div className="w-4 h-4 flex items-center justify-center text-[10px] font-bold bg-white/5 rounded-md group-hover:bg-primary/20 transition-colors">{cat.name[0]}</div>} 
+                    label={cat.name} 
+                    active={selectedCategory === cat.id}
+                    onClick={() => {
+                      setSelectedCategory(cat.id);
+                      setView('explore');
+                      setSelectedTool(null);
+                      setSelectedCollection(null);
+                      setSelectedArticle(null);
+                      setSearchQuery('');
+                      setIsSidebarOpen(false);
+                    }}
+                  />
+                ))}
+              </div>
+            </div>
+
+            <div className="pt-4 pb-4">
+              <p className="px-4 text-[10px] font-bold uppercase tracking-[0.2em] text-text-secondary/60 mb-4">Trending Now</p>
+              <div className="space-y-3 px-4">
+                {tools.filter(t => t.isTrending).slice(0, 3).map(tool => (
+                  <motion.div 
+                    key={tool.id}
+                    whileHover={{ x: 4 }}
+                    onClick={() => setSelectedTool(tool)}
+                    className="flex items-center gap-3 cursor-pointer group/trending"
+                  >
+                    <img src={tool.logo} className="w-8 h-8 rounded-lg object-cover border border-white/10" alt="" referrerPolicy="no-referrer" />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs font-bold text-white truncate group-hover/trending:text-primary transition-colors">{tool.name}</p>
+                      <p className="text-[10px] text-text-secondary truncate">{tool.tagline}</p>
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+            </div>
+          </nav>
+
+          {/* Bottom Actions */}
+          <div className="pt-6 border-t border-white/5 space-y-2">
+            <motion.button 
+              whileHover={{ x: 4 }}
+              className="sidebar-item w-full text-primary hover:bg-primary/10"
+              onClick={() => {
+                setModalType('submission');
+                setIsSubmitModalOpen(true);
+              }}
+            >
+              <Zap className="w-4 h-4" />
+              <span className="font-bold">Submit a Tool</span>
+            </motion.button>
+            <SidebarItem icon={<Settings className="w-4 h-4" />} label="Settings" />
+          </div>
+        </div>
+      </aside>
+
+      {/* Main Content */}
+      <main className="flex-1 flex flex-col min-w-0 overflow-hidden relative">
+        
+        {/* Header */}
+        <header className={`h-20 flex items-center justify-between px-8 transition-all duration-500 z-40 ${isScrolled ? 'bg-background/80 backdrop-blur-xl border-b border-white/5' : 'bg-transparent'}`}>
+          <div className="flex items-center gap-6 flex-1">
+            <button onClick={() => setIsSidebarOpen(!isSidebarOpen)} className="lg:hidden p-2 text-text-secondary hover:text-white transition-colors">
+              <Menu className="w-6 h-6" />
+            </button>
+            <div className="flex items-center gap-10 text-sm font-medium text-text-secondary">
+              <button 
+                onClick={() => {setView('explore'); setSelectedTool(null); setSelectedCategory(null); setSelectedCollection(null); setSelectedArticle(null); setSelectedMarketplaceItem(null);}}
+                className={`relative py-2 transition-colors hover:text-white ${view === 'explore' && !selectedTool && !selectedCategory && !selectedCollection && !selectedArticle && !selectedMarketplaceItem ? 'text-white' : ''}`}
+              >
+                Explore
+                {view === 'explore' && !selectedTool && !selectedCategory && !selectedCollection && !selectedArticle && !selectedMarketplaceItem && <motion.div layoutId="nav-underline" className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary shadow-[0_0_10px_rgba(59,130,246,0.8)]" />}
+              </button>
+              <button 
+                onClick={() => {setView('coupons'); setSelectedTool(null); setSelectedCategory(null); setSelectedCollection(null); setSelectedArticle(null); setSelectedMarketplaceItem(null);}}
+                className={`relative py-2 transition-colors hover:text-white ${view === 'coupons' ? 'text-white' : ''}`}
+              >
+                Coupon Codes
+                {view === 'coupons' && <motion.div layoutId="nav-underline" className="absolute bottom-0 left-0 right-0 h-0.5 bg-orange-500 shadow-[0_0_10px_rgba(249,115,22,0.8)]" />}
+              </button>
+              <button 
+                onClick={() => {setView('newest'); setSelectedTool(null); setSelectedCategory(null); setSelectedCollection(null); setSelectedArticle(null); setSelectedMarketplaceItem(null);}}
+                className={`relative py-2 transition-colors hover:text-white flex items-center gap-2 ${view === 'newest' ? 'text-white' : ''}`}
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                Newest Additions
+                {view === 'newest' && <motion.div layoutId="nav-underline" className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-500 shadow-[0_0_10px_rgba(59,130,246,0.8)]" />}
+              </button>
+              <button 
+                onClick={() => {setView('marketplace'); setSelectedTool(null); setSelectedCategory(null); setSelectedCollection(null); setSelectedArticle(null); setSelectedMarketplaceItem(null);}}
+                className={`relative py-2 transition-colors hover:text-white flex items-center gap-2 ${view === 'marketplace' ? 'text-white' : ''}`}
+              >
+                <ShoppingBag className="w-3.5 h-3.5" />
+                Marketplace
+                {view === 'marketplace' && <motion.div layoutId="nav-underline" className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary shadow-[0_0_10px_rgba(59,130,246,0.8)]" />}
+              </button>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-5">
+            <div className="relative hidden md:block group">
+              <div className="absolute -inset-0.5 bg-gradient-to-r from-primary/20 to-secondary/20 rounded-xl blur opacity-0 group-hover:opacity-100 transition duration-500"></div>
+              <div className="relative flex items-center">
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-secondary w-4 h-4 group-focus-within:text-primary transition-colors" />
+                <input
+                  type="text"
+                  placeholder="Search 1,000+ AI tools..."
+                  className="bg-white/5 border border-white/10 rounded-xl py-2.5 pl-11 pr-4 text-sm focus:ring-1 focus:ring-primary/50 outline-none w-72 transition-all group-focus-within:bg-white/10"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                />
+              </div>
+            </div>
+            <div className="flex items-center gap-1">
+              <HeaderAction icon={<Heart className="w-5 h-5" />} />
+              <HeaderAction icon={<Clock className="w-5 h-5" />} />
+              <HeaderAction icon={<Download className="w-5 h-5" />} />
+            </div>
+            <div className="w-px h-6 bg-white/10 mx-2" />
+            <motion.button 
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              onClick={() => setIsAIAssistantOpen(true)}
+              className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-secondary p-[1px] relative group"
+            >
+              <div className="w-full h-full rounded-[11px] bg-background flex items-center justify-center overflow-hidden">
+                <div className="absolute inset-0 bg-primary/20 blur-lg opacity-0 group-hover:opacity-100 transition-opacity" />
+                <Bot className="w-5 h-5 text-white relative z-10" />
+              </div>
+              <div className="absolute -top-1 -right-1 w-3 h-3 bg-accent rounded-full border-2 border-background animate-pulse" />
+            </motion.button>
+          </div>
+        </header>
+
+        {/* Scrollable Area */}
+        <div ref={mainScrollRef} className="flex-1 overflow-y-auto custom-scrollbar px-8 pb-12">
+          <AnimatePresence mode="wait">
+            {selectedTool ? (
+              <ToolDetail tool={selectedTool} tools={tools} onBack={() => setSelectedTool(null)} />
+            ) : selectedArticle ? (
+              <ArticleDetail article={selectedArticle} onBack={() => setSelectedArticle(null)} />
+            ) : selectedMarketplaceItem ? (
+              <MarketplaceItemDetail item={selectedMarketplaceItem} onBack={() => setSelectedMarketplaceItem(null)} />
+            ) : view === 'coupons' ? (
+              <CouponsPage 
+                coupons={coupons}
+                tools={tools}
+                isSubmitModalOpen={isSubmitModalOpen} 
+                setIsSubmitModalOpen={setIsSubmitModalOpen} 
+                setModalType={setModalType} 
+              />
+            ) : view === 'newest' ? (
+              <NewestAdditionsPage tools={tools} categories={categories} onSelectTool={setSelectedTool} />
+            ) : view === 'marketplace' ? (
+              <MarketplacePage 
+                items={marketplaceItems}
+                onSelectItem={setSelectedMarketplaceItem} 
+                isSubmitModalOpen={isSubmitModalOpen} 
+                setIsSubmitModalOpen={setIsSubmitModalOpen} 
+                setModalType={setModalType} 
+              />
+            ) : view === 'articles' ? (
+              <ArticlesPage articles={articles} onSelectArticle={setSelectedArticle} />
+            ) : view === 'collections' ? (
+              selectedCollection ? (
+                <CollectionDetail collection={selectedCollection} tools={tools} onBack={() => setSelectedCollection(null)} onToolClick={(t) => setSelectedTool(t)} />
+              ) : (
+                <CollectionsPage 
+                  collections={collections}
+                  categories={categories}
+                  tools={tools}
+                  onCollectionClick={(c) => setSelectedCollection(c)} 
+                  onToolClick={(t) => setSelectedTool(t)}
+                  onFilter={(q) => {
+                    setSearchQuery(q);
+                    setView('explore');
+                    setSelectedTool(null);
+                    setSelectedCategory(null);
+                    setSelectedCollection(null);
+                    setSelectedArticle(null);
+                  }}
+                  onCategorySelect={(catId) => {
+                    setSelectedCategory(catId);
+                    setView('explore');
+                    setSelectedTool(null);
+                    setSelectedCollection(null);
+                    setSelectedArticle(null);
+                    setSearchQuery('');
+                  }}
+                />
+              )
+            ) : (
+              <motion.div
+                key="explore"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -20 }}
+                transition={{ duration: 0.5, ease: "easeOut" }}
+                className="space-y-16 pt-6"
+              >
+                {/* Category Header (if selected) */}
+                {selectedCategory && (
+                  <motion.div 
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="relative py-16 px-10 rounded-[3rem] bg-card/40 border border-white/5 overflow-hidden group"
+                  >
+                    <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-transparent to-secondary/10 opacity-50" />
+                    <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
+                      <div className="space-y-4 text-center md:text-left">
+                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-bold uppercase tracking-widest">
+                          Category
+                        </div>
+                        <h1 className="text-5xl md:text-6xl font-bold font-display text-white">
+                          {categories.find(c => c.id === selectedCategory)?.name}
+                        </h1>
+                        <p className="text-xl text-text-secondary max-w-xl">
+                          Discover the best AI tools for {categories.find(c => c.id === selectedCategory)?.name.toLowerCase()}.
+                        </p>
+                      </div>
+                      <button 
+                        onClick={() => setSelectedCategory(null)}
+                        className="px-6 py-3 rounded-xl bg-white/5 border border-white/10 text-white font-bold hover:bg-white/10 transition-all flex items-center gap-2 group/back"
+                      >
+                        <ArrowLeft className="w-5 h-5 group-hover/back:-translate-x-1 transition-transform" />
+                        Back to All Tools
+                      </button>
+                    </div>
+                  </motion.div>
+                )}
+
+                {/* Hero Section */}
+                {!selectedCategory && (
+                  <section className="relative rounded-[3rem] overflow-hidden bg-card border border-white/5 p-16 md:p-24 text-center shadow-2xl grid-bg group">
+                  <div className="absolute inset-0 overflow-hidden pointer-events-none">
+                    <motion.div 
+                      animate={{ 
+                        scale: [1, 1.2, 1],
+                        opacity: [0.3, 0.5, 0.3],
+                        x: [0, 50, 0],
+                        y: [0, -30, 0]
+                      }}
+                      transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
+                      className="absolute -top-48 -left-48 w-[40rem] h-[40rem] bg-primary/20 blur-[150px] rounded-full" 
+                    />
+                    <motion.div 
+                      animate={{ 
+                        scale: [1.2, 1, 1.2],
+                        opacity: [0.2, 0.4, 0.2],
+                        x: [0, -60, 0],
+                        y: [0, 40, 0]
+                      }}
+                      transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
+                      className="absolute -bottom-48 -right-48 w-[40rem] h-[40rem] bg-secondary/20 blur-[150px] rounded-full" 
+                    />
+                  </div>
+
+                  <div className="relative z-10 max-w-5xl mx-auto space-y-10">
+                    <motion.div
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.1 }}
+                      className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-white/5 border border-white/10 text-text-secondary text-[10px] font-bold uppercase tracking-[0.3em] backdrop-blur-md"
+                    >
+                      <Sparkles className="w-3.5 h-3.5 text-primary" />
+                      <span>The Definitive AI Directory</span>
+                    </motion.div>
+                    
+                    <h1 className="text-6xl md:text-8xl font-bold tracking-tighter leading-[0.95] font-display">
+                      Supercharge your <br /> 
+                      <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-white to-secondary animate-gradient-x">Creative Workflow</span>
+                    </h1>
+                    
+                    <p className="text-text-secondary text-xl md:text-2xl max-w-3xl mx-auto leading-relaxed font-medium">
+                      Discover, compare, and master 1,000+ AI tools curated for the next generation of digital pioneers.
+                    </p>
+                    
+                    <div className="flex flex-col sm:flex-row items-center justify-center gap-4 max-w-2xl mx-auto pt-6">
+                      <div className="relative flex-1 w-full group/input">
+                        <div className="absolute -inset-0.5 bg-gradient-to-r from-primary/50 to-secondary/50 rounded-2xl blur opacity-0 group-focus-within/input:opacity-100 transition duration-500"></div>
+                        <div className="relative flex items-center">
+                          <Search className="absolute left-5 text-text-secondary w-5 h-5" />
+                          <input 
+                            type="text" 
+                            placeholder="Search by tool name, task, or category..." 
+                            className="w-full bg-background border border-white/10 rounded-2xl pl-14 pr-6 py-5 outline-none focus:ring-0 transition-all text-lg"
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                          />
+                        </div>
+                      </div>
+                      <button className="relative px-12 py-5 text-xl font-bold text-white rounded-2xl transition-all duration-300 overflow-hidden group shadow-[0_15px_30px_-5px_rgba(0,0,0,0.4),0_10px_15px_-5px_rgba(0,0,0,0.2),inset_0_1px_1px_rgba(255,255,255,0.2)] hover:shadow-[0_20px_40px_-5px_rgba(0,0,0,0.5),0_15px_20px_-5px_rgba(0,0,0,0.3),inset_0_1px_1px_rgba(255,255,255,0.3)] active:scale-95 active:shadow-inner bg-card border border-white/20">
+                        <div className="absolute inset-0 bg-gradient-to-b from-white/5 to-transparent opacity-100" />
+                        <div className="absolute inset-0 bg-primary/20 opacity-0 group-hover:opacity-100 transition-opacity bg-gradient-to-br from-primary/30 to-secondary/30" />
+                        <span className="relative z-10 flex items-center justify-center gap-2">
+                          Search Now <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                        </span>
+                      </button>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-center gap-8 pt-10">
+                      <div className="flex items-center gap-4">
+                        <div className="flex -space-x-3">
+                          {[1,2,3,4].map(i => (
+                            <motion.div 
+                              key={i} 
+                              whileHover={{ y: -4, zIndex: 10 }}
+                              className="w-12 h-12 rounded-full border-2 border-card bg-card overflow-hidden cursor-pointer shadow-xl"
+                            >
+                              <img src={`https://picsum.photos/seed/${i+50}/48/48`} alt="User" referrerPolicy="no-referrer" />
+                            </motion.div>
+                          ))}
+                          <div className="w-12 h-12 rounded-full border-2 border-card bg-primary/20 flex items-center justify-center text-[10px] font-bold text-primary backdrop-blur-sm">
+                            +12k
+                          </div>
+                        </div>
+                        <div className="text-left">
+                          <p className="text-sm font-bold text-white">Active Community</p>
+                          <p className="text-xs text-text-secondary">Join 50k+ AI enthusiasts</p>
+                        </div>
+                      </div>
+                      <div className="w-px h-10 bg-white/10 hidden md:block" />
+                      <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-1">
+                          {[1,2,3,4,5].map(i => <Star key={i} className="w-4 h-4 text-accent fill-current" />)}
+                        </div>
+                        <p className="text-sm font-bold text-white">4.9/5 <span className="text-text-secondary font-medium ml-1">Rating</span></p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Floating Elements */}
+                  <div className="absolute inset-0 pointer-events-none opacity-100 hidden xl:block">
+                    <FloatingElement icon={<TrendingUp className="w-4 h-4" />} label="Trending" count="12 New" top="10%" left="5%" color="blue" />
+                    <FloatingElement icon={<Zap className="w-4 h-4" />} label="Productivity" count="450+" top="15%" right="8%" color="purple" />
+                    <FloatingElement icon={<Layers className="w-4 h-4" />} label="Libraries" count="2.4k" bottom="20%" left="6%" color="indigo" />
+                    <FloatingElement icon={<MessageSquare className="w-4 h-4" />} label="Chatbots" count="180+" bottom="10%" right="10%" color="cyan" />
+                  </div>
+                </section>
+              )}
+
+                {/* Stats Section */}
+                {!selectedCategory && (
+                  <section className="grid grid-cols-2 md:grid-cols-4 gap-6">
+                    <StatCard label="Total Tools" value="1,240+" icon={<Layers className="w-5 h-5 text-primary" />} />
+                    <StatCard label="Daily Users" value="50k+" icon={<User className="w-5 h-5 text-secondary" />} />
+                    <StatCard label="Categories" value="24" icon={<LayoutGrid className="w-5 h-5 text-accent" />} />
+                    <StatCard label="Reviews" value="12k+" icon={<MessageSquare className="w-5 h-5 text-orange-500" />} />
+                  </section>
+                )}
+
+                {/* Collections Teaser */}
+                {!selectedCategory && (
+                  <section className="space-y-8">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-4">
+                        <div className="w-12 h-12 rounded-2xl bg-secondary/10 flex items-center justify-center">
+                          <BookOpen className="text-secondary w-6 h-6" />
+                        </div>
+                        <div>
+                          <h2 className="text-3xl font-bold font-display">Curated Collections</h2>
+                          <p className="text-text-secondary text-sm">Expertly hand-picked tools for specific workflows</p>
+                        </div>
+                      </div>
+                      <button 
+                        onClick={() => setView('collections')}
+                        className="group flex items-center gap-2 text-sm font-bold text-primary hover:text-white transition-colors"
+                      >
+                        View All Collections <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                      {collections.slice(0, 3).map((collection, idx) => (
+                        <motion.div
+                          key={collection.id}
+                          initial={{ opacity: 0, y: 20 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ delay: idx * 0.1 }}
+                          whileHover={{ y: -8 }}
+                          onClick={() => {setView('collections'); setSelectedCollection(collection);}}
+                          className="group cursor-pointer bg-card rounded-[2.5rem] overflow-hidden border border-white/5 shadow-xl hover:border-secondary/30 transition-all"
+                        >
+                          <div className="aspect-[16/9] relative overflow-hidden">
+                            <img src={collection.coverImage} alt={collection.title} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" referrerPolicy="no-referrer" />
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                            <div className="absolute bottom-6 left-8 right-8">
+                              <h3 className="text-xl font-bold text-white leading-tight">{collection.title}</h3>
+                            </div>
+                          </div>
+                          <div className="p-6 space-y-4">
+                            <p className="text-sm text-text-secondary line-clamp-2 leading-relaxed">{collection.description}</p>
+                            <div className="flex items-center justify-between pt-4 border-t border-white/5">
+                              <div className="flex items-center gap-2">
+                                <img src={collection.author.avatar} alt={collection.author.name} className="w-6 h-6 rounded-full" referrerPolicy="no-referrer" />
+                                <span className="text-xs font-medium text-text-secondary">{collection.author.name}</span>
+                              </div>
+                              <span className="text-xs font-bold text-primary">{collection.toolCount} Tools</span>
+                            </div>
+                          </div>
+                        </motion.div>
+                      ))}
+                    </div>
+                  </section>
+                )}
+
+                {/* Categories Bar */}
+                <div className="flex items-center gap-3 overflow-x-auto py-4 custom-scrollbar no-scrollbar sticky top-0 bg-background/80 backdrop-blur-md z-30 -mx-8 px-8">
+                  <button 
+                    onClick={() => setSelectedCategory(null)}
+                    className={`category-pill ${!selectedCategory ? 'active' : ''}`}
+                  >
+                    All Tools
+                  </button>
+                  {categories.map(cat => (
+                    <button 
+                      key={cat.id}
+                      onClick={() => setSelectedCategory(cat.id)}
+                      className={`category-pill ${selectedCategory === cat.id ? 'active' : ''}`}
+                    >
+                      {cat.name}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Featured Section */}
+                <section>
+                  <div className="flex items-center justify-between mb-8">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-accent/10 flex items-center justify-center">
+                        <Zap className="text-accent w-5 h-5" />
+                      </div>
+                      <h2 className="text-3xl font-bold font-display">Featured Excellence</h2>
+                    </div>
+                    <div className="flex gap-2">
+                      <button className="p-2 rounded-lg bg-white/5 hover:bg-white/10 transition-colors"><ChevronRight className="w-5 h-5 rotate-180" /></button>
+                      <button className="p-2 rounded-lg bg-white/5 hover:bg-white/10 transition-colors"><ChevronRight className="w-5 h-5" /></button>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    {featuredTools.map((tool, idx) => (
+                      <FeaturedCard key={tool.id} tool={tool} index={idx} onClick={() => setSelectedTool(tool)} />
+                    ))}
+                  </div>
+                </section>
+
+                {/* Browse by Category Section */}
+                <section className="space-y-10 pt-16 border-t border-white/5">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-4">
+                      <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center">
+                        <LayoutGrid className="text-primary w-6 h-6" />
+                      </div>
+                      <div>
+                        <h2 className="text-3xl font-bold font-display">Explore by Category</h2>
+                        <p className="text-text-secondary text-sm">Find tools tailored to your specific industry</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
+                    {categories.map((cat, idx) => (
+                      <motion.button
+                        key={cat.id}
+                        whileHover={{ y: -4, backgroundColor: 'rgba(59, 130, 246, 0.05)' }}
+                        onClick={() => setSelectedCategory(cat.id)}
+                        className="flex flex-col items-center gap-4 p-8 rounded-[2rem] bg-card border border-white/5 transition-all group"
+                      >
+                        <div className="w-14 h-14 rounded-2xl bg-white/5 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
+                          <span className="text-2xl group-hover:scale-110 transition-transform">{cat.name[0]}</span>
+                        </div>
+                        <div className="text-center">
+                          <p className="text-sm font-bold text-white group-hover:text-primary transition-colors">{cat.name}</p>
+                          <p className="text-[10px] font-medium text-text-secondary uppercase tracking-wider">{tools.filter(t => t.category === cat.id).length} Tools</p>
+                        </div>
+                      </motion.button>
+                    ))}
+                  </div>
+                </section>
+
+                {/* Browse by Use Case Section */}
+                <section className="space-y-10 pt-16 border-t border-white/5">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-4">
+                      <div className="w-12 h-12 rounded-2xl bg-secondary/10 flex items-center justify-center">
+                        <ShieldCheck className="text-secondary w-6 h-6" />
+                      </div>
+                      <div>
+                        <h2 className="text-3xl font-bold font-display">Browse by Use Case</h2>
+                        <p className="text-text-secondary text-sm">Solve specific problems with targeted AI solutions</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {Array.from(new Set(tools.flatMap(t => t.useCases))).slice(0, 6).map((useCase, idx) => (
+                      <motion.button
+                        key={useCase}
+                        whileHover={{ x: 8 }}
+                        onClick={() => setSearchQuery(useCase)}
+                        className="flex items-center justify-between p-6 rounded-2xl bg-card border border-white/5 hover:border-secondary/50 transition-all group"
+                      >
+                        <div className="flex items-center gap-4">
+                        <div className="w-10 h-10 rounded-xl bg-secondary/10 flex items-center justify-center text-secondary group-hover:bg-secondary group-hover:text-white transition-all">
+                          <ArrowRight className="w-5 h-5" />
+                        </div>
+                        <span className="font-bold text-white text-lg">{useCase}</span>
+                      </div>
+                      <span className="text-xs font-bold text-text-secondary group-hover:text-secondary transition-colors">
+                        {tools.filter(t => (t.useCases || []).includes(useCase)).length} Tools
+                      </span>
+                      </motion.button>
+                    ))}
+                  </div>
+                </section>
+
+                {/* Browse by Workflow Section */}
+                <section className="space-y-10 pt-16 border-t border-white/5">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-4">
+                      <div className="w-12 h-12 rounded-2xl bg-accent/10 flex items-center justify-center">
+                        <Zap className="text-accent w-6 h-6" />
+                      </div>
+                      <div>
+                        <h2 className="text-3xl font-bold font-display">Optimize your Workflow</h2>
+                        <p className="text-text-secondary text-sm">Streamline your process with these specialized tags</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
+                    {Array.from(new Set(tools.flatMap(t => t.tags))).slice(0, 12).map((tag, idx) => (
+                      <motion.button
+                        key={tag}
+                        whileHover={{ scale: 1.05, borderColor: 'rgba(16, 185, 129, 0.5)' }}
+                        onClick={() => setSearchQuery(tag)}
+                        className="flex flex-col items-center gap-4 p-8 rounded-[2.5rem] bg-card border border-white/5 transition-all group relative overflow-hidden"
+                      >
+                        <div className="absolute top-0 right-0 p-4 opacity-0 group-hover:opacity-100 transition-opacity">
+                          <Plus className="w-4 h-4 text-accent" />
+                        </div>
+                        <div className="w-14 h-14 rounded-2xl bg-white/5 flex items-center justify-center group-hover:bg-accent/20 transition-colors">
+                          <Sparkles className="w-7 h-7 text-text-secondary group-hover:text-accent" />
+                        </div>
+                        <div className="text-center">
+                          <p className="text-sm font-bold text-white group-hover:text-accent transition-colors">{tag}</p>
+                          <p className="text-[10px] font-medium text-text-secondary uppercase tracking-wider">{(tools || []).filter(t => (t.tags || []).includes(tag)).length} Tools</p>
+                        </div>
+                      </motion.button>
+                    ))}
+                  </div>
+                </section>
+
+                {/* Main Directory Grid */}
+                <section id="directory">
+                  <div className="flex items-center justify-between mb-10">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
+                        <LayoutGrid className="text-primary w-5 h-5" />
+                      </div>
+                      <h2 className="text-3xl font-bold font-display">
+                        {selectedCategory ? categories.find(c => c.id === selectedCategory)?.name : 'Full Directory'}
+                      </h2>
+                    </div>
+                    <div className="flex items-center gap-4">
+                      <span className="text-sm text-text-secondary font-medium">{filteredTools.length} tools found</span>
+                      <div className="flex items-center gap-1 bg-white/5 p-1 rounded-xl">
+                        <button className="p-2 rounded-lg bg-white/10 text-primary"><LayoutGrid className="w-4 h-4" /></button>
+                        <button className="p-2 rounded-lg text-text-secondary hover:text-white transition-colors"><List className="w-4 h-4" /></button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <motion.div 
+                    layout
+                    className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
+                  >
+                    <AnimatePresence mode="popLayout">
+                      {filteredTools.map((tool, idx) => (
+                        <ToolCard key={tool.id} tool={tool} index={idx} onClick={() => setSelectedTool(tool)} />
+                      ))}
+                    </AnimatePresence>
+                  </motion.div>
+                </section>
+
+
+                {/* Newsletter Section */}
+                <section className="py-32 relative overflow-hidden">
+                  <div className="absolute inset-0 bg-primary/5 -skew-y-3 origin-right scale-110" />
+                  <div className="max-w-4xl mx-auto px-10 text-center relative z-10 space-y-12">
+                    <div className="space-y-6">
+                      <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-bold uppercase tracking-widest">
+                        <Mail className="w-4 h-4" /> Weekly AI Insights
+                      </div>
+                      <h2 className="text-5xl md:text-7xl font-bold font-display tracking-tight">Stay ahead of the curve</h2>
+                      <p className="text-xl text-text-secondary max-w-2xl mx-auto leading-relaxed">Get the latest AI tools, collections, and workflow tips delivered to your inbox every Monday.</p>
+                    </div>
+                    <form className="flex flex-col md:flex-row gap-4 max-w-2xl mx-auto p-2 rounded-[2rem] bg-white/5 border border-white/10 backdrop-blur-xl">
+                      <input 
+                        type="email" 
+                        placeholder="Enter your email address" 
+                        className="flex-1 bg-transparent px-8 py-5 rounded-2xl focus:outline-none text-white font-medium placeholder:text-text-secondary/50"
+                      />
+                      <button className="bg-primary hover:bg-primary-hover text-white px-10 py-5 rounded-2xl font-bold transition-all shadow-2xl shadow-primary/40 flex items-center justify-center gap-3 group">
+                        Subscribe Now <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                      </button>
+                    </form>
+                    <p className="text-sm text-text-secondary font-medium">Join 50,000+ AI enthusiasts. No spam, ever.</p>
+                  </div>
+                </section>
+
+                {/* Footer */}
+                <footer className="pt-12 border-t border-white/5">
+                  <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+                    <div className="space-y-6">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 bg-gradient-to-br from-primary to-secondary rounded-xl flex items-center justify-center shadow-lg">
+                          <Library className="text-white w-6 h-6" />
+                        </div>
+                        <div className="flex flex-col">
+                          <span className="text-xl font-black tracking-tighter text-white font-display leading-none">ToolShelf</span>
+                          <span className="text-[8px] font-bold text-primary tracking-[0.3em] uppercase">AI Directory</span>
+                        </div>
+                      </div>
+                      <p className="text-sm text-text-secondary leading-relaxed">
+                        The world's most comprehensive directory of AI tools and resources. Curated by experts, trusted by creators.
+                      </p>
+                      <div className="flex items-center gap-4">
+                        <FooterSocial icon={<Globe className="w-4 h-4" />} />
+                        <FooterSocial icon={<Share2 className="w-4 h-4" />} />
+                        <FooterSocial icon={<MessageSquare className="w-4 h-4" />} />
+                      </div>
+                    </div>
+                    <div>
+                      <h4 className="text-white font-bold mb-6">Platform</h4>
+                      <ul className="space-y-4 text-sm text-text-secondary">
+                        <li><button onClick={() => {setView('explore'); setSelectedTool(null); setSelectedCategory(null); setSelectedCollection(null);}} className="hover:text-primary transition-colors">Browse Tools</button></li>
+                        <li><button className="hover:text-primary transition-colors">Submit Tool</button></li>
+                        <li><button className="hover:text-primary transition-colors">Categories</button></li>
+                        <li><button onClick={() => {setView('collections'); setSelectedCollection(null); setSelectedTool(null);}} className="hover:text-primary transition-colors">Collections</button></li>
+                      </ul>
+                    </div>
+                    <div>
+                      <h4 className="text-white font-bold mb-6">Resources</h4>
+                      <ul className="space-y-4 text-sm text-text-secondary">
+                        <li><a href="#" className="hover:text-primary transition-colors">Blog</a></li>
+                        <li><a href="#" className="hover:text-primary transition-colors">Newsletter</a></li>
+                        <li><a href="#" className="hover:text-primary transition-colors">AI Guide</a></li>
+                        <li><a href="#" className="hover:text-primary transition-colors">API Docs</a></li>
+                      </ul>
+                    </div>
+                    <div>
+                      <h4 className="text-white font-bold mb-6">Company</h4>
+                      <ul className="space-y-4 text-sm text-text-secondary">
+                        <li><a href="#" className="hover:text-primary transition-colors">About Us</a></li>
+                        <li><a href="#" className="hover:text-primary transition-colors">Contact</a></li>
+                        <li><a href="#" className="hover:text-primary transition-colors">Privacy Policy</a></li>
+                        <li><a href="#" className="hover:text-primary transition-colors">Terms of Service</a></li>
+                      </ul>
+                    </div>
+                  </div>
+                  <div className="pt-8 border-t border-white/5 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-text-secondary font-medium">
+                    <p>© 2026 ToolShelf. All rights reserved.</p>
+                    <div className="flex items-center gap-6">
+                      <a href="#" className="hover:text-white transition-colors">Status</a>
+                      <a href="#" className="hover:text-white transition-colors">Security</a>
+                      <a href="#" className="hover:text-white transition-colors">Cookies</a>
+                    </div>
+                  </div>
+                </footer>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      </main>
+      
+      {/* Back to Top */}
+      <AnimatePresence>
+        {isScrolled && (
+          <motion.button
+            initial={{ opacity: 0, scale: 0.8, y: 20 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.8, y: 20 }}
+            onClick={() => {
+              mainScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            className="fixed bottom-8 right-8 w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center shadow-2xl shadow-primary/40 z-50 hover:scale-110 active:scale-95 transition-transform"
+          >
+            <ChevronDown className="w-6 h-6 rotate-180" />
+          </motion.button>
+        )}
+      </AnimatePresence>
+
+      <AIAssistant isOpen={isAIAssistantOpen} onClose={() => setIsAIAssistantOpen(false)} tools={tools} />
+
+      {/* Global Submission Modal */}
+      <Modal 
+        isOpen={isSubmitModalOpen} 
+        onClose={() => setIsSubmitModalOpen(false)} 
+        title={modalType === 'submission' ? "Submit your Product" : "Submit a Coupon"}
+      >
+        {modalType === 'submission' ? (
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <label className="text-xs font-bold text-text-secondary uppercase tracking-widest">Product Title</label>
+              <input type="text" className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white focus:border-primary outline-none transition-all" placeholder="e.g. SaaS Boilerplate" />
+            </div>
+            <div className="space-y-2">
+              <label className="text-xs font-bold text-text-secondary uppercase tracking-widest">Category</label>
+              <select className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white focus:border-primary outline-none transition-all">
+                {['Templates', 'Boilerplates', 'Courses', 'Ebooks', 'Assets', 'AI Tool'].map(cat => <option key={cat} value={cat}>{cat}</option>)}
+              </select>
+            </div>
+            <div className="space-y-2">
+              <label className="text-xs font-bold text-text-secondary uppercase tracking-widest">Product URL</label>
+              <input type="url" className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white focus:border-primary outline-none transition-all" placeholder="https://..." />
+            </div>
+            <button 
+              onClick={() => setIsSubmitModalOpen(false)}
+              className="w-full py-4 rounded-xl bg-primary text-white font-bold text-sm hover:bg-primary/90 transition-all mt-4"
+            >
+              Submit for Review
+            </button>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <label className="text-xs font-bold text-text-secondary uppercase tracking-widest">Tool Name</label>
+              <input type="text" className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white focus:border-orange-500 outline-none transition-all" placeholder="e.g. Jasper" />
+            </div>
+            <div className="space-y-2">
+              <label className="text-xs font-bold text-text-secondary uppercase tracking-widest">Coupon Code</label>
+              <input type="text" className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white focus:border-orange-500 outline-none transition-all" placeholder="SAVE50" />
+            </div>
+            <div className="space-y-2">
+              <label className="text-xs font-bold text-text-secondary uppercase tracking-widest">Discount Details</label>
+              <input type="text" className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white focus:border-orange-500 outline-none transition-all" placeholder="50% OFF on Annual Plan" />
+            </div>
+            <button 
+              onClick={() => setIsSubmitModalOpen(false)}
+              className="w-full py-4 rounded-xl bg-orange-500 text-white font-bold text-sm hover:bg-orange-600 transition-all mt-4"
+            >
+              Submit Coupon
+            </button>
+          </div>
+        )}
+      </Modal>
+    </div>
+  );
+};
+
+
+
+const SidebarItem: React.FC<{ 
+  icon: React.ReactNode; 
+  label: string; 
+  active?: boolean; 
+  badge?: string;
+  onClick?: () => void;
+}> = ({ icon, label, active, badge, onClick }) => (
+  <button 
+    onClick={onClick}
+    className={`sidebar-item w-full group ${active ? 'active' : ''}`}
+  >
+    <span className={`${active ? 'text-primary' : 'text-text-secondary group-hover:text-white'} transition-colors duration-300`}>{icon}</span>
+    <span className="flex-1 text-left font-medium">{label}</span>
+    {badge && (
+      <span className={`px-2 py-0.5 rounded-md text-[9px] font-bold uppercase tracking-wider ${badge === 'Hot' ? 'bg-orange-500/20 text-orange-500' : 'bg-primary/20 text-primary'}`}>
+        {badge}
+      </span>
+    )}
+  </button>
+);
+
+const HeaderAction: React.FC<{ icon: React.ReactNode }> = ({ icon }) => (
+  <motion.button 
+    whileHover={{ y: -2, backgroundColor: 'rgba(255,255,255,0.1)' }}
+    whileTap={{ scale: 0.95 }}
+    className="p-2.5 text-text-secondary hover:text-white rounded-xl transition-colors"
+  >
+    {icon}
+  </motion.button>
+);
+
+const StatCard: React.FC<{ label: string; value: string; icon: React.ReactNode }> = ({ label, value, icon }) => (
+  <div className="glow-card rounded-2xl p-6 flex items-center gap-5">
+    <div className="w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center">
+      {icon}
+    </div>
+    <div>
+      <p className="text-2xl font-bold text-white">{value}</p>
+      <p className="text-xs font-medium text-text-secondary uppercase tracking-wider">{label}</p>
+    </div>
+  </div>
+);
+
+const FooterSocial: React.FC<{ icon: React.ReactNode }> = ({ icon }) => (
+  <button className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center text-text-secondary hover:text-white hover:bg-white/10 transition-all">
+    {icon}
+  </button>
+);
+
+const FloatingElement: React.FC<{ icon: React.ReactNode; label: string; count: string; top?: string; bottom?: string; left?: string; right?: string; color: string }> = ({ icon, label, count, top, bottom, left, right, color }) => (
+  <motion.div 
+    animate={{ y: [0, -10, 0] }}
+    transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+    className="absolute flex flex-col items-center gap-1 group/chip z-20"
+    style={{ top, bottom, left, right }}
+  >
+    <div className={`px-5 py-3 rounded-2xl bg-card/60 backdrop-blur-2xl border-2 border-${color}-500/30 shadow-[0_0_30px_-5px_rgba(0,0,0,0.5),0_0_15px_rgba(0,0,0,0.3)] flex items-center gap-4 group-hover/chip:border-${color}-500/60 group-hover/chip:shadow-[0_0_40px_-5px_rgba(0,0,0,0.6),0_0_20px_rgba(0,0,0,0.4)] transition-all duration-500 relative overflow-hidden`}>
+      <div className={`absolute inset-0 bg-${color}-500/5 opacity-50 group-hover/chip:opacity-100 transition-opacity`} />
+      <div className={`w-10 h-10 rounded-xl bg-${color}-500/20 flex items-center justify-center text-${color}-400 relative z-10 shadow-[inset_0_1px_1px_rgba(255,255,255,0.1)]`}>
+        {icon}
+      </div>
+      <div className="text-left relative z-10">
+        <p className="text-xs font-bold text-white tracking-wide">{label}</p>
+        <p className={`text-[10px] font-bold text-${color}-400/80 uppercase tracking-widest`}>{count}</p>
+      </div>
+    </div>
+    {/* Inner Glow Border Stroke Effect */}
+    <div className={`absolute -inset-[2px] rounded-[1.2rem] bg-gradient-to-br from-${color}-500/40 via-transparent to-${color}-500/10 blur-[1px] -z-10 group-hover/chip:from-${color}-400/60 transition-all duration-500`} />
+  </motion.div>
+);
+
+const FeaturedCard: React.FC<{ tool: Tool; index: number; onClick: () => void }> = ({ tool, index, onClick }) => (
+  <motion.div 
+    initial={{ opacity: 0, y: 20 }}
+    animate={{ opacity: 1, y: 0 }}
+    transition={{ delay: index * 0.1 }}
+    whileHover={{ y: -12 }}
+    onClick={onClick}
+    className="group cursor-pointer space-y-6"
+  >
+    <div className="aspect-[16/10] rounded-[3rem] overflow-hidden border border-white/5 bg-card relative shadow-2xl group-hover:shadow-primary/20 transition-all duration-500">
+      <img 
+        src={tool.screenshots[0]} 
+        alt={tool.name} 
+        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000 ease-out"
+        referrerPolicy="no-referrer"
+      />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-500 flex items-end p-10">
+        <div className="flex items-center justify-between w-full">
+          <div className="space-y-3">
+            <p className="text-white font-bold text-2xl tracking-tight">Explore {tool.name}</p>
+            <div className="flex items-center gap-3 text-white/60 text-sm font-medium">
+              <Globe className="w-4 h-4" /> {tool.url.replace('https://', '')}
+              <div className="w-1 h-1 rounded-full bg-white/20" />
+              <span>Visit Site</span>
+            </div>
+          </div>
+          <motion.button 
+            whileHover={{ scale: 1.1, rotate: 45 }}
+            className="w-14 h-14 rounded-full bg-primary text-white flex items-center justify-center shadow-2xl shadow-primary/40"
+          >
+            <ArrowRight className="w-7 h-7" />
+          </motion.button>
+        </div>
+      </div>
+      <div className="absolute top-6 right-6 bg-white/10 backdrop-blur-xl border border-white/20 text-white px-4 py-2 rounded-full text-[10px] font-bold uppercase tracking-[0.2em] shadow-2xl flex items-center gap-2">
+        <Sparkles className="w-3.5 h-3.5 text-primary" />
+        Featured
+      </div>
+      {tool.isTrending && (
+        <div className="absolute top-6 left-6 bg-orange-500 text-white px-4 py-2 rounded-full text-[10px] font-bold uppercase tracking-[0.2em] shadow-2xl flex items-center gap-2">
+          <TrendingUp className="w-3 h-3" /> Trending
+        </div>
+      )}
+    </div>
+    <div className="flex items-start justify-between px-4">
+      <div className="space-y-2">
+        <h3 className="text-2xl font-bold text-white group-hover:text-primary transition-colors flex items-center gap-3 font-display">
+          {tool.name}
+          {tool.isNew && <span className="w-2.5 h-2.5 rounded-full bg-accent animate-pulse shadow-[0_0_10px_rgba(16,185,129,0.8)]" />}
+        </h3>
+        <p className="text-base text-text-secondary line-clamp-1 font-medium">{tool.tagline}</p>
+      </div>
+      <div className="flex items-center gap-2 bg-accent/10 text-accent px-3 py-1.5 rounded-xl text-sm font-bold border border-accent/20">
+        <Star className="w-4 h-4 fill-current" /> {tool.rating}
+      </div>
+    </div>
+  </motion.div>
+);
+
+const ToolCard: React.FC<{ tool: Tool; index: number; onClick: () => void }> = ({ tool, index, onClick }) => (
+  <motion.div
+    layout
+    initial={{ opacity: 0, scale: 0.9 }}
+    animate={{ opacity: 1, scale: 1 }}
+    exit={{ opacity: 0, scale: 0.9 }}
+    transition={{ duration: 0.3, delay: index * 0.05 }}
+    onClick={onClick}
+    className="glow-card rounded-[2rem] p-8 cursor-pointer group relative border border-white/5 hover:border-primary/30 transition-all duration-500"
+  >
+    <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-secondary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+    
+    {/* Tool Thumbnail */}
+    <div className="relative h-48 -mx-8 -mt-8 mb-6 overflow-hidden rounded-t-[2rem]">
+      <img 
+        src={tool.thumbnail || (tool.screenshots && tool.screenshots.length > 0 ? tool.screenshots[0] : 'https://images.unsplash.com/photo-1677442136019-21780ecad995')} 
+        alt={`${tool.name} preview`} 
+        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+        referrerPolicy="no-referrer"
+      />
+      <div className="absolute inset-0 bg-gradient-to-t from-card via-transparent to-transparent opacity-60" />
+      
+      {/* Floating Badge */}
+      {tool.isNew && (
+        <div className="absolute top-4 left-4 px-3 py-1 rounded-full bg-blue-500 text-white text-[10px] font-bold uppercase tracking-widest shadow-lg">
+          New
+        </div>
+      )}
+    </div>
+
+    <div className="flex items-start gap-5 mb-6 relative z-10">
+      <div className="relative">
+        <div className="absolute -inset-2 bg-primary/20 blur-xl rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+        <img 
+          src={tool.logo} 
+          alt={tool.name} 
+          className="relative w-16 h-16 rounded-2xl object-cover border border-white/10 shadow-2xl group-hover:scale-110 transition-transform duration-500"
+          referrerPolicy="no-referrer"
+        />
+        {tool.isTrending && (
+          <div className="absolute -top-2 -right-2 w-6 h-6 bg-orange-500 rounded-full flex items-center justify-center shadow-xl border-2 border-card">
+            <TrendingUp className="w-3.5 h-3.5 text-white" />
+          </div>
+        )}
+      </div>
+      <div className="flex-1 min-w-0">
+        <h3 className="font-bold text-white text-xl truncate group-hover:text-primary transition-colors tracking-tight font-display">{tool.name}</h3>
+        <p className="text-text-secondary text-[10px] font-bold uppercase tracking-[0.2em] mt-1">{tool.category}</p>
+      </div>
+    </div>
+    <p className="text-text-secondary text-sm mb-8 line-clamp-2 leading-relaxed h-10 relative z-10 font-medium">
+      {tool.tagline}
+    </p>
+    <div className="flex items-center justify-between pt-6 border-t border-white/5 relative z-10">
+      <div className="flex items-center gap-4">
+        <span className={`text-[9px] font-bold px-2.5 py-1 rounded-lg uppercase tracking-widest border ${
+          tool.pricing === 'Free' ? 'bg-green-500/10 text-green-500 border-green-500/20' : 
+          tool.pricing === 'Freemium' ? 'bg-blue-500/10 text-blue-500 border-blue-500/20' : 'bg-orange-500/10 text-orange-500 border-orange-500/20'
+        }`}>
+          {tool.pricing}
+        </span>
+        <div className="flex items-center gap-1.5 text-accent text-sm font-bold">
+          <Star className="w-4 h-4 fill-current" /> {tool.rating}
+        </div>
+      </div>
+      <div className="flex items-center gap-3">
+        <button className="opacity-0 group-hover:opacity-100 transition-all duration-300 text-[10px] font-bold text-primary uppercase tracking-[0.2em] hover:underline">
+          View Detail
+        </button>
+        <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-all duration-300 shadow-lg">
+          <ChevronRight className="w-5 h-5" />
+        </div>
+      </div>
+    </div>
+  </motion.div>
+);
+
+const ToolDetail: React.FC<{ tool: Tool; tools: Tool[]; onBack: () => void }> = ({ tool, tools, onBack }) => {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = () => {
+    navigator.clipboard.writeText(tool.url);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, x: 20 }}
+      animate={{ opacity: 1, x: 0 }}
+      exit={{ opacity: 0, x: -20 }}
+      className="space-y-12 py-6"
+    >
+      <div className="flex items-center justify-between">
+        <button onClick={onBack} className="flex items-center gap-2 text-text-secondary hover:text-white transition-all group">
+          <div className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center group-hover:bg-white/10">
+            <ArrowRight className="w-4 h-4 rotate-180" />
+          </div>
+          <span className="font-bold">Back to Directory</span>
+        </button>
+        <div className="flex items-center gap-3">
+          <DetailAction icon={<Share2 className="w-4 h-4" />} label="Share" />
+          <DetailAction icon={<Bookmark className="w-4 h-4" />} label="Save" />
+        </div>
+      </div>
+
+      {/* Hero Image */}
+      <motion.div 
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="relative h-[400px] rounded-[3rem] overflow-hidden border border-white/10 shadow-2xl group"
+      >
+        <img 
+          src={tool.thumbnail || (tool.screenshots && tool.screenshots.length > 0 ? tool.screenshots[0] : 'https://images.unsplash.com/photo-1677442136019-21780ecad995')} 
+          alt={`${tool.name} hero`} 
+          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-[2000ms]"
+          referrerPolicy="no-referrer"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/20 to-transparent" />
+        <div className="absolute bottom-8 left-8 right-8 flex items-end justify-between">
+          <div className="flex items-center gap-6">
+            <div className="w-20 h-20 rounded-2xl bg-white/10 backdrop-blur-xl border border-white/20 p-1 shadow-2xl">
+              <img src={tool.logo} alt={tool.name} className="w-full h-full rounded-xl object-cover" referrerPolicy="no-referrer" />
+            </div>
+            <div className="space-y-1">
+              <h1 className="text-4xl font-bold text-white font-display tracking-tight">{tool.name}</h1>
+              <p className="text-lg text-white/70 font-medium">{tool.tagline}</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-4">
+            <div className="px-4 py-2 rounded-xl bg-white/10 backdrop-blur-xl border border-white/20 text-white font-bold text-sm">
+              {tool.pricing}
+            </div>
+            <div className="px-4 py-2 rounded-xl bg-accent/20 backdrop-blur-xl border border-accent/30 text-accent font-bold text-sm flex items-center gap-2">
+              <Star className="w-4 h-4 fill-current" /> {tool.rating}
+            </div>
+          </div>
+        </div>
+      </motion.div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-16">
+        <div className="lg:col-span-2 space-y-12">
+          {/* Content */}
+          <div className="space-y-10">
+            <div className="space-y-4">
+              <h2 className="text-2xl font-bold font-display">Overview</h2>
+              <p className="text-text-secondary leading-relaxed text-lg">{tool.description}</p>
+            </div>
+
+            {/* Gallery */}
+            <div className="space-y-6">
+              <h2 className="text-2xl font-bold font-display flex items-center gap-3">
+                <LayoutGrid className="text-primary w-6 h-6" /> Product Gallery
+              </h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {(tool.screenshots || []).map((s, i) => (
+                  <motion.div 
+                    key={i}
+                    whileHover={{ scale: 1.02 }}
+                    className="rounded-3xl border border-white/5 overflow-hidden shadow-2xl group cursor-zoom-in"
+                  >
+                    <img src={s} alt="Screenshot" className="w-full aspect-video object-cover group-hover:scale-105 transition-transform duration-700" referrerPolicy="no-referrer" />
+                  </motion.div>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+              <div className="space-y-6 p-8 bg-white/5 rounded-[2rem] border border-white/5">
+                <h3 className="text-xl font-bold flex items-center gap-3">
+                  <Zap className="text-primary w-6 h-6" /> Key Features
+                </h3>
+                <ul className="space-y-4">
+                  {(tool.features || []).map(f => (
+                    <li key={f} className="flex items-start gap-3 text-text-secondary">
+                      <div className="w-5 h-5 rounded-full bg-primary/20 flex items-center justify-center mt-0.5">
+                        <Check className="w-3 h-3 text-primary" />
+                      </div>
+                      <span className="font-medium">{f}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="space-y-6 p-8 bg-white/5 rounded-[2rem] border border-white/5">
+                <h3 className="text-xl font-bold flex items-center gap-3">
+                  <ShieldCheck className="text-accent w-6 h-6" /> Use Cases
+                </h3>
+                <ul className="space-y-4">
+                  {(tool.useCases || []).map(u => (
+                    <li key={u} className="flex items-start gap-3 text-text-secondary">
+                      <div className="w-5 h-5 rounded-full bg-accent/20 flex items-center justify-center mt-0.5">
+                        <ArrowRight className="w-3 h-3 text-accent" />
+                      </div>
+                      <span className="font-medium">{u}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Sidebar Info */}
+        <div className="space-y-8">
+          <div className="bg-card border border-white/5 rounded-[2.5rem] p-8 space-y-10 shadow-2xl sticky top-24">
+            <div className="space-y-4">
+              <button 
+                onClick={() => window.open(tool.url, '_blank')}
+                className="glow-button w-full py-4 text-lg"
+              >
+                Visit Official Website <ExternalLink className="w-5 h-5" />
+              </button>
+              <button 
+                onClick={handleCopy}
+                className="w-full py-4 rounded-xl border border-white/10 font-bold hover:bg-white/5 transition-all flex items-center justify-center gap-3 text-text-secondary hover:text-white"
+              >
+                {copied ? <Check className="w-5 h-5 text-accent" /> : <Copy className="w-5 h-5" />}
+                {copied ? 'Copied!' : 'Copy Link'}
+              </button>
+            </div>
+
+            <div className="space-y-6">
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-bold text-text-secondary uppercase tracking-[0.2em]">Pricing Model</p>
+                <span className="px-3 py-1 rounded-lg bg-primary/10 text-primary text-[10px] font-bold uppercase">{tool.pricing}</span>
+              </div>
+              <p className="text-4xl font-bold text-white">
+                {tool.pricing === 'Paid' ? '$19/mo' : tool.pricing === 'Freemium' ? 'Free Start' : '100% Free'}
+              </p>
+              <p className="text-sm text-text-secondary font-medium">Pricing may vary based on usage and features.</p>
+            </div>
+
+            <div className="space-y-4">
+              <p className="text-xs font-bold text-text-secondary uppercase tracking-[0.2em]">Community Rating</p>
+              <div className="flex items-center gap-4">
+                <div className="flex items-center gap-1.5 text-accent">
+                  {[1,2,3,4,5].map(i => (
+                    <Star key={i} className={`w-6 h-6 ${i <= Math.floor(tool.rating) ? 'fill-current' : 'opacity-20'}`} />
+                  ))}
+                </div>
+                <span className="text-3xl font-bold">{tool.rating}</span>
+              </div>
+              <p className="text-sm text-text-secondary font-medium">Based on 1,240 verified user reviews.</p>
+            </div>
+
+            <div className="space-y-4">
+              <p className="text-xs font-bold text-text-secondary uppercase tracking-[0.2em]">Tags & Metadata</p>
+              <div className="flex flex-wrap gap-2">
+                {tool.tags.map(t => (
+                  <span key={t} className="px-3 py-1.5 rounded-xl bg-white/5 border border-white/5 text-[11px] font-bold text-text-secondary uppercase hover:bg-white/10 transition-colors cursor-default">
+                    {t}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div className="pt-4 space-y-3">
+              <div className="flex items-center gap-3 text-sm text-text-secondary font-medium">
+                <Calendar className="w-4 h-4" /> Added on March 24, 2026
+              </div>
+              <div className="flex items-center gap-3 text-sm text-text-secondary font-medium">
+                <Globe className="w-4 h-4" /> Global availability
+              </div>
+            </div>
+
+            <button className="w-full bg-white/5 hover:bg-white/10 text-white py-4 rounded-2xl font-bold transition-all border border-white/5 flex items-center justify-center gap-2">
+              <MessageSquare className="w-4 h-4" /> Read All Reviews
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Similar Tools */}
+      <div className="space-y-8 pt-12 border-t border-white/5">
+        <div className="flex items-center justify-between">
+          <h2 className="text-3xl font-bold font-display">Similar Tools</h2>
+          <button className="text-primary font-bold text-sm hover:underline">View All</button>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {tools.filter(t => t.category === tool.category && t.id !== tool.id).slice(0, 4).map((t, idx) => (
+            <ToolCard key={t.id} tool={t} index={idx} onClick={() => onBack(t)} />
+          ))}
+        </div>
+      </div>
+    </motion.div>
+  );
+};
+
+const DetailAction: React.FC<{ icon: React.ReactNode; label: string }> = ({ icon, label }) => (
+  <button className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-sm font-bold text-text-secondary hover:text-white hover:bg-white/10 transition-all">
+    {icon} {label}
+  </button>
+);
+
+const CollectionsPage: React.FC<{ 
+  collections: Collection[];
+  categories: Category[];
+  tools: Tool[];
+  onCollectionClick: (c: Collection) => void; 
+  onToolClick: (t: Tool) => void;
+  onFilter: (query: string) => void;
+  onCategorySelect: (categoryId: string | null) => void;
+}> = ({ collections, categories, tools, onCollectionClick, onToolClick, onFilter, onCategorySelect }) => {
+  const featuredCollection = collections[0] || {} as any;
+  const otherCollections = collections.slice(1);
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -20 }}
+      className="space-y-16 pt-6"
+    >
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div className="space-y-4">
+          <h1 className="text-5xl font-bold font-display">Curated Collections</h1>
+          <p className="text-xl text-text-secondary max-w-2xl">Hand-picked sets of AI tools for specific workflows, industries, and use cases.</p>
+        </div>
+        <div className="flex items-center gap-4 bg-white/5 p-1 rounded-xl">
+          <button className="px-4 py-2 rounded-lg bg-white/10 text-white text-sm font-bold">All</button>
+          <button className="px-4 py-2 rounded-lg text-text-secondary hover:text-white text-sm font-bold transition-colors">Popular</button>
+          <button className="px-4 py-2 rounded-lg text-text-secondary hover:text-white text-sm font-bold transition-colors">New</button>
+        </div>
+      </div>
+      {/* Featured Collection */}
+      <section>
+        <motion.div
+          whileHover={{ y: -8 }}
+          onClick={() => onCollectionClick(featuredCollection)}
+          className="group cursor-pointer relative rounded-[3rem] overflow-hidden border border-white/10 shadow-2xl aspect-[21/9] md:aspect-[21/7]"
+        >
+          <img 
+            src={featuredCollection.coverImage} 
+            alt={featuredCollection.title} 
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000"
+            referrerPolicy="no-referrer"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/40 to-transparent" />
+          <div className="absolute inset-0 p-12 flex flex-col justify-center max-w-2xl space-y-6">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/20 border border-primary/30 text-primary text-[10px] font-bold uppercase tracking-widest">
+              <Sparkles className="w-3 h-3" />
+              <span>Featured Collection</span>
+            </div>
+            <h2 className="text-4xl md:text-6xl font-bold text-white leading-tight">{featuredCollection.title}</h2>
+            <p className="text-lg md:text-xl text-white/70 line-clamp-2">{featuredCollection.description}</p>
+            <div className="flex items-center gap-8 pt-6">
+              <div className="flex items-center gap-4">
+                <img src={featuredCollection?.author?.avatar || ''} alt={featuredCollection?.author?.name || 'Curator'} className="w-12 h-12 rounded-full border-2 border-white/20 shadow-xl" referrerPolicy="no-referrer" />
+                <div className="text-left">
+                  <p className="text-xs text-white/60 font-medium tracking-wider uppercase">Curated by</p>
+                  <p className="text-base font-bold text-white">{featuredCollection?.author?.name || 'ToolShelf Team'}</p>
+                </div>
+              </div>
+              <div className="w-px h-10 bg-white/20" />
+              <div className="text-left">
+                <p className="text-xs text-white/60 font-medium tracking-wider uppercase">Tools</p>
+                <p className="text-base font-bold text-white">{featuredCollection?.toolCount || 0}+ Items</p>
+              </div>
+            </div>
+          </div>
+          <div className="absolute bottom-12 right-12">
+            <motion.button
+              whileHover={{ scale: 1.1, backgroundColor: '#ffffff' }}
+              className="w-20 h-20 rounded-full bg-white/90 backdrop-blur-md text-black flex items-center justify-center shadow-2xl"
+            >
+              <ArrowRight className="w-10 h-10" />
+            </motion.button>
+          </div>
+        </motion.div>
+      </section>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+        {otherCollections.map((collection, idx) => (
+          <motion.div
+            key={collection.id}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: idx * 0.1 }}
+            whileHover={{ y: -12 }}
+            onClick={() => onCollectionClick(collection)}
+            className="group cursor-pointer bg-card rounded-[3rem] overflow-hidden border border-white/5 shadow-2xl hover:border-secondary/40 transition-all duration-500"
+          >
+            <div className="aspect-[21/10] relative overflow-hidden">
+              <img src={collection.coverImage} alt={collection.title} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000" referrerPolicy="no-referrer" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
+              <div className="absolute bottom-8 left-10 right-10 flex items-end justify-between">
+                <div className="space-y-2">
+                  <div className="flex gap-2">
+                    {collection.tags?.slice(0, 2).map(tag => (
+                      <span key={tag} className="px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-[10px] font-bold text-white uppercase tracking-[0.2em]">
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                  <h3 className="text-3xl font-bold text-white tracking-tight">{collection.title}</h3>
+                </div>
+                <div className="px-5 py-2.5 rounded-2xl bg-primary/90 backdrop-blur-md text-white text-xs font-bold shadow-2xl shadow-primary/40 border border-white/10">
+                  {collection.toolCount} Tools
+                </div>
+              </div>
+            </div>
+            <div className="p-10 space-y-8">
+              <p className="text-text-secondary text-lg leading-relaxed line-clamp-3">{collection.description}</p>
+              <div className="flex items-center justify-between pt-8 border-t border-white/5">
+                <div className="flex items-center gap-4">
+                  <img src={collection.author?.avatar || ''} alt={collection.author?.name || 'Curator'} className="w-10 h-10 rounded-full border border-white/10 shadow-lg" referrerPolicy="no-referrer" />
+                  <div className="text-left">
+                    <p className="text-[10px] text-text-secondary font-bold uppercase tracking-widest">Curator</p>
+                    <p className="text-sm font-bold text-white">{collection.author?.name || 'ToolShelf'}</p>
+                  </div>
+                </div>
+                <div className="flex -space-x-3">
+                  {(collection.toolIds || []).slice(0, 4).map((tid, i) => {
+                    const tool = tools.find(t => t.id === tid);
+                    return tool ? (
+                      <motion.div 
+                        key={tid} 
+                        whileHover={{ y: -4, zIndex: 10 }}
+                        className="w-10 h-10 rounded-xl border-2 border-card bg-card overflow-hidden shadow-lg"
+                      >
+                        <img src={tool.logo} alt={tool.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
+                      </motion.div>
+                    ) : null;
+                  })}
+                  {(collection.toolIds || []).length > 4 && (
+                    <div className="w-10 h-10 rounded-xl border-2 border-card bg-white/5 flex items-center justify-center text-[10px] font-bold text-text-secondary backdrop-blur-sm">
+                      +{(collection.toolIds || []).length - 4}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        ))}
+      </div>
+
+      {/* Trending Tools Section */}
+      <section className="space-y-12 pt-16 border-t border-white/5">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 rounded-2xl bg-orange-500/10 flex items-center justify-center">
+              <TrendingUp className="text-orange-500 w-6 h-6" />
+            </div>
+            <div>
+              <h2 className="text-3xl font-bold font-display">Trending Now</h2>
+              <p className="text-text-secondary text-sm">Most popular tools across all collections</p>
+            </div>
+          </div>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+          {tools.filter(t => t.isTrending).slice(0, 4).map((tool, idx) => (
+            <ToolCard key={tool.id} tool={tool} index={idx} onClick={() => onToolClick(tool)} />
+          ))}
+        </div>
+      </section>
+
+      {/* Category-wise Tools */}
+      <section className="space-y-12 pt-16 border-t border-white/5">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center">
+              <LayoutGrid className="text-primary w-6 h-6" />
+            </div>
+            <div>
+              <h2 className="text-3xl font-bold font-display">Browse by Category</h2>
+              <p className="text-text-secondary text-sm">Explore tools organized by their primary function</p>
+            </div>
+          </div>
+          <button 
+            onClick={() => onCategorySelect(null)}
+            className="text-sm font-bold text-primary hover:underline flex items-center gap-2"
+          >
+            View All Categories <ArrowRight className="w-4 h-4" />
+          </button>
+        </div>
+        
+        <div className="space-y-16">
+          {categories.map(category => {
+            const categoryTools = tools.filter(t => t.category === category.id);
+            if (categoryTools.length === 0) return null;
+            return (
+              <div key={category.id} className="space-y-6">
+                <div className="flex items-center justify-between px-2">
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-lg">
+                      {category.name[0]}
+                    </div>
+                    <h3 className="text-xl font-bold text-white">{category.name}</h3>
+                    <span className="text-[10px] font-bold text-text-secondary bg-white/5 px-2 py-0.5 rounded-full border border-white/5">
+                      {categoryTools.length} Tools
+                    </span>
+                  </div>
+                  <button 
+                    onClick={() => onCategorySelect(category.id)}
+                    className="text-xs font-bold text-text-secondary hover:text-primary transition-colors"
+                  >
+                    See all {category.name}
+                  </button>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                  {categoryTools.slice(0, 4).map((tool, idx) => (
+                    <ToolCard key={tool.id} tool={tool} index={idx} onClick={() => onToolClick(tool)} />
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Use Case-wise Tools */}
+      <section className="space-y-12 pt-16 border-t border-white/5">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 rounded-2xl bg-secondary/10 flex items-center justify-center">
+              <ShieldCheck className="text-secondary w-6 h-6" />
+            </div>
+            <div>
+              <h2 className="text-3xl font-bold font-display">Browse by Use Case</h2>
+              <p className="text-text-secondary text-sm">Find the perfect tool for your specific needs</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
+          {Array.from(new Set(tools.flatMap(t => t.useCases || []))).slice(0, 4).map(useCase => {
+            const useCaseTools = tools.filter(t => (t.useCases || []).includes(useCase));
+            return (
+              <div key={useCase} className="space-y-6 p-8 rounded-[2.5rem] bg-white/[0.02] border border-white/5 hover:bg-white/[0.04] transition-all group">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-xl font-bold text-white group-hover:text-secondary transition-colors">{useCase}</h3>
+                  <button 
+                    onClick={() => onFilter(useCase)}
+                    className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center hover:bg-secondary/20 hover:text-secondary transition-all"
+                  >
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </div>
+                <div className="flex flex-wrap gap-4">
+                  {useCaseTools.map(tool => (
+                    <motion.div 
+                      key={tool.id}
+                      whileHover={{ scale: 1.05 }}
+                      onClick={() => onToolClick(tool)}
+                      className="flex items-center gap-3 p-2 pr-4 rounded-xl bg-white/5 border border-white/5 cursor-pointer hover:border-secondary/30 transition-all"
+                    >
+                      <img src={tool.logo} className="w-8 h-8 rounded-lg object-cover" alt="" referrerPolicy="no-referrer" />
+                      <span className="text-xs font-bold text-white">{tool.name}</span>
+                    </motion.div>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="flex flex-wrap gap-3 pt-4">
+          <p className="w-full text-xs font-bold text-text-secondary uppercase tracking-widest mb-2">More Use Cases</p>
+          {Array.from(new Set(tools.flatMap(t => t.useCases || []))).slice(4).map(useCase => (
+            <button 
+              key={useCase}
+              onClick={() => onFilter(useCase)}
+              className="px-5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-text-secondary hover:text-white hover:bg-white/10 transition-all"
+            >
+              {useCase}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* Workflow-wise Tools */}
+      <section className="space-y-12 pt-16 border-t border-white/5">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 rounded-2xl bg-accent/10 flex items-center justify-center">
+              <Zap className="text-accent w-6 h-6" />
+            </div>
+            <div>
+              <h2 className="text-3xl font-bold font-display">Browse by Workflow</h2>
+              <p className="text-text-secondary text-sm">Optimize your creative and technical pipelines</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          {Array.from(new Set(tools.flatMap(t => t.tags || []))).slice(0, 6).map(tag => {
+            const tagTools = tools.filter(t => (t.tags || []).includes(tag));
+            return (
+              <div key={tag} className="space-y-6 p-8 rounded-[2.5rem] bg-white/[0.02] border border-white/5 hover:bg-white/[0.04] transition-all group relative overflow-hidden">
+                <div className="absolute top-0 right-0 p-6 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <Sparkles className="w-5 h-5 text-accent" />
+                </div>
+                <div className="flex items-center justify-between">
+                  <h3 className="text-xl font-bold text-white group-hover:text-accent transition-colors">{tag}</h3>
+                  <button 
+                    onClick={() => onFilter(tag)}
+                    className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-accent/20 hover:text-accent transition-all"
+                  >
+                    <ArrowRight className="w-5 h-5" />
+                  </button>
+                </div>
+                <div className="space-y-4">
+                  {tagTools.slice(0, 1).map(tool => (
+                    <div key={`${tag}-thumb`} className="relative h-32 -mx-8 -mt-8 mb-4 overflow-hidden">
+                      <img 
+                        src={tool.thumbnail || (tool.screenshots && tool.screenshots.length > 0 ? tool.screenshots[0] : 'https://images.unsplash.com/photo-1677442136019-21780ecad995')} 
+                        className="w-full h-full object-cover opacity-40 group-hover:opacity-60 group-hover:scale-110 transition-all duration-700" 
+                        alt="" 
+                        referrerPolicy="no-referrer" 
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-card to-transparent" />
+                    </div>
+                  ))}
+                  {tagTools.slice(0, 3).map(tool => (
+                    <motion.div 
+                      key={tool.id}
+                      whileHover={{ x: 4 }}
+                      onClick={() => onToolClick(tool)}
+                      className="flex items-center gap-4 p-3 rounded-2xl bg-white/5 border border-white/5 cursor-pointer hover:border-accent/30 transition-all"
+                    >
+                      <img src={tool.logo} alt={tool.name} className="w-10 h-10 rounded-xl object-cover" referrerPolicy="no-referrer" />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-bold text-white truncate">{tool.name}</p>
+                        <p className="text-[10px] text-text-secondary font-medium truncate">{tool.tagline}</p>
+                      </div>
+                      <ChevronRight className="w-4 h-4 text-text-secondary" />
+                    </motion.div>
+                  ))}
+                  {tagTools.length > 3 && (
+                    <button 
+                      onClick={() => onFilter(tag)}
+                      className="w-full py-3 rounded-2xl bg-white/5 text-[10px] font-bold text-text-secondary uppercase tracking-widest hover:bg-white/10 transition-colors"
+                    >
+                      View {tagTools.length - 3} More Tools
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+    </motion.div>
+  );
+};
+
+
+const CollectionDetail: React.FC<{ collection: Collection; tools: Tool[]; onBack: () => void; onToolClick: (t: Tool) => void }> = ({ collection, tools, onBack, onToolClick }) => {
+  const collectionTools = tools.filter(t => collection?.toolIds?.includes(t.id));
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, x: 20 }}
+      animate={{ opacity: 1, x: 0 }}
+      exit={{ opacity: 0, x: -20 }}
+      className="space-y-16"
+    >
+      <div className="relative h-[60vh] -mx-10 -mt-10 rounded-b-[5rem] overflow-hidden group">
+        <img 
+          src={collection.coverImage} 
+          alt={collection.title} 
+          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-[2000ms]"
+          referrerPolicy="no-referrer"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-background via-transparent to-transparent" />
+        
+        <div className="absolute top-12 left-12">
+          <motion.button
+            whileHover={{ scale: 1.1, x: -4 }}
+            onClick={onBack}
+            className="flex items-center gap-3 px-6 py-3 rounded-2xl bg-white/10 backdrop-blur-xl border border-white/20 text-white font-bold text-sm shadow-2xl hover:bg-white/20 transition-all"
+          >
+            <ArrowLeft className="w-5 h-5" /> Back to Collections
+          </motion.button>
+        </div>
+
+        <div className="absolute bottom-20 left-12 right-12 max-w-4xl space-y-8">
+          <div className="flex flex-wrap gap-3">
+            {collection?.tags?.map(tag => (
+              <span key={tag} className="px-4 py-1.5 rounded-full bg-primary/20 border border-primary/30 text-primary text-[10px] font-bold uppercase tracking-[0.2em] shadow-2xl">
+                {tag}
+              </span>
+            ))}
+          </div>
+          <h1 className="text-6xl md:text-8xl font-bold text-white tracking-tight leading-none font-display">{collection.title}</h1>
+          <p className="text-xl md:text-2xl text-text-secondary max-w-3xl leading-relaxed font-medium">{collection.description}</p>
+          
+          <div className="flex items-center gap-12 pt-6">
+            <div className="flex items-center gap-5">
+              <img src={collection?.author?.avatar || ''} alt={collection?.author?.name || 'Curator'} className="w-16 h-16 rounded-full border-2 border-white/20 shadow-2xl" referrerPolicy="no-referrer" />
+              <div>
+                <p className="text-xs text-text-secondary font-bold uppercase tracking-widest mb-1">Curated by</p>
+                <p className="text-xl font-bold text-white">{collection?.author?.name || 'ToolShelf'}</p>
+              </div>
+            </div>
+            <div className="w-px h-12 bg-white/10" />
+            <div>
+              <p className="text-xs text-text-secondary font-bold uppercase tracking-widest mb-1">Total Tools</p>
+              <p className="text-xl font-bold text-white">{collection.toolCount} Hand-picked Items</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="space-y-12">
+        <div className="flex items-center justify-between">
+          <h2 className="text-4xl font-bold font-display">Inside this Collection</h2>
+          <div className="flex items-center gap-4 text-text-secondary text-sm font-bold">
+            <LayoutGrid className="w-5 h-5" /> Grid View
+          </div>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+          {collectionTools.map((tool, idx) => (
+            <ToolCard key={tool.id} tool={tool} index={idx} onClick={() => onToolClick(tool)} />
+          ))}
+        </div>
+      </div>
+    </motion.div>
+  );
+};
+
+const MarketplaceItemDetail: React.FC<{ item: MarketplaceItem; onBack: () => void }> = ({ item, onBack }) => {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -20 }}
+      className="space-y-12"
+    >
+      <div className="flex items-center gap-4">
+        <button
+          onClick={onBack}
+          className="p-2 rounded-xl bg-white/5 border border-white/10 text-text-secondary hover:text-white transition-colors"
+        >
+          <ArrowLeft className="w-5 h-5" />
+        </button>
+        <div className="flex items-center gap-2 text-sm font-medium text-text-secondary">
+          <span className="hover:text-white cursor-pointer transition-colors" onClick={onBack}>Marketplace</span>
+          <ChevronRight className="w-4 h-4" />
+          <span className="text-white">{item?.title || 'Product Detail'}</span>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
+        <div className="lg:col-span-2 space-y-8">
+          <div className="aspect-video rounded-[2.5rem] overflow-hidden border border-white/10 shadow-2xl">
+            <img src={item.image} className="w-full h-full object-cover" alt={item.title} referrerPolicy="no-referrer" />
+          </div>
+
+          <div className="space-y-6">
+            <div className="flex flex-wrap gap-2">
+              {item.tags?.map(tag => (
+                <span key={tag} className="px-4 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs font-bold text-text-secondary uppercase tracking-wider">
+                  {tag}
+                </span>
+              ))}
+            </div>
+            <h1 className="text-5xl font-bold text-white font-display leading-tight">{item.title}</h1>
+            <p className="text-xl text-text-secondary leading-relaxed">{item.description}</p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-8 border-t border-white/5">
+            <div className="p-6 rounded-3xl bg-white/5 border border-white/10 space-y-2">
+              <p className="text-xs font-bold text-text-secondary uppercase tracking-widest">Rating</p>
+              <div className="flex items-center gap-2">
+                <Star className="w-5 h-5 text-yellow-500 fill-yellow-500" />
+                <span className="text-2xl font-bold text-white">{item.rating}</span>
+              </div>
+            </div>
+            <div className="p-6 rounded-3xl bg-white/5 border border-white/10 space-y-2">
+              <p className="text-xs font-bold text-text-secondary uppercase tracking-widest">Sales</p>
+              <div className="flex items-center gap-2">
+                <ShoppingBag className="w-5 h-5 text-primary" />
+                <span className="text-2xl font-bold text-white">{item.sales.toLocaleString()}</span>
+              </div>
+            </div>
+            <div className="p-6 rounded-3xl bg-white/5 border border-white/10 space-y-2">
+              <p className="text-xs font-bold text-text-secondary uppercase tracking-widest">Category</p>
+              <div className="flex items-center gap-2">
+                <Tag className="w-5 h-5 text-secondary" />
+                <span className="text-2xl font-bold text-white">{item.category}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="space-y-8">
+          <div className="p-8 rounded-[2.5rem] bg-card/40 backdrop-blur-xl border border-white/10 shadow-2xl space-y-8 sticky top-24">
+            <div className="space-y-2">
+              <p className="text-sm font-bold text-text-secondary uppercase tracking-widest">Price</p>
+              <p className="text-5xl font-bold text-white">{item.price}</p>
+            </div>
+
+            <div className="space-y-4">
+              <button className="w-full py-5 rounded-2xl bg-primary text-white font-bold text-lg shadow-xl shadow-primary/20 hover:bg-primary/90 transition-all flex items-center justify-center gap-3">
+                <ShoppingCart className="w-6 h-6" />
+                Buy Now
+              </button>
+              <button className="w-full py-5 rounded-2xl bg-white/5 border border-white/10 text-white font-bold text-lg hover:bg-white/10 transition-all flex items-center justify-center gap-3">
+                <Heart className="w-6 h-6" />
+                Add to Wishlist
+              </button>
+            </div>
+
+            <div className="pt-8 border-t border-white/10 space-y-6">
+              <div className="flex items-center gap-4">
+                <img src={item.author.avatar} className="w-14 h-14 rounded-full border-2 border-white/10 shadow-xl" alt="" referrerPolicy="no-referrer" />
+                <div>
+                  <p className="text-xs text-text-secondary font-bold uppercase tracking-widest mb-1">Created by</p>
+                  <p className="text-lg font-bold text-white">{item.author.name}</p>
+                </div>
+              </div>
+              <div className="space-y-3">
+                <div className="flex items-center gap-3 text-sm text-text-secondary">
+                  <Check className="w-4 h-4 text-green-500" />
+                  <span>Commercial License Included</span>
+                </div>
+                <div className="flex items-center gap-3 text-sm text-text-secondary">
+                  <Check className="w-4 h-4 text-green-500" />
+                  <span>Lifetime Updates</span>
+                </div>
+                <div className="flex items-center gap-3 text-sm text-text-secondary">
+                  <Check className="w-4 h-4 text-green-500" />
+                  <span>Premium Support</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </motion.div>
+  );
+};
+
+const CouponsPage: React.FC<{ 
+  coupons: Coupon[];
+  tools: Tool[];
+  isSubmitModalOpen: boolean; 
+  setIsSubmitModalOpen: (open: boolean) => void;
+  setModalType: (type: 'submission' | 'coupon') => void;
+}> = ({ coupons, tools, isSubmitModalOpen, setIsSubmitModalOpen, setModalType }) => {
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const handleCopy = (code: string, id: string) => {
+    navigator.clipboard.writeText(code);
+    setCopiedId(id);
+    setTimeout(() => setCopiedId(null), 2000);
+  };
+
+  return (
+    <div className="min-h-screen pt-24 pb-12 px-4 sm:px-6 lg:px-8 bg-[#050505]">
+      <div className="max-w-7xl mx-auto">
+        <div className="mb-12 text-center">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-500/10 border border-orange-500/20 text-orange-500 text-xs font-medium mb-4"
+          >
+            <Tag className="w-3 h-3" />
+            Exclusive Deals
+          </motion.div>
+          <motion.h1
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className="text-4xl sm:text-5xl font-bold text-white mb-4 tracking-tight"
+          >
+            AI Tool <span className="text-orange-500">Coupon Codes</span>
+          </motion.h1>
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+            className="text-gray-400 max-w-2xl mx-auto"
+          >
+            Save big on your favorite AI tools with our curated list of exclusive discounts and promo codes.
+          </motion.p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {coupons.map((coupon, index) => (
+            <motion.div
+              key={coupon.id}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: index * 0.1 }}
+              className="group relative bg-[#0A0A0A] border border-white/5 rounded-2xl overflow-hidden hover:border-orange-500/30 transition-all duration-300"
+            >
+              <div className="p-6">
+                <div className="flex items-start justify-between mb-6">
+                  <div className="flex items-center gap-4">
+                    <div className="w-12 h-12 rounded-xl bg-white/5 p-2 flex items-center justify-center overflow-hidden border border-white/10">
+                      <img src={coupon.toolLogo} alt={coupon.toolName} className="w-full h-full object-contain" referrerPolicy="no-referrer" />
+                    </div>
+                    <div>
+                      <h3 className="text-lg font-semibold text-white group-hover:text-orange-500 transition-colors">{coupon.toolName}</h3>
+                      <div className="flex items-center gap-2 mt-1">
+                        <span className="text-xs text-gray-500">Verified</span>
+                        {coupon.isVerified && <ShieldCheck className="w-3 h-3 text-green-500" />}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="px-3 py-1 rounded-lg bg-orange-500/10 border border-orange-500/20 text-orange-500 text-sm font-bold">
+                    {coupon.discount}
+                  </div>
+                </div>
+
+                <p className="text-gray-400 text-sm mb-6 line-clamp-2">
+                  {coupon.description}
+                </p>
+
+                <div className="space-y-4">
+                  <div className="relative">
+                    <div className="absolute inset-0 bg-orange-500/5 blur-xl opacity-0 group-hover:opacity-100 transition-opacity" />
+                    <button
+                      onClick={() => handleCopy(coupon.code, coupon.id)}
+                      className="relative w-full flex items-center justify-between px-4 py-3 rounded-xl bg-white/5 border border-white/10 hover:border-orange-500/50 transition-all group/btn overflow-hidden"
+                    >
+                      <span className="font-mono text-lg font-bold text-white tracking-wider">{coupon.code}</span>
+                      <div className="flex items-center gap-2">
+                        {copiedId === coupon.id ? (
+                          <>
+                            <span className="text-xs text-green-500 font-medium">Copied!</span>
+                            <Check className="w-4 h-4 text-green-500" />
+                          </>
+                        ) : (
+                          <>
+                            <span className="text-xs text-gray-500 group-hover/btn:text-orange-500 transition-colors">Copy</span>
+                            <Copy className="w-4 h-4 text-gray-500 group-hover/btn:text-orange-500 transition-colors" />
+                          </>
+                        )}
+                      </div>
+                    </button>
+                  </div>
+
+                  <div className="flex items-center justify-between text-xs text-gray-500">
+                    <div className="flex items-center gap-1">
+                      <Clock className="w-3 h-3" />
+                      <span>Expires: {coupon.expiryDate}</span>
+                    </div>
+                    <a
+                      href={tools.find(t => t.id === coupon.toolId)?.url || "#"}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-1 text-orange-500 hover:underline"
+                    >
+                      Visit Store
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+              {/* Decorative elements */}
+              <div className="absolute top-0 right-0 w-24 h-24 bg-orange-500/5 blur-3xl rounded-full -mr-12 -mt-12 group-hover:bg-orange-500/10 transition-all" />
+            </motion.div>
+          ))}
+        </div>
+
+        {/* Submit a Coupon CTA */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.5 }}
+          className="mt-16 p-8 rounded-3xl bg-gradient-to-r from-orange-500/10 via-transparent to-orange-500/10 border border-white/5 text-center"
+        >
+          <h2 className="text-2xl font-bold text-white mb-2">Have a coupon code?</h2>
+          <p className="text-gray-400 mb-6">Help the community save money by sharing a verified discount code.</p>
+          <button 
+            onClick={() => {
+              setModalType('coupon');
+              setIsSubmitModalOpen(true);
+            }}
+            className="px-6 py-3 rounded-xl bg-orange-500 text-white font-semibold hover:bg-orange-600 transition-all flex items-center gap-2 mx-auto"
+          >
+            <Plus className="w-4 h-4" />
+            Submit Coupon
+          </button>
+        </motion.div>
+      </div>
+    </div>
+  );
+};
+
+const NewestAdditionsPage: React.FC<{ tools: Tool[]; categories: Category[]; onSelectTool: (tool: Tool) => void }> = ({ tools, categories, onSelectTool }) => {
+  const newestTools = useMemo(() => {
+    return [...tools].sort((a, b) => {
+      if (!a.dateAdded) return 1;
+      if (!b.dateAdded) return -1;
+      return new Date(b.dateAdded).getTime() - new Date(a.dateAdded).getTime();
+    }).slice(0, 12);
+  }, [tools]);
+
+  return (
+    <div className="min-h-screen pt-24 pb-12 px-4 sm:px-6 lg:px-8 bg-[#050505]">
+      <div className="max-w-7xl mx-auto">
+        <div className="mb-12 text-center">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-500 text-xs font-medium mb-4"
+          >
+            <Sparkles className="w-3 h-3" />
+            Freshly Added
+          </motion.div>
+          <motion.h1
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className="text-4xl sm:text-5xl font-bold text-white mb-4 tracking-tight"
+          >
+            Newest <span className="text-blue-500">AI Additions</span>
+          </motion.h1>
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+            className="text-gray-400 max-w-2xl mx-auto"
+          >
+            Stay ahead of the curve with the latest AI tools and technologies added to our directory this week.
+          </motion.p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          {newestTools.map((tool, index) => (
+            <ToolCard
+              key={tool.id}
+              tool={tool}
+              index={index}
+              onClick={() => onSelectTool(tool)}
+            />
+          ))}
+        </div>
+
+        {/* Categories CTA */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.5 }}
+          className="mt-16 p-12 rounded-3xl bg-[#0A0A0A] border border-white/5 relative overflow-hidden group"
+        >
+          <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
+            <div className="text-center md:text-left">
+              <h2 className="text-3xl font-bold text-white mb-4">Explore by Category</h2>
+              <p className="text-gray-400 max-w-md">Looking for something specific? Browse our comprehensive categories to find the perfect AI tool for your needs.</p>
+            </div>
+            <div className="flex flex-wrap justify-center gap-3">
+              {categories.slice(0, 4).map(cat => (
+                <div key={cat.id} className="px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-sm text-gray-300">
+                  {cat.name}
+                </div>
+              ))}
+              <div className="px-4 py-2 rounded-xl bg-blue-500 text-white text-sm font-bold cursor-pointer hover:bg-blue-600 transition-colors">
+                View All Categories
+              </div>
+            </div>
+          </div>
+          <div className="absolute top-0 right-0 w-64 h-64 bg-blue-500/5 blur-3xl rounded-full -mr-32 -mt-32 group-hover:bg-blue-500/10 transition-all" />
+        </motion.div>
+      </div>
+    </div>
+  );
+};
+
+export default App;
