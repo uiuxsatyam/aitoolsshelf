@@ -18,12 +18,13 @@ export default defineConfig(({mode}) => {
     build: {
       rollupOptions: {
         output: {
-          manualChunks: {
-            'vendor-react': ['react', 'react-dom'],
-            'vendor-motion': ['motion'],
-            'vendor-firebase': ['firebase/app', 'firebase/firestore', 'firebase/analytics'],
-            'vendor-icons': ['lucide-react'],
-            'vendor-genai': ['@google/genai'],
+          manualChunks(id) {
+            if (id.includes('node_modules/firebase') || id.includes('node_modules/@firebase')) {
+              return 'vendor-firebase';
+            }
+            if (id.includes('node_modules/@google/genai')) {
+              return 'vendor-genai';
+            }
           },
         },
       },
