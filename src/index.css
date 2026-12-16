@@ -29,37 +29,18 @@
 }
 
 @layer components {
-  .noise {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    opacity: 0.03;
-    z-index: 9999;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-  }
-
   .glass {
-    @apply bg-card/40 backdrop-blur-2xl border border-white/5;
+    @apply bg-card/70 backdrop-blur-md border border-white/5;
   }
   
   .glow-card {
-    @apply bg-card border border-white/5 transition-all duration-500 relative overflow-hidden;
-  }
-  
-  .glow-card::before {
-    content: '';
-    @apply absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 transition-opacity duration-500;
-  }
-
-  .glow-card:hover::before {
-    @apply opacity-100;
+    @apply bg-card border border-white/5 relative overflow-hidden;
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease, box-shadow 200ms ease;
+    will-change: transform;
   }
   
   .glow-card:hover {
-    @apply border-primary/20 shadow-[0_0_40px_-15px_rgba(255,107,0,0.15)] -translate-y-1;
+    @apply border-primary/25 shadow-[0_12px_32px_-12px_rgba(255,107,0,0.18)] -translate-y-1;
   }
 
   .sidebar-item {
@@ -141,4 +122,161 @@
     grid-auto-rows: minmax(100px, auto);
     gap: 1.5rem;
   }
+}
+
+/* Light Mode Theme */
+html.light {
+  color-scheme: light;
+  --color-background: #F6F7FB;
+  --color-card: #FFFFFF;
+  --color-text-primary: #0F172A;
+  --color-text-secondary: #475569;
+}
+
+html.light body {
+  background-color: #F6F7FB;
+  color: #0F172A;
+  background-image:
+    radial-gradient(circle at 50% -15%, rgba(255, 107, 0, 0.08), transparent 60%),
+    radial-gradient(circle at 0% 100%, rgba(245, 158, 11, 0.06), transparent 50%);
+}
+
+html.light .glow-card {
+  background-color: #FFFFFF;
+  border-color: rgba(15, 23, 42, 0.08);
+  box-shadow: 0 4px 20px -6px rgba(15, 23, 42, 0.06);
+}
+
+html.light .glow-card:hover {
+  border-color: rgba(255, 107, 0, 0.35);
+  box-shadow: 0 16px 36px -12px rgba(255, 107, 0, 0.16);
+}
+
+html.light .sidebar-item {
+  color: #475569;
+}
+
+html.light .sidebar-item:hover {
+  color: #0F172A;
+  background-color: rgba(15, 23, 42, 0.05);
+}
+
+html.light .sidebar-item.active {
+  color: #0F172A;
+  background-color: rgba(255, 107, 0, 0.08);
+}
+
+html.light .category-pill {
+  background-color: rgba(15, 23, 42, 0.04);
+  border-color: rgba(15, 23, 42, 0.1);
+  color: #475569;
+}
+
+html.light .category-pill:hover {
+  color: #0F172A;
+  border-color: rgba(15, 23, 42, 0.2);
+}
+
+html.light .category-pill.active {
+  background-color: rgba(255, 107, 0, 0.1);
+  border-color: rgba(255, 107, 0, 0.35);
+  color: #EA580C;
+}
+
+/* Light Mode Surface & Text Overrides */
+html.light .bg-\[\#0A0A0A\],
+html.light .bg-\[\#0A0A0A\]\/95,
+html.light .bg-\[\#0A0A0A\]\/90,
+html.light .bg-card\/80,
+html.light .bg-card\/40 {
+  background-color: rgba(255, 255, 255, 0.92) !important;
+  box-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.08);
+}
+
+html.light .bg-\[\#050505\],
+html.light .bg-\[\#050505\]\/80 {
+  background-color: #F6F7FB !important;
+}
+
+html.light .bg-white\/5,
+html.light .bg-white\/\[0\.03\],
+html.light .bg-white\/\[0\.04\] {
+  background-color: rgba(15, 23, 42, 0.045) !important;
+}
+
+html.light .bg-black\/50,
+html.light .bg-black\/70 {
+  background-color: #F1F5F9 !important;
+}
+
+html.light .border-white\/5 {
+  border-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+html.light .border-white\/10,
+html.light .border-white\/20 {
+  border-color: rgba(15, 23, 42, 0.13) !important;
+}
+
+html.light .text-white {
+  color: #0F172A !important;
+}
+
+html.light .text-white\/90,
+html.light .text-white\/85,
+html.light .text-white\/80,
+html.light .text-white\/75,
+html.light .text-white\/70 {
+  color: #1E293B !important;
+}
+
+html.light .text-white\/60,
+html.light .text-white\/50,
+html.light .text-gray-300,
+html.light .text-gray-400 {
+  color: #475569 !important;
+}
+
+html.light .text-white\/30,
+html.light .placeholder\:text-white\/20::placeholder {
+  color: #94A3B8 !important;
+}
+
+html.light .hero-gradient-word {
+  background-image: linear-gradient(to bottom, #0F172A, #1E293B, #64748B) !important;
+}
+
+/* Keep crisp white text inside solid accent buttons and dark media overlays */
+html.light .bg-primary,
+html.light .bg-primary .text-white,
+html.light .bg-orange-500,
+html.light .bg-orange-500 .text-white,
+html.light .bg-orange-600,
+html.light .bg-orange-600 .text-white,
+html.light .bg-blue-500,
+html.light .bg-red-500,
+html.light .glow-button,
+html.light .bg-black\/75,
+html.light .bg-black\/80,
+html.light .bg-black\/75 .text-white,
+html.light .bg-black\/80 .text-white,
+html.light .media-overlay-content,
+html.light .media-overlay-content .text-white {
+  color: #FFFFFF !important;
+}
+
+html.light .bg-primary {
+  background-color: #FF6B00 !important;
+}
+
+html.light .bg-black\/75 {
+  background-color: rgba(15, 23, 42, 0.78) !important;
+}
+
+html.light .bg-black\/80 {
+  background-color: rgba(15, 23, 42, 0.82) !important;
+}
+
+html.light .custom-scrollbar::-webkit-scrollbar-thumb {
+  background-color: rgba(15, 23, 42, 0.16);
 }

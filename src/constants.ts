@@ -1,4 +1,41 @@
 import { Tool, Category, Collection, MarketplaceItem, Article, Coupon } from './types';
+import {
+  EXTRA_CATEGORIES,
+  EXTRA_TOOLS,
+  EXTRA_MARKETPLACE_ITEMS,
+  EXTRA_ARTICLES,
+  EXTRA_COLLECTIONS,
+  EXTRA_COUPONS,
+} from './data/catalogExpansion';
+import { AIXPLORIA_TOOLS } from './data/aixploriaTools';
+
+const isPlaceholderUrl = (src?: string) =>
+  !src || src.includes('picsum.photos') || src.includes('s0.wp.com/mshots');
+
+const resolveToolMedia = (tool: Tool): Tool => {
+  let host = 'aitoolshelf.ai';
+  try {
+    host = new URL(tool.url).hostname;
+  } catch {
+    host = 'aitoolshelf.ai';
+  }
+  const realScreenshot = `https://image.thum.io/get/width/1200/crop/675/${tool.url}`;
+  const validShots = (tool.screenshots || []).filter((s) => !isPlaceholderUrl(s));
+  const thumbnail = !isPlaceholderUrl(tool.thumbnail)
+    ? tool.thumbnail!
+    : validShots[0] || realScreenshot;
+  const screenshots = validShots.length > 0 ? validShots : [thumbnail];
+  const logo = !isPlaceholderUrl(tool.logo)
+    ? tool.logo
+    : `https://www.google.com/s2/favicons?domain=${host}&sz=128`;
+
+  return {
+    ...tool,
+    logo,
+    thumbnail,
+    screenshots,
+  };
+};
 
 export const CATEGORIES: Category[] = [
   { id: 'writing', name: 'Writing & Content', icon: 'PenTool' },
@@ -9,9 +46,11 @@ export const CATEGORIES: Category[] = [
   { id: 'productivity', name: 'Productivity', icon: 'Zap' },
   { id: 'marketing', name: 'Marketing & SEO', icon: 'BarChart' },
   { id: 'design', name: 'Design & UI', icon: 'Palette' },
+  ...EXTRA_CATEGORIES,
 ];
 
-export const TOOLS: Tool[] = [
+export const TOOLS: Tool[] = (() => {
+  const baseTools: Tool[] = [
   {
     id: '1',
     name: 'Jasper',
@@ -1730,7 +1769,17 @@ export const TOOLS: Tool[] = [
     dateAdded: '2026-01-16',
     screenshots: ['https://picsum.photos/seed/speech1/800/450'],
   },
-];
+  ...EXTRA_TOOLS,
+  ];
+  const seenNames = new Set(baseTools.map((t) => t.name.trim().toLowerCase()));
+  const uniqueAixTools = AIXPLORIA_TOOLS.filter((t) => {
+    const key = t.name.trim().toLowerCase();
+    if (seenNames.has(key)) return false;
+    seenNames.add(key);
+    return true;
+  });
+  return [...uniqueAixTools, ...baseTools].map(resolveToolMedia);
+})();
 export const MARKETPLACE_ITEMS: MarketplaceItem[] = [
   {
     id: 'm1',
@@ -1932,7 +1981,8 @@ export const MARKETPLACE_ITEMS: MarketplaceItem[] = [
     rating: 4.7,
     sales: 3100,
     tags: ['SEO', 'AI', 'WordPress'],
-  }
+  },
+  ...EXTRA_MARKETPLACE_ITEMS,
 ];
 
 
@@ -1969,6 +2019,7 @@ export const ARTICLES: Article[] = [
     image: 'https://picsum.photos/seed/article2/1200/600',
     tags: ['Prompt Engineering', 'LLM', 'Tutorial'],
   },
+  ...EXTRA_ARTICLES,
 ];
 
 export const COLLECTIONS: Collection[] = [
@@ -2036,7 +2087,8 @@ export const COLLECTIONS: Collection[] = [
       avatar: 'https://picsum.photos/seed/david/100/100'
     },
     tags: ['UI/UX', 'Design', 'Prototyping']
-  }
+  },
+  ...EXTRA_COLLECTIONS,
 ];
 
 export const COUPONS: Coupon[] = [
@@ -2084,4 +2136,7 @@ export const COUPONS: Coupon[] = [
     expiryDate: 'April 15, 2026',
     isVerified: false,
   },
+  ...EXTRA_COUPONS,
 ];
+
+export { SKILLS, AGENTS, MCP_SERVERS, TEMPLATES, PROMPTS } from './data/ecosystemData';

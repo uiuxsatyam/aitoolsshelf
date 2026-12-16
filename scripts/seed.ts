@@ -22,7 +22,7 @@ const db = getFirestore(app);
 
 // Data to seed from constants.ts
 // Note: We need to use relative path to constants.ts
-import { TOOLS, CATEGORIES, COLLECTIONS, MARKETPLACE_ITEMS, ARTICLES, COUPONS } from '../src/constants.js';
+import { TOOLS, CATEGORIES, COLLECTIONS, MARKETPLACE_ITEMS, ARTICLES, COUPONS, SKILLS, AGENTS, MCP_SERVERS, TEMPLATES, PROMPTS } from '../src/constants.js';
 
 async function seed() {
   console.log('🚀 Starting database seed...');
@@ -34,6 +34,11 @@ async function seed() {
     { name: 'marketplace', data: MARKETPLACE_ITEMS },
     { name: 'articles', data: ARTICLES },
     { name: 'coupons', data: COUPONS },
+    { name: 'skills', data: SKILLS },
+    { name: 'agents', data: AGENTS },
+    { name: 'mcp_servers', data: MCP_SERVERS },
+    { name: 'templates', data: TEMPLATES },
+    { name: 'prompts', data: PROMPTS },
   ];
 
   for (const group of collections) {

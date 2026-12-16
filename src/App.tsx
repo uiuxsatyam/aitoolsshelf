@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { memo, useState, useMemo, useEffect } from 'react';
 import { 
   Search, 
   Menu, 
@@ -26,8 +26,9 @@ import {
   ChevronRight,
   Heart,
   Clock,
-  Download,
   Settings,
+  Sun,
+  Moon,
   MoreHorizontal,
   Share2,
   Copy,
@@ -48,12 +49,51 @@ import {
   Minus,
   Smile,
   Paperclip,
-  ArrowUp
+  ArrowUp,
+  Wrench,
+  Server,
+  LayoutTemplate,
+  Wand2
 } from 'lucide-react';
 import { GoogleGenAI } from "@google/genai";
-import { motion, AnimatePresence } from 'motion/react';
-import { Tool, Category, Collection, MarketplaceItem, Article, Coupon } from './types';
+import { motion, AnimatePresence, MotionConfig } from 'motion/react';
+import { 
+  Tool, 
+  Category, 
+  Collection, 
+  MarketplaceItem, 
+  Article, 
+  Coupon,
+  SkillItem,
+  AgentItem,
+  McpServerItem,
+  TemplateItem,
+  PromptItem
+} from './types';
 import { dbService } from './lib/db';
+import {
+  TOOLS,
+  CATEGORIES,
+  COLLECTIONS,
+  MARKETPLACE_ITEMS,
+  ARTICLES,
+  COUPONS,
+  SKILLS,
+  AGENTS,
+  MCP_SERVERS,
+  TEMPLATES,
+  PROMPTS
+} from './constants';
+import {
+  SkillsPage,
+  AgentsPage,
+  McpPage,
+  TemplatesPage,
+  PromptsPage,
+  EcosystemItemDetailView,
+  ExploreEcosystemSections,
+  SelectedEcosystemItem
+} from './components/EcosystemSections';
 
 const Modal: React.FC<{ isOpen: boolean; onClose: () => void; title: string; children: React.ReactNode }> = ({ isOpen, onClose, title, children }) => {
   if (!isOpen) return null;
@@ -97,6 +137,7 @@ const MarketplacePage: React.FC<{
   setModalType: (type: 'submission' | 'coupon') => void;
 }> = ({ items, onSelectItem, isSubmitModalOpen, setIsSubmitModalOpen, setModalType }) => {
   const [wishlist, setWishlist] = useState<string[]>([]);
+  const [expandedCategories, setExpandedCategories] = useState<Record<string, boolean>>({});
   const categories = ['Templates', 'Framer Templates', 'Figma Templates', 'Wordpress Themes', 'Tailwind UI Kits', 'Design Systems', 'Icon Library', 'Plugins', 'UI Kits', 'Fonts', 'Illustrations', 'Boilerplates', 'Courses', 'Ebooks', 'Assets'];
 
   const toggleWishlist = (e: React.MouseEvent, id: string) => {
@@ -114,8 +155,7 @@ const MarketplacePage: React.FC<{
     <div className="space-y-16 pb-20 pt-6">
       {/* Hero Section */}
       <div className="relative py-20 px-10 rounded-[3rem] bg-[#0A0A0A] border border-white/5 overflow-hidden group">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-transparent to-secondary/10 opacity-50" />
-        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/5 blur-[120px] rounded-full -mr-64 -mt-64 animate-pulse" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_85%_15%,rgba(255,107,0,0.12),transparent_55%)] pointer-events-none" />
         
         <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-12">
           <div className="space-y-6 text-center md:text-left max-w-2xl">
@@ -178,6 +218,8 @@ const MarketplacePage: React.FC<{
       {categories.map((category) => {
         const categoryItems = items.filter(item => item.category === category);
         if (categoryItems.length === 0) return null;
+        const isExpanded = !!expandedCategories[category];
+        const visibleCategoryItems = isExpanded ? categoryItems : categoryItems.slice(0, 4);
 
         return (
           <section key={category} className="space-y-10 group">
@@ -191,32 +233,31 @@ const MarketplacePage: React.FC<{
                 </div>
                 <p className="text-text-secondary text-sm ml-11">The best curated {category.toLowerCase()} for your projects.</p>
               </div>
-              <button 
-                className="group/more flex items-center gap-2 text-sm font-bold text-text-secondary hover:text-white transition-colors"
-                onClick={() => {}} // Could link to a category-specific page
-              >
-                View all <ArrowRight className="w-4 h-4 group-hover/more:translate-x-1 transition-transform" />
-              </button>
+              {categoryItems.length > 4 && (
+                <button 
+                  className="group/more flex items-center gap-2 text-sm font-bold text-text-secondary hover:text-white transition-colors"
+                  onClick={() => setExpandedCategories(prev => ({ ...prev, [category]: !isExpanded }))}
+                >
+                  {isExpanded ? 'Show less' : `View all (${categoryItems.length})`} <ArrowRight className={`w-4 h-4 transition-transform ${isExpanded ? '-rotate-90' : 'group-hover/more:translate-x-1'}`} />
+                </button>
+              )}
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-              {categoryItems.slice(0, 4).map((item, idx) => (
-                <motion.div
+              {visibleCategoryItems.map((item) => (
+                <div
                   key={item.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: idx * 0.05 }}
-                  whileHover={{ y: -8 }}
-                  className="group/item cursor-pointer space-y-4"
+                  className="group/item cursor-pointer space-y-4 transition-transform duration-200 hover:-translate-y-1.5"
                   onClick={() => onSelectItem(item)}
                 >
-                  <div className="relative aspect-[4/3] rounded-[2rem] overflow-hidden border border-white/5 group-hover/item:border-primary/30 transition-all duration-500 shadow-xl bg-card shimmer">
+                  <div className="relative aspect-[4/3] rounded-[2rem] overflow-hidden border border-white/5 group-hover/item:border-primary/30 transition-colors duration-200 shadow-xl bg-card">
                     <img 
                       src={item.image} 
-                      className="w-full h-full object-cover transition-transform duration-700 group-hover/item:scale-105 relative z-10" 
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full object-cover transition-transform duration-300 group-hover/item:scale-105 relative z-10" 
                       alt={item.title} 
                       referrerPolicy="no-referrer" 
-                      onLoad={(e) => e.currentTarget.parentElement?.classList.remove('shimmer')}
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover/item:opacity-100 transition-opacity duration-500" />
                     
@@ -254,13 +295,13 @@ const MarketplacePage: React.FC<{
                     </div>
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <img src={item.author.avatar} className="w-5 h-5 rounded-full border border-white/10" alt="" referrerPolicy="no-referrer" />
+                        <img src={item.author.avatar} loading="lazy" decoding="async" className="w-5 h-5 rounded-full border border-white/10" alt="" referrerPolicy="no-referrer" />
                         <span className="text-xs text-text-secondary font-medium group-hover/item:text-white transition-colors">{item.author.name}</span>
                       </div>
                       <span className="text-[10px] font-bold text-text-secondary/60 uppercase tracking-widest">{item.sales} Sales</span>
                     </div>
                   </div>
-                </motion.div>
+                </div>
               ))}
             </div>
           </section>
@@ -322,22 +363,22 @@ const ArticlesPage: React.FC<{ articles: Article[]; onSelectArticle: (article: A
                 className="group cursor-pointer relative rounded-[2.5rem] overflow-hidden border border-white/10 hover:border-orange-500/30 transition-all duration-500 shadow-2xl"
               >
                 <div className="aspect-[16/10]">
-                  <img src={article.image} className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" alt={article.title} referrerPolicy="no-referrer" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#050505] via-[#050505]/40 to-transparent" />
-                  <div className="absolute top-6 left-6 flex gap-2">
+                  <img src={article.image} loading="lazy" decoding="async" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" alt={article.title} referrerPolicy="no-referrer" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-transparent" />
+                  <div className="media-overlay-content absolute top-6 left-6 flex gap-2">
                      <span className="px-4 py-1.5 rounded-full bg-orange-500 text-xs font-bold text-white uppercase tracking-widest shadow-lg">Featured</span>
-                     <span className="px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-xs font-bold text-white uppercase tracking-widest">{article.category}</span>
+                     <span className="px-4 py-1.5 rounded-full bg-black/75 border border-white/20 text-xs font-bold text-white uppercase tracking-widest">{article.category}</span>
                   </div>
                   
-                  <div className="absolute bottom-0 left-0 right-0 p-8 space-y-4">
+                  <div className="media-overlay-content absolute bottom-0 left-0 right-0 p-8 space-y-4">
                     <h2 className="text-2xl md:text-3xl font-bold text-white group-hover:text-orange-400 transition-colors leading-tight">{article.title}</h2>
-                    <p className="text-text-secondary line-clamp-2 leading-relaxed">{article.subtitle}</p>
+                    <p className="text-white/80 line-clamp-2 leading-relaxed">{article.subtitle}</p>
                     <div className="flex items-center justify-between pt-4 border-t border-white/10">
                       <div className="flex items-center gap-3">
-                        <img src={article.author.avatar} className="w-8 h-8 rounded-full" alt="" referrerPolicy="no-referrer" />
+                        <img src={article.author.avatar} loading="lazy" decoding="async" className="w-8 h-8 rounded-full" alt="" referrerPolicy="no-referrer" />
                         <p className="text-sm font-bold text-white">{article.author.name}</p>
                       </div>
-                      <span className="text-xs text-text-secondary flex items-center gap-1.5"><Clock className="w-4 h-4" /> {article.readTime}</span>
+                      <span className="text-xs text-white/80 flex items-center gap-1.5"><Clock className="w-4 h-4" /> {article.readTime}</span>
                     </div>
                   </div>
                 </div>
@@ -647,14 +688,29 @@ const AIAssistant: React.FC<{ isOpen: boolean; onClose: () => void; tools: Tool[
   );
 };
 
+type AppView =
+  | 'explore'
+  | 'collections'
+  | 'marketplace'
+  | 'articles'
+  | 'coupons'
+  | 'newest'
+  | 'newsletter'
+  | 'skills'
+  | 'agents'
+  | 'mcp'
+  | 'templates'
+  | 'prompts';
+
 const App: React.FC = () => {
-  const [view, setView] = useState<'explore' | 'collections' | 'marketplace' | 'articles' | 'coupons' | 'newest'>('explore');
+  const [view, setView] = useState<AppView>('explore');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [selectedTool, setSelectedTool] = useState<Tool | null>(null);
   const [selectedCollection, setSelectedCollection] = useState<Collection | null>(null);
   const [selectedArticle, setSelectedArticle] = useState<Article | null>(null);
   const [selectedMarketplaceItem, setSelectedMarketplaceItem] = useState<MarketplaceItem | null>(null);
+  const [selectedEcosystemItem, setSelectedEcosystemItem] = useState<SelectedEcosystemItem | null>(null);
   const [isAIAssistantOpen, setIsAIAssistantOpen] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isSubmitModalOpen, setIsSubmitModalOpen] = useState(false);
@@ -662,38 +718,96 @@ const App: React.FC = () => {
   const mainScrollRef = React.useRef<HTMLDivElement>(null);
   const [isScrolled, setIsScrolled] = useState(false);
   
-  // Database State
-  const [tools, setTools] = useState<Tool[]>([]);
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [collections, setCollections] = useState<Collection[]>([]);
-  const [marketplaceItems, setMarketplaceItems] = useState<MarketplaceItem[]>([]);
-  const [articles, setArticles] = useState<Article[]>([]);
-  const [coupons, setCoupons] = useState<Coupon[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  // Database State (hydrated immediately from local bundle, synced in background with Firebase)
+  const [tools, setTools] = useState<Tool[]>(TOOLS);
+  const [categories, setCategories] = useState<Category[]>(CATEGORIES);
+  const [collections, setCollections] = useState<Collection[]>(COLLECTIONS);
+  const [marketplaceItems, setMarketplaceItems] = useState<MarketplaceItem[]>(MARKETPLACE_ITEMS);
+  const [articles, setArticles] = useState<Article[]>(ARTICLES);
+  const [coupons, setCoupons] = useState<Coupon[]>(COUPONS);
+  const [skills, setSkills] = useState<SkillItem[]>(SKILLS);
+  const [agents, setAgents] = useState<AgentItem[]>(AGENTS);
+  const [mcpServers, setMcpServers] = useState<McpServerItem[]>(MCP_SERVERS);
+  const [templates, setTemplates] = useState<TemplateItem[]>(TEMPLATES);
+  const [prompts, setPrompts] = useState<PromptItem[]>(PROMPTS);
+  const [visibleToolsCount, setVisibleToolsCount] = useState(24);
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+    if (typeof window === 'undefined') return 'dark';
+    return localStorage.getItem('aitoolshelf-theme') === 'light' ? 'light' : 'dark';
+  });
+  const isLoading = false;
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle('light', theme === 'light');
+    localStorage.setItem('aitoolshelf-theme', theme);
+  }, [theme]);
+
+  const navigateToView = (nextView: AppView) => {
+    setView(nextView);
+    setSelectedTool(null);
+    setSelectedCategory(null);
+    setSelectedCollection(null);
+    setSelectedArticle(null);
+    setSelectedMarketplaceItem(null);
+    setSelectedEcosystemItem(null);
+    setIsSidebarOpen(false);
+  };
+
+  useEffect(() => {
+    setVisibleToolsCount(24);
+  }, [searchQuery, selectedCategory]);
 
   useEffect(() => {
     const fetchData = async () => {
-      setIsLoading(true);
       try {
-        const [toolsData, catData, colData, marketData, artData, coupData] = await Promise.all([
-          dbService.getTools(),
-          dbService.getCategories(),
-          dbService.getCollections(),
-          dbService.getMarketplace(),
-          dbService.getArticles(),
-          dbService.getCoupons()
+        const [
+          toolsData,
+          catData,
+          colData,
+          marketData,
+          artData,
+          coupData,
+          skillsData,
+          agentsData,
+          mcpData,
+          templatesData,
+          promptsData,
+        ] = await Promise.all([
+          dbService.getTools().catch(() => []),
+          dbService.getCategories().catch(() => []),
+          dbService.getCollections().catch(() => []),
+          dbService.getMarketplace().catch(() => []),
+          dbService.getArticles().catch(() => []),
+          dbService.getCoupons().catch(() => []),
+          dbService.getSkills().catch(() => []),
+          dbService.getAgents().catch(() => []),
+          dbService.getMcpServers().catch(() => []),
+          dbService.getTemplates().catch(() => []),
+          dbService.getPrompts().catch(() => []),
         ]);
         
-        setTools(toolsData);
-        setCategories(catData);
-        setCollections(colData);
-        setMarketplaceItems(marketData);
-        setArticles(artData);
-        setCoupons(coupData);
+        if (toolsData.length > 0) {
+          const mergedTools = new Map(TOOLS.map((t) => [t.id, t]));
+          for (const item of toolsData) {
+            if (!mergedTools.has(item.id) && item.thumbnail && !item.thumbnail.includes('picsum.photos') && !item.thumbnail.includes('s0.wp.com/mshots')) {
+              mergedTools.set(item.id, item);
+            }
+          }
+          setTools(Array.from(mergedTools.values()));
+        }
+        if (catData.length > 0 && catData.length >= CATEGORIES.length) setCategories(catData);
+        if (colData.length > 0 && colData.length >= COLLECTIONS.length) setCollections(colData);
+        if (marketData.length > 0 && marketData.length >= MARKETPLACE_ITEMS.length) setMarketplaceItems(marketData);
+        if (artData.length > 0 && artData.length >= ARTICLES.length) setArticles(artData);
+        if (coupData.length > 0 && coupData.length >= COUPONS.length) setCoupons(coupData);
+        if (skillsData.length > 0) setSkills(skillsData);
+        if (agentsData.length > 0) setAgents(agentsData);
+        if (mcpData.length > 0) setMcpServers(mcpData);
+        if (templatesData.length > 0) setTemplates(templatesData);
+        if (promptsData.length > 0) setPrompts(promptsData);
       } catch (error) {
         console.error("Error fetching data from Firebase:", error);
-      } finally {
-        setIsLoading(false);
       }
     };
     
@@ -716,7 +830,7 @@ const App: React.FC = () => {
     if (mainScrollRef.current) {
       mainScrollRef.current.scrollTo(0, 0);
     }
-  }, [view, selectedCategory, selectedTool, selectedCollection, selectedArticle, selectedMarketplaceItem]);
+  }, [view, selectedCategory, selectedTool, selectedCollection, selectedArticle, selectedMarketplaceItem, selectedEcosystemItem]);
 
   const filteredTools = useMemo(() => {
     return tools.filter(tool => {
@@ -740,34 +854,8 @@ const App: React.FC = () => {
   }, [tools, selectedCategory]);
 
   return (
+    <MotionConfig reducedMotion="user" transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}>
     <div className="flex h-screen bg-background overflow-hidden font-sans">
-      <div className="noise" />
-      
-      {/* Loading Overlay */}
-      <AnimatePresence>
-        {isLoading && (
-          <motion.div 
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[1000] bg-background/80 backdrop-blur-md flex items-center justify-center p-8"
-          >
-            <div className="flex flex-col items-center gap-6">
-              <div className="relative w-20 h-20">
-                <div className="absolute inset-0 border-4 border-primary/20 rounded-full" />
-                <div className="absolute inset-0 border-4 border-primary border-t-transparent rounded-full animate-spin" />
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <Library className="w-8 h-8 text-primary" />
-                </div>
-              </div>
-              <div className="text-center space-y-2">
-                <h3 className="text-xl font-bold text-white font-display">Initializing AIToolShelf</h3>
-                <p className="text-text-secondary">Fetching the latest AI tools from the cloud...</p>
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
       
       {/* Sidebar */}
       <aside 
@@ -778,7 +866,7 @@ const App: React.FC = () => {
           <motion.div 
             whileHover={{ scale: 1.02 }}
             className="flex items-center gap-3 px-2 mb-10 cursor-pointer group" 
-            onClick={() => {setView('explore'); setSelectedTool(null); setSelectedCategory(null); setSelectedCollection(null); setSelectedArticle(null);}}
+            onClick={() => navigateToView('explore')}
           >
             <div className="relative w-12 h-12 flex items-center justify-center">
               <div className="absolute inset-0 bg-gradient-to-tr from-orange-500 via-orange-600 to-amber-500 rounded-2xl rotate-6 group-hover:rotate-12 transition-transform duration-500 opacity-20 blur-sm" />
@@ -795,56 +883,69 @@ const App: React.FC = () => {
 
           {/* Navigation */}
           <nav className="flex-1 space-y-1.5 overflow-y-auto custom-scrollbar pr-2">
-            <SidebarItem icon={<Home className="w-4 h-4" />} label="Explore" active={view === 'explore' && !selectedCategory && !selectedTool} onClick={() => {setView('explore'); setSelectedCategory(null); setSelectedTool(null); setSelectedCollection(null); setSelectedArticle(null);}} />
-            <SidebarItem icon={<FileText className="w-4 h-4" />} label="Articles" active={view === 'articles' && !selectedArticle} onClick={() => {setView('articles'); setSelectedArticle(null); setSelectedTool(null); setSelectedCategory(null); setSelectedCollection(null);}} />
-            <SidebarItem icon={<Layers className="w-4 h-4" />} label="Collections" active={view === 'collections' && !selectedCollection} onClick={() => {setView('collections'); setSelectedCollection(null); setSelectedTool(null); setSelectedCategory(null); setSelectedArticle(null);}} badge="Hot" />
-            <SidebarItem icon={<ShoppingCart className="w-4 h-4" />} label="Marketplace" active={view === 'marketplace' && !selectedMarketplaceItem} onClick={() => {setView('marketplace'); setSelectedTool(null); setSelectedCategory(null); setSelectedCollection(null); setSelectedArticle(null); setSelectedMarketplaceItem(null);}} />
+            <SidebarItem icon={<Home className="w-4 h-4" />} label="Explore" active={view === 'explore' && !selectedCategory && !selectedTool && !selectedEcosystemItem} onClick={() => navigateToView('explore')} />
+            <SidebarItem icon={<FileText className="w-4 h-4" />} label="Articles" active={view === 'articles' && !selectedArticle} onClick={() => navigateToView('articles')} />
+            <SidebarItem icon={<Layers className="w-4 h-4" />} label="Collections" active={view === 'collections' && !selectedCollection} onClick={() => navigateToView('collections')} badge="Hot" />
+            <SidebarItem icon={<ShoppingCart className="w-4 h-4" />} label="Marketplace" active={view === 'marketplace' && !selectedMarketplaceItem} onClick={() => navigateToView('marketplace')} />
             <SidebarItem icon={<User className="w-4 h-4" />} label="Profile" />
 
-            <div className="pt-8 pb-4">
+            <div className="pt-8 pb-2">
+              <p className="px-4 text-[10px] font-bold uppercase tracking-[0.2em] text-text-secondary/60 mb-4">AI Ecosystem</p>
+              <div className="space-y-1">
+                <SidebarItem
+                  icon={<Wrench className="w-4 h-4" />}
+                  label="Skills"
+                  badge="New"
+                  active={view === 'skills' || selectedEcosystemItem?.kind === 'skills'}
+                  onClick={() => navigateToView('skills')}
+                />
+                <SidebarItem
+                  icon={<Bot className="w-4 h-4" />}
+                  label="Agents"
+                  active={view === 'agents' || selectedEcosystemItem?.kind === 'agents'}
+                  onClick={() => navigateToView('agents')}
+                />
+                <SidebarItem
+                  icon={<Server className="w-4 h-4" />}
+                  label="MCP Servers"
+                  active={view === 'mcp' || selectedEcosystemItem?.kind === 'mcp'}
+                  onClick={() => navigateToView('mcp')}
+                />
+                <SidebarItem
+                  icon={<LayoutTemplate className="w-4 h-4" />}
+                  label="Templates"
+                  active={view === 'templates' || selectedEcosystemItem?.kind === 'templates'}
+                  onClick={() => navigateToView('templates')}
+                />
+                <SidebarItem
+                  icon={<Wand2 className="w-4 h-4" />}
+                  label="Prompts"
+                  active={view === 'prompts' || selectedEcosystemItem?.kind === 'prompts'}
+                  onClick={() => navigateToView('prompts')}
+                />
+              </div>
+            </div>
+
+            <div className="pt-6 pb-4">
               <p className="px-4 text-[10px] font-bold uppercase tracking-[0.2em] text-text-secondary/60 mb-4">Browse</p>
               <div className="space-y-1">
                 <SidebarItem 
                   icon={<Tag className="w-4 h-4" />} 
                   label="Coupon Codes" 
                   active={view === 'coupons'}
-                  onClick={() => {
-                    setView('coupons');
-                    setSelectedTool(null);
-                    setSelectedCategory(null);
-                    setSelectedCollection(null);
-                    setSelectedArticle(null);
-                    setSelectedMarketplaceItem(null);
-                    setIsSidebarOpen(false);
-                  }}
+                  onClick={() => navigateToView('coupons')}
                 />
                 <SidebarItem 
                   icon={<Sparkles className="w-4 h-4" />} 
                   label="Newest Additions" 
                   active={view === 'newest'}
-                  onClick={() => {
-                    setView('newest');
-                    setSelectedTool(null);
-                    setSelectedCategory(null);
-                    setSelectedCollection(null);
-                    setSelectedArticle(null);
-                    setSelectedMarketplaceItem(null);
-                    setIsSidebarOpen(false);
-                  }}
+                  onClick={() => navigateToView('newest')}
                 />
                 <SidebarItem 
                   icon={<Mail className="w-4 h-4" />} 
                   label="Newsletter" 
                   active={view === 'newsletter'}
-                  onClick={() => {
-                    setView('newsletter');
-                    setSelectedTool(null);
-                    setSelectedCategory(null);
-                    setSelectedCollection(null);
-                    setSelectedArticle(null);
-                    setSelectedMarketplaceItem(null);
-                    setIsSidebarOpen(false);
-                  }}
+                  onClick={() => navigateToView('newsletter')}
                 />
               </div>
             </div>
@@ -859,13 +960,9 @@ const App: React.FC = () => {
                     label={cat.name} 
                     active={selectedCategory === cat.id}
                     onClick={() => {
+                      navigateToView('explore');
                       setSelectedCategory(cat.id);
-                      setView('explore');
-                      setSelectedTool(null);
-                      setSelectedCollection(null);
-                      setSelectedArticle(null);
                       setSearchQuery('');
-                      setIsSidebarOpen(false);
                     }}
                   />
                 ))}
@@ -879,7 +976,12 @@ const App: React.FC = () => {
                   <motion.div 
                     key={tool.id}
                     whileHover={{ x: 4 }}
-                    onClick={() => setSelectedTool(tool)}
+                    onClick={() => {
+                      setSelectedTool(tool);
+                      setSelectedEcosystemItem(null);
+                      setSelectedArticle(null);
+                      setSelectedMarketplaceItem(null);
+                    }}
                     className="flex items-center gap-3 cursor-pointer group/trending"
                   >
                     <img src={tool.logo} className="w-8 h-8 rounded-lg object-cover border border-white/10" alt="" referrerPolicy="no-referrer" />
@@ -922,21 +1024,21 @@ const App: React.FC = () => {
             </button>
             <div className="flex items-center gap-10 text-sm font-medium text-text-secondary">
               <button 
-                onClick={() => {setView('explore'); setSelectedTool(null); setSelectedCategory(null); setSelectedCollection(null); setSelectedArticle(null); setSelectedMarketplaceItem(null);}}
-                className={`relative py-2 transition-colors hover:text-white ${view === 'explore' && !selectedTool && !selectedCategory && !selectedCollection && !selectedArticle && !selectedMarketplaceItem ? 'text-white' : ''}`}
+                onClick={() => navigateToView('explore')}
+                className={`relative py-2 transition-colors hover:text-white ${view === 'explore' && !selectedTool && !selectedCategory && !selectedCollection && !selectedArticle && !selectedMarketplaceItem && !selectedEcosystemItem ? 'text-white' : ''}`}
               >
                 Explore
-                {view === 'explore' && !selectedTool && !selectedCategory && !selectedCollection && !selectedArticle && !selectedMarketplaceItem && <motion.div layoutId="nav-underline" className="absolute bottom-0 left-0 right-0 h-0.5 bg-orange-500 shadow-[0_0_10px_rgba(255,107,0,0.8)]" />}
+                {view === 'explore' && !selectedTool && !selectedCategory && !selectedCollection && !selectedArticle && !selectedMarketplaceItem && !selectedEcosystemItem && <motion.div layoutId="nav-underline" className="absolute bottom-0 left-0 right-0 h-0.5 bg-orange-500 shadow-[0_0_10px_rgba(255,107,0,0.8)]" />}
               </button>
               <button 
-                onClick={() => {setView('coupons'); setSelectedTool(null); setSelectedCategory(null); setSelectedCollection(null); setSelectedArticle(null); setSelectedMarketplaceItem(null);}}
+                onClick={() => navigateToView('coupons')}
                 className={`relative py-2 transition-colors hover:text-white ${view === 'coupons' ? 'text-white' : ''}`}
               >
                 Coupon Codes
                 {view === 'coupons' && <motion.div layoutId="nav-underline" className="absolute bottom-0 left-0 right-0 h-0.5 bg-orange-500 shadow-[0_0_10px_rgba(255,107,0,0.8)]" />}
               </button>
               <button 
-                onClick={() => {setView('newest'); setSelectedTool(null); setSelectedCategory(null); setSelectedCollection(null); setSelectedArticle(null); setSelectedMarketplaceItem(null);}}
+                onClick={() => navigateToView('newest')}
                 className={`relative py-2 transition-colors hover:text-white flex items-center gap-2 ${view === 'newest' ? 'text-white' : ''}`}
               >
                 <Sparkles className="w-3.5 h-3.5" />
@@ -944,7 +1046,7 @@ const App: React.FC = () => {
                 {view === 'newest' && <motion.div layoutId="nav-underline" className="absolute bottom-0 left-0 right-0 h-0.5 bg-orange-500 shadow-[0_0_10px_rgba(255,107,0,0.8)]" />}
               </button>
               <button 
-                onClick={() => {setView('marketplace'); setSelectedTool(null); setSelectedCategory(null); setSelectedCollection(null); setSelectedArticle(null); setSelectedMarketplaceItem(null);}}
+                onClick={() => navigateToView('marketplace')}
                 className={`relative py-2 transition-colors hover:text-white flex items-center gap-2 ${view === 'marketplace' ? 'text-white' : ''}`}
               >
                 <ShoppingBag className="w-3.5 h-3.5" />
@@ -952,7 +1054,7 @@ const App: React.FC = () => {
                 {view === 'marketplace' && <motion.div layoutId="nav-underline" className="absolute bottom-0 left-0 right-0 h-0.5 bg-orange-500 shadow-[0_0_10px_rgba(255,107,0,0.8)]" />}
               </button>
               <button 
-                onClick={() => {setView('newsletter'); setSelectedTool(null); setSelectedCategory(null); setSelectedCollection(null); setSelectedArticle(null); setSelectedMarketplaceItem(null);}}
+                onClick={() => navigateToView('newsletter')}
                 className={`relative py-2 transition-colors hover:text-white flex items-center gap-2 ${view === 'newsletter' ? 'text-white' : ''}`}
               >
                 <Mail className="w-3.5 h-3.5" />
@@ -976,10 +1078,12 @@ const App: React.FC = () => {
                 />
               </div>
             </div>
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-2.5">
               <HeaderAction icon={<Heart className="w-5 h-5" />} />
-              <HeaderAction icon={<Clock className="w-5 h-5" />} />
-              <HeaderAction icon={<Download className="w-5 h-5" />} />
+              <ThemeToggle
+                theme={theme}
+                onToggle={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+              />
             </div>
             <div className="w-px h-6 bg-white/10 mx-2" />
             <motion.button 
@@ -1006,6 +1110,18 @@ const App: React.FC = () => {
               <ArticleDetail article={selectedArticle} onBack={() => setSelectedArticle(null)} />
             ) : selectedMarketplaceItem ? (
               <MarketplaceItemDetail item={selectedMarketplaceItem} onBack={() => setSelectedMarketplaceItem(null)} />
+            ) : selectedEcosystemItem ? (
+              <EcosystemItemDetailView selected={selectedEcosystemItem} onBack={() => setSelectedEcosystemItem(null)} />
+            ) : view === 'skills' ? (
+              <SkillsPage items={skills} onSelect={(item) => setSelectedEcosystemItem({ kind: 'skills', item })} />
+            ) : view === 'agents' ? (
+              <AgentsPage items={agents} onSelect={(item) => setSelectedEcosystemItem({ kind: 'agents', item })} />
+            ) : view === 'mcp' ? (
+              <McpPage items={mcpServers} onSelect={(item) => setSelectedEcosystemItem({ kind: 'mcp', item })} />
+            ) : view === 'templates' ? (
+              <TemplatesPage items={templates} onSelect={(item) => setSelectedEcosystemItem({ kind: 'templates', item })} />
+            ) : view === 'prompts' ? (
+              <PromptsPage items={prompts} onSelect={(item) => setSelectedEcosystemItem({ kind: 'prompts', item })} />
             ) : view === 'coupons' ? (
               <CouponsPage 
                 coupons={coupons}
@@ -1098,37 +1214,10 @@ const App: React.FC = () => {
 
                 {/* Hero Section */}
                 {!selectedCategory && (
-                  <section className="relative rounded-[3.5rem] overflow-hidden bg-[#0A0A0A] border border-white/5 p-16 md:p-32 text-center shadow-[0_50px_100px_-20px_rgba(0,0,0,0.5)] group transition-all duration-700 hover:border-orange-500/10">
+                  <section className="relative rounded-[3.5rem] overflow-hidden bg-[#0A0A0A] border border-white/5 p-16 md:p-32 text-center shadow-[0_50px_100px_-20px_rgba(0,0,0,0.5)] group transition-colors duration-300 hover:border-orange-500/15">
                     <div className="absolute inset-0 overflow-hidden pointer-events-none">
-                      {/* Premium Mesh Gradient Layers */}
-                      <motion.div 
-                        animate={{ 
-                          scale: [1, 1.4, 1],
-                          opacity: [0.15, 0.3, 0.15],
-                          x: ['-25%', '25%', '-25%'],
-                          y: ['-25%', '25%', '-25%']
-                        }}
-                        transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-                        className="absolute -top-[20%] -left-[20%] w-[140%] h-[140%] bg-gradient-to-br from-orange-600/30 via-transparent to-transparent blur-[120px] rounded-full" 
-                      />
-                      <motion.div 
-                        animate={{ 
-                          scale: [1.2, 0.8, 1.2],
-                          opacity: [0.1, 0.25, 0.1],
-                          x: ['25%', '-25%', '25%'],
-                          y: ['25%', '-25%', '25%']
-                        }}
-                        transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
-                        className="absolute -bottom-[20%] -right-[20%] w-[140%] h-[140%] bg-gradient-to-tl from-amber-500/20 via-transparent to-transparent blur-[120px] rounded-full" 
-                      />
-                      <motion.div 
-                        animate={{ 
-                          rotate: [0, 360],
-                          scale: [1, 1.1, 1],
-                        }}
-                        transition={{ duration: 30, repeat: Infinity, ease: "linear" }}
-                        className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(255,107,0,0.05),transparent_50%)]"
-                      />
+                      {/* Lightweight GPU Mesh Gradient Layers */}
+                      <div className="absolute inset-0 bg-[radial-gradient(circle_at_15%_20%,rgba(255,107,0,0.16),transparent_48%),radial-gradient(circle_at_85%_80%,rgba(245,158,11,0.12),transparent_48%),radial-gradient(circle_at_50%_50%,rgba(255,107,0,0.05),transparent_55%)]" />
                     </div>
 
                     <div className="relative z-10 max-w-6xl mx-auto space-y-12">
@@ -1149,7 +1238,7 @@ const App: React.FC = () => {
                         <h1 className="text-7xl md:text-9xl font-black tracking-tight leading-[0.85] font-display text-white">
                           Supercharge your <br /> 
                           <span className="relative inline-block mt-4">
-                            <span className="text-transparent bg-clip-text bg-gradient-to-b from-white via-white to-white/40">Workflow</span>
+                            <span className="hero-gradient-word text-transparent bg-clip-text bg-gradient-to-b from-white via-white to-white/40">Workflow</span>
                             <div className="absolute -bottom-2 inset-x-0 h-1 bg-gradient-to-r from-transparent via-orange-500/50 to-transparent blur-[2px]" />
                           </span>
                         </h1>
@@ -1230,10 +1319,10 @@ const App: React.FC = () => {
                 {/* Stats Section */}
                 {!selectedCategory && (
                   <section className="grid grid-cols-2 md:grid-cols-4 gap-6">
-                    <StatCard label="Total Tools" value="1,240+" icon={<Layers className="w-5 h-5 text-primary" />} />
-                    <StatCard label="Daily Users" value="50k+" icon={<User className="w-5 h-5 text-secondary" />} />
-                    <StatCard label="Categories" value="24" icon={<LayoutGrid className="w-5 h-5 text-accent" />} />
-                    <StatCard label="Reviews" value="12k+" icon={<MessageSquare className="w-5 h-5 text-orange-500" />} />
+                    <StatCard label="Total Tools" value={`${tools.length}+`} icon={<Layers className="w-5 h-5 text-primary" />} />
+                    <StatCard label="AI Skills & MCP" value={`${skills.length + mcpServers.length + agents.length}+`} icon={<Bot className="w-5 h-5 text-secondary" />} />
+                    <StatCard label="Categories" value={String(categories.length)} icon={<LayoutGrid className="w-5 h-5 text-accent" />} />
+                    <StatCard label="Templates & Prompts" value={`${templates.length + prompts.length}+`} icon={<Wand2 className="w-5 h-5 text-orange-500" />} />
                   </section>
                 )}
 
@@ -1269,9 +1358,9 @@ const App: React.FC = () => {
                           className="group cursor-pointer bg-card rounded-[2.5rem] overflow-hidden border border-white/5 shadow-xl hover:border-secondary/30 transition-all"
                         >
                           <div className="aspect-[16/9] relative overflow-hidden">
-                            <img src={collection.coverImage} alt={collection.title} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" referrerPolicy="no-referrer" />
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-                            <div className="absolute bottom-6 left-8 right-8">
+                            <img src={collection.coverImage} loading="lazy" decoding="async" alt={collection.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" referrerPolicy="no-referrer" />
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
+                            <div className="media-overlay-content absolute bottom-6 left-8 right-8">
                               <h3 className="text-xl font-bold text-white leading-tight">{collection.title}</h3>
                             </div>
                           </div>
@@ -1329,7 +1418,7 @@ const App: React.FC = () => {
                       </div>
                     ) : featuredTools.length > 0 ? (
                       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                        {featuredTools.map((tool, idx) => (
+                        {featuredTools.slice(0, 6).map((tool, idx) => (
                           <FeaturedCard key={`featured-${tool.id}`} tool={tool} index={idx} onClick={() => setSelectedTool(tool)} />
                         ))}
                       </div>
@@ -1360,16 +1449,29 @@ const App: React.FC = () => {
                     </div>
                   </div>
 
-                  <motion.div 
-                    layout
-                    className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 min-h-[600px]"
-                  >
-                    <AnimatePresence mode="sync">
-                      {filteredTools.map((tool, idx) => (
-                        <ToolCard key={`tool-${tool.id}`} tool={tool} index={idx} onClick={() => setSelectedTool(tool)} />
-                      ))}
-                    </AnimatePresence>
-                  </motion.div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                    {filteredTools.slice(0, visibleToolsCount).map((tool, idx) => (
+                      <ToolCard key={`tool-${tool.id}`} tool={tool} index={idx} onClick={() => setSelectedTool(tool)} />
+                    ))}
+                  </div>
+                  {filteredTools.length > visibleToolsCount && (
+                    <div className="flex items-center justify-center gap-4 pt-10">
+                      <button
+                        type="button"
+                        onClick={() => setVisibleToolsCount(prev => prev + 24)}
+                        className="px-6 py-3 rounded-2xl bg-white/5 border border-white/10 text-sm font-bold text-white hover:bg-white/10 hover:border-primary/30 transition-colors"
+                      >
+                        Load 24 more tools ({filteredTools.length - visibleToolsCount} remaining)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setVisibleToolsCount(filteredTools.length)}
+                        className="px-5 py-3 rounded-2xl bg-primary/10 border border-primary/20 text-sm font-bold text-primary hover:bg-primary/20 transition-colors"
+                      >
+                        Show All ({filteredTools.length})
+                      </button>
+                    </div>
+                  )}
                 </section>
 
                 {/* Explore Sections (Moved below for categories) */}
@@ -1447,6 +1549,19 @@ const App: React.FC = () => {
                   </section>
                 </div>
 
+                {/* Explore Ecosystem Sections (Skills, Agents, MCP, Templates, Prompts) */}
+                {!selectedCategory && (
+                  <ExploreEcosystemSections
+                    skills={skills}
+                    agents={agents}
+                    mcpServers={mcpServers}
+                    templates={templates}
+                    prompts={prompts}
+                    onNavigateSection={(section) => navigateToView(section)}
+                    onSelectItem={(item) => setSelectedEcosystemItem(item)}
+                  />
+                )}
+
                 {/* Newsletter Section */}
                 <section className="py-32 relative overflow-hidden">
                   <div className="absolute inset-0 bg-primary/5 -skew-y-3 origin-right scale-110" />
@@ -1506,10 +1621,11 @@ const App: React.FC = () => {
                     <div>
                       <h4 className="text-white font-bold mb-6">Resources</h4>
                       <ul className="space-y-4 text-sm text-text-secondary">
-                        <li><a href="#" className="hover:text-primary transition-colors">Blog</a></li>
-                        <li><a href="#" className="hover:text-primary transition-colors">Newsletter</a></li>
-                        <li><a href="#" className="hover:text-primary transition-colors">AI Guide</a></li>
-                        <li><a href="#" className="hover:text-primary transition-colors">API Docs</a></li>
+                        <li><button onClick={() => navigateToView('skills')} className="hover:text-primary transition-colors">Skills</button></li>
+                        <li><button onClick={() => navigateToView('agents')} className="hover:text-primary transition-colors">AI Agents</button></li>
+                        <li><button onClick={() => navigateToView('mcp')} className="hover:text-primary transition-colors">MCP Servers</button></li>
+                        <li><button onClick={() => navigateToView('templates')} className="hover:text-primary transition-colors">Templates</button></li>
+                        <li><button onClick={() => navigateToView('prompts')} className="hover:text-primary transition-colors">Prompts</button></li>
                       </ul>
                     </div>
                     <div>
@@ -1609,6 +1725,7 @@ const App: React.FC = () => {
         )}
       </Modal>
     </div>
+    </MotionConfig>
   );
 };
 
@@ -1634,6 +1751,78 @@ const SidebarItem: React.FC<{
     )}
   </button>
 );
+
+const ThemeToggle: React.FC<{ theme: 'dark' | 'light'; onToggle: () => void }> = ({ theme, onToggle }) => {
+  const isLight = theme === 'light';
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={isLight}
+      aria-label={isLight ? 'Switch to dark mode' : 'Switch to light mode'}
+      title={isLight ? 'Switch to dark mode' : 'Switch to light mode'}
+      onClick={onToggle}
+      className={`relative w-[68px] h-9 rounded-full p-1 border transition-colors duration-300 overflow-hidden cursor-pointer flex items-center ${
+        isLight
+          ? 'bg-gradient-to-r from-amber-100 via-orange-100 to-sky-100 border-orange-300/70 shadow-[0_4px_16px_rgba(255,107,0,0.22)]'
+          : 'bg-[#0F172A] border-white/15 shadow-[inset_0_2px_6px_rgba(0,0,0,0.6)]'
+      }`}
+    >
+      {/* Animated Sky Stars / Sun Glow */}
+      <motion.span
+        animate={{ opacity: isLight ? 0 : 1, scale: isLight ? 0.6 : 1 }}
+        transition={{ duration: 0.25 }}
+        className="absolute inset-0 pointer-events-none"
+      >
+        <span className="absolute top-2 left-9 w-1 h-1 rounded-full bg-white/80 animate-pulse" />
+        <span className="absolute bottom-2.5 left-12 w-1 h-1 rounded-full bg-amber-300/80" />
+        <span className="absolute top-3.5 left-13 w-0.5 h-0.5 rounded-full bg-sky-300/90" />
+      </motion.span>
+      <motion.span
+        animate={{ opacity: isLight ? 1 : 0, scale: isLight ? 1 : 0.7 }}
+        transition={{ duration: 0.25 }}
+        className="absolute left-2.5 w-3 h-3 rounded-full bg-amber-400/30 blur-[2px] pointer-events-none"
+      />
+
+      {/* Sliding Sun / Moon Thumb */}
+      <motion.div
+        animate={{ x: isLight ? 32 : 0 }}
+        transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+        className={`relative z-10 w-7 h-7 rounded-full flex items-center justify-center shadow-md ${
+          isLight
+            ? 'bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-orange-500/40'
+            : 'bg-gradient-to-br from-slate-800 to-indigo-950 text-amber-200 border border-white/15'
+        }`}
+      >
+        <AnimatePresence mode="wait" initial={false}>
+          {isLight ? (
+            <motion.span
+              key="sun"
+              initial={{ rotate: -90, scale: 0.5, opacity: 0 }}
+              animate={{ rotate: 0, scale: 1, opacity: 1 }}
+              exit={{ rotate: 90, scale: 0.5, opacity: 0 }}
+              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              className="flex items-center justify-center"
+            >
+              <Sun className="w-4 h-4 fill-amber-200 text-white" />
+            </motion.span>
+          ) : (
+            <motion.span
+              key="moon"
+              initial={{ rotate: 90, scale: 0.5, opacity: 0 }}
+              animate={{ rotate: 0, scale: 1, opacity: 1 }}
+              exit={{ rotate: -90, scale: 0.5, opacity: 0 }}
+              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              className="flex items-center justify-center"
+            >
+              <Moon className="w-3.5 h-3.5 fill-amber-200/80 text-amber-100" />
+            </motion.span>
+          )}
+        </AnimatePresence>
+      </motion.div>
+    </button>
+  );
+};
 
 const HeaderAction: React.FC<{ icon: React.ReactNode }> = ({ icon }) => (
   <motion.button 
@@ -1676,49 +1865,52 @@ const FeaturedSkeleton: React.FC = () => (
   </div>
 );
 
-const FloatingElement: React.FC<{ icon: React.ReactNode; label: string; count: string; top?: string; bottom?: string; left?: string; right?: string; color: string }> = ({ icon, label, count, top, bottom, left, right, color }) => (
+const FloatingElement: React.FC<{ icon: React.ReactNode; label: string; count: string; top?: string; bottom?: string; left?: string; right?: string; color: string }> = ({ icon, label, count, top, bottom, left, right }) => (
   <motion.div 
     animate={{ 
-      y: [0, -15, 0],
-      rotate: [-1, 1, -1]
+      y: [0, -10, 0]
     }}
-    transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-    className="absolute flex flex-col items-center gap-1 group/chip z-20"
+    transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+    className="absolute flex flex-col items-center gap-1 group/chip z-20 will-change-transform"
     style={{ top, bottom, left, right }}
   >
-    <div className={`px-6 py-4 rounded-[1.5rem] bg-[#0A0A0A]/80 backdrop-blur-3xl border border-white/10 shadow-[0_30px_60px_-15px_rgba(0,0,0,0.5)] flex items-center gap-5 group-hover/chip:border-orange-500/50 group-hover/chip:shadow-[0_0_50px_rgba(255,107,0,0.2)] transition-all duration-700 relative overflow-hidden`}>
+    <div className="px-6 py-4 rounded-[1.5rem] bg-[#0A0A0A]/90 border border-white/10 shadow-xl flex items-center gap-5 group-hover/chip:border-orange-500/50 transition-colors duration-200 relative overflow-hidden">
       <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent opacity-50" />
-      <div className={`w-12 h-12 rounded-2xl bg-orange-500/10 flex items-center justify-center text-orange-500 relative z-10 shadow-[inset_0_1px_1px_rgba(255,255,255,0.1)] group-hover/chip:bg-orange-500 group-hover/chip:text-white transition-all duration-500`}>
+      <div className="w-12 h-12 rounded-2xl bg-orange-500/10 flex items-center justify-center text-orange-500 relative z-10 group-hover/chip:bg-orange-500 group-hover/chip:text-white transition-colors duration-200">
         {icon}
       </div>
       <div className="text-left relative z-10">
         <p className="text-sm font-bold text-white tracking-tight">{label}</p>
-        <p className={`text-[11px] font-bold text-orange-500/80 uppercase tracking-[0.2em]`}>{count}</p>
+        <p className="text-[11px] font-bold text-orange-500/80 uppercase tracking-[0.2em]">{count}</p>
       </div>
     </div>
-    {/* Glow Border Stroke Effect */}
-    <div className="absolute -inset-[3px] rounded-[1.7rem] bg-gradient-to-br from-orange-500/40 via-transparent to-orange-500/10 blur-[2px] opacity-0 group-hover/chip:opacity-100 transition-all duration-700 -z-10" />
   </motion.div>
 );
 
-const FeaturedCard: React.FC<{ tool: Tool; index: number; onClick: () => void }> = ({ tool, index, onClick }) => (
+const FeaturedCard: React.FC<{ tool: Tool; index: number; onClick: () => void }> = memo(({ tool, index, onClick }) => (
   <motion.div 
-    initial={{ opacity: 0, y: 20 }}
+    initial={{ opacity: 0, y: 12 }}
     animate={{ opacity: 1, y: 0 }}
-    transition={{ delay: index * 0.1 }}
-    whileHover={{ y: -12 }}
+    transition={{ duration: 0.22, delay: Math.min(index, 5) * 0.03 }}
     onClick={onClick}
-    className="group cursor-pointer space-y-6"
+    className="group cursor-pointer space-y-6 transition-transform duration-200 hover:-translate-y-1.5 will-change-transform"
   >
-    <div className="aspect-[16/10] rounded-[3rem] overflow-hidden border border-white/5 bg-card relative shadow-2xl group-hover:shadow-primary/20 transition-all duration-500 shimmer">
+    <div className="aspect-[16/10] rounded-[3rem] overflow-hidden border border-white/5 bg-card relative shadow-2xl group-hover:shadow-primary/20 transition-shadow duration-200">
       <img 
         src={tool.screenshots[0]} 
         alt={tool.name} 
-        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000 ease-out relative z-10"
+        loading="lazy"
+        decoding="async"
+        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ease-out relative z-10"
         referrerPolicy="no-referrer"
-        onLoad={(e) => e.currentTarget.parentElement?.classList.remove('shimmer')}
+        onError={(e) => {
+          const img = e.currentTarget;
+          if (img.dataset.fallbackApplied) return;
+          img.dataset.fallbackApplied = '1';
+          img.src = tool.logo;
+        }}
       />
-      <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-500 flex items-end p-10">
+      <div className="media-overlay-content absolute inset-0 bg-gradient-to-t from-black/95 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-end p-10 z-20">
         <div className="flex items-center justify-between w-full">
           <div className="space-y-3">
             <p className="text-white font-bold text-2xl tracking-tight">Explore {tool.name}</p>
@@ -1728,20 +1920,17 @@ const FeaturedCard: React.FC<{ tool: Tool; index: number; onClick: () => void }>
               <span>Visit Site</span>
             </div>
           </div>
-          <motion.button 
-            whileHover={{ scale: 1.1, rotate: 45 }}
-            className="w-14 h-14 rounded-full bg-primary text-white flex items-center justify-center shadow-2xl shadow-primary/40"
-          >
+          <div className="w-14 h-14 rounded-full bg-primary text-white flex items-center justify-center shadow-2xl shadow-primary/40 transition-transform duration-200 group-hover:scale-105">
             <ArrowRight className="w-7 h-7" />
-          </motion.button>
+          </div>
         </div>
       </div>
-      <div className="absolute top-6 right-6 bg-white/10 backdrop-blur-xl border border-white/20 text-white px-4 py-2 rounded-full text-[10px] font-bold uppercase tracking-[0.2em] shadow-2xl flex items-center gap-2">
+      <div className="absolute top-6 right-6 bg-black/75 border border-white/20 text-white px-4 py-2 rounded-full text-[10px] font-bold uppercase tracking-[0.2em] shadow-lg flex items-center gap-2">
         <Sparkles className="w-3.5 h-3.5 text-primary" />
         Featured
       </div>
       {tool.isTrending && (
-        <div className="absolute top-6 left-6 bg-orange-500 text-white px-4 py-2 rounded-full text-[10px] font-bold uppercase tracking-[0.2em] shadow-2xl flex items-center gap-2">
+        <div className="absolute top-6 left-6 bg-orange-500 text-white px-4 py-2 rounded-full text-[10px] font-bold uppercase tracking-[0.2em] shadow-lg flex items-center gap-2">
           <TrendingUp className="w-3 h-3" /> Trending
         </div>
       )}
@@ -1750,7 +1939,7 @@ const FeaturedCard: React.FC<{ tool: Tool; index: number; onClick: () => void }>
       <div className="space-y-2">
         <h3 className="text-2xl font-bold text-white group-hover:text-primary transition-colors flex items-center gap-3 font-display">
           {tool.name}
-          {tool.isNew && <span className="w-2.5 h-2.5 rounded-full bg-accent animate-pulse shadow-[0_0_10px_rgba(16,185,129,0.8)]" />}
+          {tool.isNew && <span className="w-2.5 h-2.5 rounded-full bg-accent shadow-[0_0_8px_rgba(16,185,129,0.7)]" />}
         </h3>
         <p className="text-base text-text-secondary line-clamp-1 font-medium">{tool.tagline}</p>
       </div>
@@ -1759,51 +1948,51 @@ const FeaturedCard: React.FC<{ tool: Tool; index: number; onClick: () => void }>
       </div>
     </div>
   </motion.div>
-);
+));
 
-const ToolCard: React.FC<{ tool: Tool; index: number; onClick: () => void }> = ({ tool, index, onClick }) => (
-  <motion.div
-    layout
-    initial={{ opacity: 0, scale: 0.9 }}
-    animate={{ opacity: 1, scale: 1 }}
-    exit={{ opacity: 0, scale: 0.9 }}
-    transition={{ duration: 0.3, delay: index * 0.05 }}
+const ToolCard: React.FC<{ tool: Tool; index: number; onClick: () => void }> = memo(({ tool, onClick }) => (
+  <div
     onClick={onClick}
-    className="glow-card rounded-[2rem] p-8 cursor-pointer group relative border border-white/5 hover:border-primary/30 transition-all duration-500"
+    className="glow-card rounded-[2rem] p-8 cursor-pointer group relative border border-white/5 hover:border-primary/30"
   >
-    <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-secondary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
-    
     {/* Tool Thumbnail */}
-    <div className="relative h-48 -mx-8 -mt-8 mb-6 overflow-hidden rounded-t-[2rem] shimmer bg-white/5">
+    <div className="relative h-48 -mx-8 -mt-8 mb-6 overflow-hidden rounded-t-[2rem] bg-white/5">
       <img 
-        src={tool.thumbnail || (tool.screenshots && tool.screenshots.length > 0 ? tool.screenshots[0] : 'https://images.unsplash.com/photo-1677442136019-21780ecad995')} 
+        src={tool.thumbnail || (tool.screenshots && tool.screenshots.length > 0 ? tool.screenshots[0] : tool.logo)} 
         alt={`${tool.name} preview`} 
-        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 relative z-10"
+        loading="lazy"
+        decoding="async"
+        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ease-out relative z-10"
         referrerPolicy="no-referrer"
-        onLoad={(e) => e.currentTarget.parentElement?.classList.remove('shimmer')}
+        onError={(e) => {
+          const img = e.currentTarget;
+          if (img.dataset.fallbackApplied) return;
+          img.dataset.fallbackApplied = '1';
+          img.src = tool.logo;
+        }}
       />
       <div className="absolute inset-0 bg-gradient-to-t from-card via-transparent to-transparent opacity-60 z-20" />
       
       {/* Floating Badge */}
       {tool.isNew && (
-        <div className="absolute top-4 left-4 px-3 py-1 rounded-full bg-blue-500 text-white text-[10px] font-bold uppercase tracking-widest shadow-lg">
+        <div className="absolute top-4 left-4 px-3 py-1 rounded-full bg-blue-500 text-white text-[10px] font-bold uppercase tracking-widest shadow-lg z-30">
           New
         </div>
       )}
     </div>
 
     <div className="flex items-start gap-5 mb-6 relative z-10">
-      <div className="relative w-16 h-16 shrink-0 shimmer rounded-2xl">
-        <div className="absolute -inset-2 bg-primary/20 blur-xl rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+      <div className="relative w-16 h-16 shrink-0 rounded-2xl bg-white/5">
         <img 
           src={tool.logo} 
           alt={tool.name} 
-          className="relative w-16 h-16 rounded-2xl object-cover border border-white/10 shadow-2xl group-hover:scale-110 transition-transform duration-500 z-10"
+          loading="lazy"
+          decoding="async"
+          className="relative w-16 h-16 rounded-2xl object-cover border border-white/10 shadow-xl group-hover:scale-105 transition-transform duration-200 z-10"
           referrerPolicy="no-referrer"
-          onLoad={(e) => e.currentTarget.parentElement?.classList.remove('shimmer')}
         />
         {tool.isTrending && (
-          <div className="absolute -top-2 -right-2 w-6 h-6 bg-orange-500 rounded-full flex items-center justify-center shadow-xl border-2 border-card">
+          <div className="absolute -top-2 -right-2 w-6 h-6 bg-orange-500 rounded-full flex items-center justify-center shadow-xl border-2 border-card z-20">
             <TrendingUp className="w-3.5 h-3.5 text-white" />
           </div>
         )}
@@ -1829,16 +2018,16 @@ const ToolCard: React.FC<{ tool: Tool; index: number; onClick: () => void }> = (
         </div>
       </div>
       <div className="flex items-center gap-3">
-        <button className="opacity-0 group-hover:opacity-100 transition-all duration-300 text-[10px] font-bold text-primary uppercase tracking-[0.2em] hover:underline">
+        <span className="opacity-0 group-hover:opacity-100 transition-opacity duration-200 text-[10px] font-bold text-primary uppercase tracking-[0.2em]">
           View Detail
-        </button>
-        <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-all duration-300 shadow-lg">
+        </span>
+        <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-colors duration-200 shadow-lg">
           <ChevronRight className="w-5 h-5" />
         </div>
       </div>
     </div>
-  </motion.div>
-);
+  </div>
+));
 
 const ToolDetail: React.FC<{ tool: Tool; tools: Tool[]; onBack: () => void }> = ({ tool, tools, onBack }) => {
   const [copied, setCopied] = useState(false);
@@ -1876,27 +2065,33 @@ const ToolDetail: React.FC<{ tool: Tool; tools: Tool[]; onBack: () => void }> = 
         className="relative h-[400px] rounded-[3rem] overflow-hidden border border-white/10 shadow-2xl group"
       >
         <img 
-          src={tool.thumbnail || (tool.screenshots && tool.screenshots.length > 0 ? tool.screenshots[0] : 'https://images.unsplash.com/photo-1677442136019-21780ecad995')} 
+          src={tool.thumbnail || (tool.screenshots && tool.screenshots.length > 0 ? tool.screenshots[0] : tool.logo)} 
           alt={`${tool.name} hero`} 
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-[2000ms]"
+          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
           referrerPolicy="no-referrer"
+          onError={(e) => {
+            const img = e.currentTarget;
+            if (img.dataset.fallbackApplied) return;
+            img.dataset.fallbackApplied = '1';
+            img.src = tool.logo;
+          }}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/20 to-transparent" />
-        <div className="absolute bottom-8 left-8 right-8 flex items-end justify-between">
+        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
+        <div className="media-overlay-content absolute bottom-8 left-8 right-8 flex items-end justify-between">
           <div className="flex items-center gap-6">
-            <div className="w-20 h-20 rounded-2xl bg-white/10 backdrop-blur-xl border border-white/20 p-1 shadow-2xl">
+            <div className="w-20 h-20 rounded-2xl bg-black/50 backdrop-blur-md border border-white/20 p-1 shadow-2xl">
               <img src={tool.logo} alt={tool.name} className="w-full h-full rounded-xl object-cover" referrerPolicy="no-referrer" />
             </div>
             <div className="space-y-1">
               <h1 className="text-4xl font-bold text-white font-display tracking-tight">{tool.name}</h1>
-              <p className="text-lg text-white/70 font-medium">{tool.tagline}</p>
+              <p className="text-lg text-white/80 font-medium">{tool.tagline}</p>
             </div>
           </div>
           <div className="flex items-center gap-4">
-            <div className="px-4 py-2 rounded-xl bg-white/10 backdrop-blur-xl border border-white/20 text-white font-bold text-sm">
+            <div className="px-4 py-2 rounded-xl bg-black/75 border border-white/20 text-white font-bold text-sm">
               {tool.pricing}
             </div>
-            <div className="px-4 py-2 rounded-xl bg-accent/20 backdrop-blur-xl border border-accent/30 text-accent font-bold text-sm flex items-center gap-2">
+            <div className="px-4 py-2 rounded-xl bg-accent/20 border border-accent/30 text-accent font-bold text-sm flex items-center gap-2">
               <Star className="w-4 h-4 fill-current" /> {tool.rating}
             </div>
           </div>

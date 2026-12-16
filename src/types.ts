@@ -84,3 +84,118 @@ export interface Article {
   image: string;
   tags: string[];
 }
+
+export interface SkillItem {
+  id: string;
+  name: string;
+  slug: string;
+  tagline: string;
+  description: string;
+  category:
+    | 'Coding'
+    | 'Frontend'
+    | 'DevOps'
+    | 'Research'
+    | 'Automation'
+    | 'Design'
+    | 'Security'
+    | 'Testing'
+    | 'Documents'
+    | 'Data & ML';
+  author: string;
+  source?: 'Skills Hub' | 'MCP Market' | 'SkillsLLM' | 'AIToolShelf';
+  securityStatus?: 'Verified' | 'Audited';
+  stars?: number;
+  compatibilities: string[];
+  installCommand: string;
+  skillPreview: string;
+  tags: string[];
+  installs: number;
+  rating: number;
+  pricing: 'Free' | 'Open Source' | 'Pro';
+  isFeatured?: boolean;
+  isNew?: boolean;
+  url?: string;
+}
+
+export interface AgentItem {
+  id: string;
+  name: string;
+  role: string;
+  tagline: string;
+  description: string;
+  category: 'Engineering' | 'Research' | 'Marketing' | 'Support' | 'Data & Ops' | 'Security';
+  model: string;
+  capabilities: string[];
+  tools: string[];
+  systemPromptPreview: string;
+  author: string;
+  rating: number;
+  deployments: number;
+  pricing: 'Open Source' | 'Free' | 'Freemium' | 'Paid';
+  tags: string[];
+  isFeatured?: boolean;
+  isNew?: boolean;
+  url?: string;
+}
+
+export interface McpServerItem {
+  id: string;
+  name: string;
+  tagline: string;
+  description: string;
+  category: 'Databases' | 'Developer Tools' | 'Cloud & Infra' | 'Productivity' | 'Search & Web' | 'Design';
+  transport: 'stdio' | 'SSE' | 'Streamable HTTP';
+  packageName: string;
+  installCommand: string;
+  configSnippet: string;
+  toolsProvided: string[];
+  author: string;
+  rating: number;
+  stars: number;
+  isOfficial?: boolean;
+  isFeatured?: boolean;
+  tags: string[];
+  url: string;
+}
+
+export interface TemplateItem {
+  id: string;
+  title: string;
+  tagline: string;
+  description: string;
+  category: 'SaaS Starter' | 'AI Workflow' | 'Landing Page' | 'Dashboard' | 'Automation' | 'App Starter';
+  stack: string[];
+  image: string;
+  previewUrl?: string;
+  author: {
+    name: string;
+    avatar: string;
+  };
+  price: string;
+  rating: number;
+  downloads: number;
+  tags: string[];
+  isNew?: boolean;
+  isFeatured?: boolean;
+}
+
+export interface PromptItem {
+  id: string;
+  title: string;
+  tagline: string;
+  description: string;
+  category: 'Coding' | 'System Prompts' | 'Copywriting' | 'UI/UX Design' | 'Data & Research' | 'Productivity';
+  promptText: string;
+  variables: string[];
+  recommendedModel: string;
+  exampleOutput: string;
+  author: string;
+  rating: number;
+  copies: number;
+  tags: string[];
+  isNew?: boolean;
+  isFeatured?: boolean;
+}
+
+export type EcosystemSectionKey = 'skills' | 'agents' | 'mcp' | 'templates' | 'prompts';

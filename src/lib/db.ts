@@ -14,7 +14,19 @@ import {
   serverTimestamp
 } from 'firebase/firestore';
 import { db } from './firebase';
-import type { Tool, Category, Collection, MarketplaceItem, Article, Coupon } from '../types';
+import type { 
+  Tool, 
+  Category, 
+  Collection, 
+  MarketplaceItem, 
+  Article, 
+  Coupon,
+  SkillItem,
+  AgentItem,
+  McpServerItem,
+  TemplateItem,
+  PromptItem
+} from '../types';
 
 // Collections
 const TOOLS_COLLECTION = 'tools';
@@ -23,6 +35,11 @@ const COLLECTIONS_COLLECTION = 'collections';
 const MARKETPLACE_COLLECTION = 'marketplace';
 const COUPONS_COLLECTION = 'coupons';
 const ARTICLES_COLLECTION = 'articles';
+const SKILLS_COLLECTION = 'skills';
+const AGENTS_COLLECTION = 'agents';
+const MCP_COLLECTION = 'mcp_servers';
+const TEMPLATES_COLLECTION = 'templates';
+const PROMPTS_COLLECTION = 'prompts';
 
 export const dbService = {
   // Tools
@@ -112,5 +129,31 @@ export const dbService = {
   async addArticle(article: Omit<Article, 'id'>) {
     const articlesRef = collection(db, ARTICLES_COLLECTION);
     return await addDoc(articlesRef, article);
+  },
+
+  // Ecosystem Sections (Skills, Agents, MCP Servers, Templates, Prompts)
+  async getSkills() {
+    const snapshot = await getDocs(collection(db, SKILLS_COLLECTION));
+    return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as SkillItem));
+  },
+
+  async getAgents() {
+    const snapshot = await getDocs(collection(db, AGENTS_COLLECTION));
+    return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as AgentItem));
+  },
+
+  async getMcpServers() {
+    const snapshot = await getDocs(collection(db, MCP_COLLECTION));
+    return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as McpServerItem));
+  },
+
+  async getTemplates() {
+    const snapshot = await getDocs(collection(db, TEMPLATES_COLLECTION));
+    return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as TemplateItem));
+  },
+
+  async getPrompts() {
+    const snapshot = await getDocs(collection(db, PROMPTS_COLLECTION));
+    return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as PromptItem));
   }
 };
