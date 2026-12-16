@@ -154,7 +154,7 @@ const MarketplacePage: React.FC<{
   return (
     <div className="space-y-16 pb-20 pt-6">
       {/* Hero Section */}
-      <div className="relative py-20 px-10 rounded-[3rem] bg-[#0A0A0A] border border-white/5 overflow-hidden group">
+      <div className="relative py-12 px-6 sm:py-16 sm:px-10 rounded-[2rem] sm:rounded-[3rem] bg-[#0A0A0A] border border-white/5 overflow-hidden group">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_85%_15%,rgba(255,107,0,0.12),transparent_55%)] pointer-events-none" />
         
         <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-12">
@@ -167,7 +167,7 @@ const MarketplacePage: React.FC<{
               <ShoppingBag className="w-3 h-3" />
               Premium Marketplace
             </motion.div>
-            <h1 className="text-5xl md:text-7xl font-bold font-display text-white tracking-tight leading-none">
+            <h1 className="text-3xl sm:text-5xl md:text-7xl font-bold font-display text-white tracking-tight leading-none">
               Elevate your <span className="text-primary italic text-accent">AI Workflow</span>
             </h1>
             <p className="text-xl text-text-secondary">
@@ -460,8 +460,8 @@ const ArticleDetail: React.FC<{ article: Article; onBack: () => void }> = ({ art
           <span className="text-white/20">•</span>
           <span>{article.date}</span>
         </div>
-        <h1 className="text-5xl md:text-7xl font-bold text-white mb-8 font-display leading-[1.1]">{article.title}</h1>
-        <p className="text-2xl text-text-secondary leading-relaxed mb-10">{article.subtitle}</p>
+        <h1 className="text-3xl sm:text-5xl md:text-7xl font-bold text-white mb-6 sm:mb-8 font-display leading-[1.1]">{article.title}</h1>
+        <p className="text-lg sm:text-2xl text-text-secondary leading-relaxed mb-8 sm:mb-10">{article.subtitle}</p>
         
         <div className="flex items-center justify-between py-8 border-y border-white/5">
           <div className="flex items-center gap-4">
@@ -574,14 +574,14 @@ const AIAssistant: React.FC<{ isOpen: boolean; onClose: () => void; tools: Tool[
             className="fixed inset-0 bg-black/40 backdrop-blur-md z-[100]"
           />
           <motion.div
-            initial={{ x: '100%', opacity: 0, filter: 'blur(10px)' }}
-            animate={{ x: 0, opacity: 1, filter: 'blur(0px)' }}
-            exit={{ x: '100%', opacity: 0, filter: 'blur(10px)' }}
-            transition={{ type: 'tween', ease: 'easeInOut', duration: 0.2 }}
-            className="fixed bottom-8 right-8 w-full max-w-[420px] h-[720px] bg-[#0A0A0A]/95 backdrop-blur-3xl rounded-[2.5rem] z-[110] shadow-[0_20px_60px_-15px_rgba(0,0,0,0.7)] flex flex-col overflow-hidden border border-white/10"
+            initial={{ x: '100%', opacity: 0 }}
+            animate={{ x: 0, opacity: 1 }}
+            exit={{ x: '100%', opacity: 0 }}
+            transition={{ type: 'tween', ease: [0.22, 1, 0.36, 1], duration: 0.22 }}
+            className="fixed inset-0 sm:inset-auto sm:bottom-6 sm:right-6 w-full sm:max-w-[420px] h-[100dvh] sm:h-[min(700px,86dvh)] bg-[#0A0A0A]/95 backdrop-blur-xl rounded-none sm:rounded-[2.5rem] z-[110] shadow-[0_20px_60px_-15px_rgba(0,0,0,0.7)] flex flex-col overflow-hidden border-0 sm:border sm:border-white/10"
           >
             {/* Header */}
-            <div className="bg-gradient-to-r from-orange-500 to-orange-600 p-8 pb-10 relative overflow-hidden shrink-0">
+            <div className="bg-gradient-to-r from-orange-500 to-orange-600 p-6 sm:p-8 pb-8 sm:pb-10 pt-[max(1.5rem,env(safe-area-inset-top))] relative overflow-hidden shrink-0">
               <div className="absolute top-0 right-0 p-6 flex gap-4 text-white/60">
                 <button className="hover:text-white transition-colors"><MoreHorizontal className="w-5 h-5" /></button>
                 <button onClick={onClose} className="hover:text-white transition-colors"><Minus className="w-5 h-5" /></button>
@@ -712,7 +712,8 @@ const App: React.FC = () => {
   const [selectedMarketplaceItem, setSelectedMarketplaceItem] = useState<MarketplaceItem | null>(null);
   const [selectedEcosystemItem, setSelectedEcosystemItem] = useState<SelectedEcosystemItem | null>(null);
   const [isAIAssistantOpen, setIsAIAssistantOpen] = useState(false);
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
   const [isSubmitModalOpen, setIsSubmitModalOpen] = useState(false);
   const [modalType, setModalType] = useState<'submission' | 'coupon'>('submission');
   const mainScrollRef = React.useRef<HTMLDivElement>(null);
@@ -741,6 +742,10 @@ const App: React.FC = () => {
     const root = document.documentElement;
     root.classList.toggle('light', theme === 'light');
     localStorage.setItem('aitoolshelf-theme', theme);
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', theme === 'light' ? '#F6F7FB' : '#050505');
+    }
   }, [theme]);
 
   const navigateToView = (nextView: AppView) => {
@@ -855,31 +860,48 @@ const App: React.FC = () => {
 
   return (
     <MotionConfig reducedMotion="user" transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}>
-    <div className="flex h-screen bg-background overflow-hidden font-sans">
+    <div className="flex h-[100dvh] bg-background overflow-hidden font-sans">
       
+      {/* Mobile Drawer Backdrop */}
+      {isSidebarOpen && (
+        <div
+          onClick={() => setIsSidebarOpen(false)}
+          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden"
+        />
+      )}
+
       {/* Sidebar */}
       <aside 
-        className={`fixed inset-y-0 left-0 z-50 w-64 bg-card/80 backdrop-blur-xl border-r border-white/5 transition-all duration-500 ease-in-out transform ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'} lg:relative lg:translate-x-0`}
+        className={`fixed inset-y-0 left-0 z-50 w-72 sm:w-64 bg-card/95 backdrop-blur-xl border-r border-white/5 transition-transform duration-300 ease-out transform ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'} lg:relative lg:translate-x-0`}
       >
-        <div className="flex flex-col h-full p-6">
+        <div className="flex flex-col h-full p-5 sm:p-6 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))]">
           {/* Logo */}
+          <div className="flex items-center justify-between mb-8 sm:mb-10">
           <motion.div 
             whileHover={{ scale: 1.02 }}
-            className="flex items-center gap-3 px-2 mb-10 cursor-pointer group" 
+            className="flex items-center gap-3 px-2 cursor-pointer group" 
             onClick={() => navigateToView('explore')}
           >
-            <div className="relative w-12 h-12 flex items-center justify-center">
+            <div className="relative w-11 h-11 flex items-center justify-center">
               <div className="absolute inset-0 bg-gradient-to-tr from-orange-500 via-orange-600 to-amber-500 rounded-2xl rotate-6 group-hover:rotate-12 transition-transform duration-500 opacity-20 blur-sm" />
               <div className="relative w-10 h-10 bg-gradient-to-br from-orange-500 via-orange-600 to-orange-500 rounded-xl flex items-center justify-center shadow-[0_0_20px_rgba(255,107,0,0.4)] group-hover:shadow-[0_0_30px_rgba(255,107,0,0.6)] transition-all duration-500 overflow-hidden">
-                <div className="absolute inset-0 bg-[linear-gradient(45deg,transparent_25%,rgba(255,255,255,0.2)_50%,transparent_75%)] bg-[length:250%_250%] animate-shimmer" />
                 <Library className="text-white w-6 h-6 relative z-10" />
               </div>
             </div>
             <div className="flex flex-col">
-              <span className="text-2xl font-black tracking-tighter text-white font-display leading-none">AIToolShelf</span>
+              <span className="text-xl sm:text-2xl font-black tracking-tighter text-white font-display leading-none">AIToolShelf</span>
               <span className="text-[10px] font-bold text-orange-500 tracking-[0.3em] uppercase mt-1">AI Directory</span>
             </div>
           </motion.div>
+          <button
+            type="button"
+            onClick={() => setIsSidebarOpen(false)}
+            aria-label="Close navigation menu"
+            className="lg:hidden p-2 rounded-xl bg-white/5 text-text-secondary hover:text-white transition-colors"
+          >
+            <X className="w-5 h-5" />
+          </button>
+          </div>
 
           {/* Navigation */}
           <nav className="flex-1 space-y-1.5 overflow-y-auto custom-scrollbar pr-2">
@@ -1017,12 +1039,22 @@ const App: React.FC = () => {
       <main className="flex-1 flex flex-col min-w-0 overflow-hidden relative">
         
         {/* Header */}
-        <header className={`h-20 flex items-center justify-between px-8 transition-all duration-500 z-40 ${isScrolled ? 'bg-background/80 backdrop-blur-xl border-b border-white/5' : 'bg-transparent'}`}>
-          <div className="flex items-center gap-6 flex-1">
-            <button onClick={() => setIsSidebarOpen(!isSidebarOpen)} className="lg:hidden p-2 text-text-secondary hover:text-white transition-colors">
+        <header className={`min-h-16 sm:h-20 pt-[env(safe-area-inset-top)] flex items-center justify-between px-4 sm:px-8 transition-all duration-300 z-30 shrink-0 ${isScrolled ? 'bg-background/90 backdrop-blur-xl border-b border-white/5' : 'bg-transparent'}`}>
+          <div className="flex items-center gap-3 sm:gap-6 flex-1 min-w-0">
+            <button onClick={() => setIsSidebarOpen(!isSidebarOpen)} aria-label="Open menu" className="lg:hidden p-2 -ml-1 rounded-xl text-text-secondary hover:text-white hover:bg-white/5 transition-colors">
               <Menu className="w-6 h-6" />
             </button>
-            <div className="flex items-center gap-10 text-sm font-medium text-text-secondary">
+            <button
+              type="button"
+              onClick={() => navigateToView('explore')}
+              className="flex items-center gap-2 lg:hidden min-w-0"
+            >
+              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center shadow-md shrink-0">
+                <Library className="w-4 h-4 text-white" />
+              </div>
+              <span className="text-base font-black tracking-tight text-white font-display truncate">AIToolShelf</span>
+            </button>
+            <div className="hidden xl:flex items-center gap-8 text-sm font-medium text-text-secondary">
               <button 
                 onClick={() => navigateToView('explore')}
                 className={`relative py-2 transition-colors hover:text-white ${view === 'explore' && !selectedTool && !selectedCategory && !selectedCollection && !selectedArticle && !selectedMarketplaceItem && !selectedEcosystemItem ? 'text-white' : ''}`}
@@ -1064,45 +1096,83 @@ const App: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex items-center gap-5">
+          <div className="flex items-center gap-2 sm:gap-4 shrink-0">
             <div className="relative hidden md:block group">
-              <div className="absolute -inset-0.5 bg-gradient-to-r from-primary/20 to-secondary/20 rounded-xl blur opacity-0 group-hover:opacity-100 transition duration-500"></div>
               <div className="relative flex items-center">
                 <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-secondary w-4 h-4 group-focus-within:text-primary transition-colors" />
                 <input
                   type="text"
-                  placeholder="Search 1,000+ AI tools..."
-                  className="bg-white/5 border border-white/10 rounded-xl py-2.5 pl-11 pr-4 text-sm focus:ring-1 focus:ring-primary/50 outline-none w-72 transition-all group-focus-within:bg-white/10"
+                  placeholder="Search AI tools..."
+                  className="bg-white/5 border border-white/10 rounded-xl py-2.5 pl-10 pr-4 text-sm focus:ring-1 focus:ring-primary/50 outline-none w-56 xl:w-72 transition-all group-focus-within:bg-white/10"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                 />
               </div>
             </div>
-            <div className="flex items-center gap-2.5">
-              <HeaderAction icon={<Heart className="w-5 h-5" />} />
+            <button
+              type="button"
+              onClick={() => setIsMobileSearchOpen((prev) => !prev)}
+              aria-label="Toggle search"
+              className="md:hidden p-2 rounded-xl text-text-secondary hover:text-white hover:bg-white/5 transition-colors"
+            >
+              <Search className="w-5 h-5" />
+            </button>
+            <div className="flex items-center gap-1.5 sm:gap-2.5">
+              <span className="hidden sm:inline-flex">
+                <HeaderAction icon={<Heart className="w-5 h-5" />} />
+              </span>
               <ThemeToggle
                 theme={theme}
                 onToggle={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
               />
             </div>
-            <div className="w-px h-6 bg-white/10 mx-2" />
+            <div className="hidden sm:block w-px h-6 bg-white/10 mx-1" />
             <motion.button 
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               onClick={() => setIsAIAssistantOpen(true)}
-              className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-secondary p-[1px] relative group"
+              aria-label="Open AI Assistant"
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-primary to-secondary p-[1px] relative group shrink-0"
             >
               <div className="w-full h-full rounded-[11px] bg-background flex items-center justify-center overflow-hidden">
-                <div className="absolute inset-0 bg-primary/20 blur-lg opacity-0 group-hover:opacity-100 transition-opacity" />
-                <Bot className="w-5 h-5 text-white relative z-10" />
+                <Bot className="w-4 h-4 sm:w-5 sm:h-5 text-white relative z-10" />
               </div>
-              <div className="absolute -top-1 -right-1 w-3 h-3 bg-accent rounded-full border-2 border-background animate-pulse" />
+              <div className="absolute -top-1 -right-1 w-2.5 h-2.5 sm:w-3 sm:h-3 bg-accent rounded-full border-2 border-background animate-pulse" />
             </motion.button>
           </div>
         </header>
 
+        {/* Mobile Expandable Search Bar */}
+        {isMobileSearchOpen && (
+          <div className="md:hidden px-4 pb-3 pt-1 border-b border-white/5 bg-background/95 shrink-0">
+            <div className="relative flex items-center">
+              <Search className="absolute left-3.5 text-text-secondary w-4 h-4" />
+              <input
+                type="text"
+                autoFocus
+                placeholder="Search AI tools, tags..."
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  if (view !== 'explore') navigateToView('explore');
+                }}
+                className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 pl-10 pr-10 text-sm text-white outline-none focus:border-primary/40"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className="absolute right-3 text-text-secondary hover:text-white"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
         {/* Scrollable Area */}
-        <div ref={mainScrollRef} className="flex-1 overflow-y-auto custom-scrollbar px-8 pb-12">
+        <div ref={mainScrollRef} className="flex-1 overflow-y-auto custom-scrollbar mobile-scroll-touch px-4 sm:px-8 pb-28 lg:pb-12">
           <AnimatePresence mode="wait">
             {selectedTool ? (
               <ToolDetail tool={selectedTool} tools={tools} onBack={() => setSelectedTool(null)} />
@@ -1214,18 +1284,18 @@ const App: React.FC = () => {
 
                 {/* Hero Section */}
                 {!selectedCategory && (
-                  <section className="relative rounded-[3.5rem] overflow-hidden bg-[#0A0A0A] border border-white/5 p-16 md:p-32 text-center shadow-[0_50px_100px_-20px_rgba(0,0,0,0.5)] group transition-colors duration-300 hover:border-orange-500/15">
+                  <section className="relative rounded-[2rem] sm:rounded-[3.5rem] overflow-hidden bg-[#0A0A0A] border border-white/5 px-5 py-10 sm:p-14 md:p-24 lg:p-28 text-center shadow-[0_50px_100px_-20px_rgba(0,0,0,0.5)] group transition-colors duration-300 hover:border-orange-500/15">
                     <div className="absolute inset-0 overflow-hidden pointer-events-none">
                       {/* Lightweight GPU Mesh Gradient Layers */}
                       <div className="absolute inset-0 bg-[radial-gradient(circle_at_15%_20%,rgba(255,107,0,0.16),transparent_48%),radial-gradient(circle_at_85%_80%,rgba(245,158,11,0.12),transparent_48%),radial-gradient(circle_at_50%_50%,rgba(255,107,0,0.05),transparent_55%)]" />
                     </div>
 
-                    <div className="relative z-10 max-w-6xl mx-auto space-y-12">
+                    <div className="relative z-10 max-w-6xl mx-auto space-y-7 sm:space-y-10 lg:space-y-12">
                       <motion.div
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.1 }}
-                        className="inline-flex items-center gap-3 px-6 py-2.5 rounded-full bg-white/[0.03] border border-white/10 text-white/60 text-[11px] font-bold uppercase tracking-[0.4em] backdrop-blur-3xl shadow-2xl"
+                        className="inline-flex items-center gap-2.5 sm:gap-3 px-4 sm:px-6 py-2 sm:py-2.5 rounded-full bg-white/[0.03] border border-white/10 text-white/60 text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.22em] sm:tracking-[0.4em] shadow-2xl"
                       >
                         <div className="relative flex h-2 w-2">
                           <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-400 opacity-75"></span>
@@ -1234,44 +1304,41 @@ const App: React.FC = () => {
                         <span>The Ultimate Creative AI Hub</span>
                       </motion.div>
                       
-                      <div className="space-y-6">
-                        <h1 className="text-7xl md:text-9xl font-black tracking-tight leading-[0.85] font-display text-white">
+                      <div className="space-y-4 sm:space-y-6">
+                        <h1 className="text-4xl sm:text-6xl md:text-8xl lg:text-9xl font-black tracking-tight leading-[0.95] sm:leading-[0.88] font-display text-white">
                           Supercharge your <br /> 
-                          <span className="relative inline-block mt-4">
+                          <span className="relative inline-block mt-2 sm:mt-4">
                             <span className="hero-gradient-word text-transparent bg-clip-text bg-gradient-to-b from-white via-white to-white/40">Workflow</span>
                             <div className="absolute -bottom-2 inset-x-0 h-1 bg-gradient-to-r from-transparent via-orange-500/50 to-transparent blur-[2px]" />
                           </span>
                         </h1>
                         
-                        <p className="text-white/50 text-xl md:text-2xl max-w-3xl mx-auto leading-relaxed font-medium tracking-tight">
+                        <p className="text-white/50 text-base sm:text-xl md:text-2xl max-w-3xl mx-auto leading-relaxed font-medium tracking-tight px-2">
                           Find the perfect AI tool for any creative task. Curated collections, exclusive deals, and community ratings at your fingertips.
                         </p>
                       </div>
                       
-                      <div className="flex flex-col sm:flex-row items-center justify-center gap-4 max-w-4xl mx-auto pt-8">
+                      <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 max-w-4xl mx-auto pt-4 sm:pt-8">
                         <div className="relative flex-1 w-full group/input">
-                          <div className="absolute -inset-1 bg-gradient-to-r from-orange-500/20 to-orange-600/20 rounded-3xl blur-[15px] opacity-0 group-focus-within/input:opacity-100 transition duration-1000"></div>
                           <div className="relative flex items-center">
-                            <Search className="absolute left-6 text-white/30 w-6 h-6 group-focus-within/input:text-orange-500 transition-colors" />
+                            <Search className="absolute left-4 sm:left-6 text-white/30 w-5 h-5 sm:w-6 sm:h-6 group-focus-within/input:text-orange-500 transition-colors" />
                             <input 
                               type="text" 
-                              placeholder="Search 1,000+ AI tools, templates, and courses..." 
-                              className="w-full bg-[#050505]/80 backdrop-blur-3xl border border-white/10 rounded-3xl pl-16 pr-8 py-7 outline-none focus:border-orange-500/30 transition-all text-xl text-white placeholder:text-white/20 shadow-2xl"
+                              placeholder="Search AI tools, skills, prompts..." 
+                              className="w-full bg-[#050505]/80 border border-white/10 rounded-2xl sm:rounded-3xl pl-12 sm:pl-16 pr-4 sm:pr-8 py-4 sm:py-6 outline-none focus:border-orange-500/30 transition-all text-base sm:text-xl text-white placeholder:text-white/20 shadow-2xl"
                               value={searchQuery}
                               onChange={(e) => setSearchQuery(e.target.value)}
                             />
-                            {/* Inner Glow Border */}
-                            <div className="absolute inset-0 rounded-3xl border border-white/5 pointer-events-none" />
                           </div>
                         </div>
-                        <button className="relative h-[74px] px-12 group overflow-hidden rounded-[1.5rem] bg-orange-600 font-bold text-white shadow-[0_20px_50px_rgba(255,107,0,0.3)] hover:shadow-[0_25px_60px_rgba(255,107,0,0.4)] active:scale-95 transition-all duration-300">
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-                          <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(255,255,255,0.2),transparent_70%)]" />
-                          <span className="relative z-10 flex items-center justify-center gap-3 text-lg tracking-tight">
-                            Search Now <ArrowRight className="w-6 h-6 group-hover:translate-x-1 transition-transform" />
+                        <button
+                          type="button"
+                          onClick={() => document.getElementById('directory')?.scrollIntoView({ behavior: 'smooth' })}
+                          className="relative w-full sm:w-auto h-13 sm:h-[70px] px-8 sm:px-12 group overflow-hidden rounded-2xl sm:rounded-[1.5rem] bg-orange-600 font-bold text-white shadow-[0_20px_50px_rgba(255,107,0,0.3)] hover:shadow-[0_25px_60px_rgba(255,107,0,0.4)] active:scale-95 transition-all duration-300 shrink-0"
+                        >
+                          <span className="relative z-10 flex items-center justify-center gap-2.5 text-base sm:text-lg tracking-tight">
+                            Search Now <ArrowRight className="w-5 h-5 sm:w-6 sm:h-6 group-hover:translate-x-1 transition-transform" />
                           </span>
-                          {/* Shine Effect */}
-                          <div className="absolute top-0 -left-[100%] w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent skew-x-[30deg] group-hover:left-[100%] transition-all duration-1000 ease-in-out" />
                         </button>
                       </div>
 
@@ -1381,7 +1448,7 @@ const App: React.FC = () => {
                 )}
 
                 {/* Categories Bar */}
-                <div className="flex items-center gap-3 overflow-x-auto py-4 custom-scrollbar no-scrollbar sticky top-0 bg-background/80 backdrop-blur-md z-30 -mx-8 px-8">
+                <div className="flex items-center gap-3 overflow-x-auto py-3 sm:py-4 custom-scrollbar no-scrollbar sticky top-0 bg-background/90 backdrop-blur-md z-20 -mx-4 px-4 sm:-mx-8 sm:px-8">
                   <button 
                     onClick={() => setSelectedCategory(null)}
                     className={`category-pill ${!selectedCategory ? 'active' : ''}`}
@@ -1563,23 +1630,23 @@ const App: React.FC = () => {
                 )}
 
                 {/* Newsletter Section */}
-                <section className="py-32 relative overflow-hidden">
+                <section className="py-16 sm:py-28 relative overflow-hidden">
                   <div className="absolute inset-0 bg-primary/5 -skew-y-3 origin-right scale-110" />
-                  <div className="max-w-4xl mx-auto px-10 text-center relative z-10 space-y-12">
-                    <div className="space-y-6">
+                  <div className="max-w-4xl mx-auto px-4 sm:px-10 text-center relative z-10 space-y-8 sm:space-y-12">
+                    <div className="space-y-4 sm:space-y-6">
                       <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-bold uppercase tracking-widest">
                         <Mail className="w-4 h-4" /> Weekly AI Insights
                       </div>
-                      <h2 className="text-5xl md:text-7xl font-bold font-display tracking-tight">Stay ahead of the curve</h2>
-                      <p className="text-xl text-text-secondary max-w-2xl mx-auto leading-relaxed">Get the latest AI tools, collections, and workflow tips delivered to your inbox every Monday.</p>
+                      <h2 className="text-3xl sm:text-5xl md:text-7xl font-bold font-display tracking-tight">Stay ahead of the curve</h2>
+                      <p className="text-base sm:text-xl text-text-secondary max-w-2xl mx-auto leading-relaxed">Get the latest AI tools, collections, and workflow tips delivered to your inbox every Monday.</p>
                     </div>
-                    <form className="flex flex-col md:flex-row gap-4 max-w-2xl mx-auto p-2 rounded-[2rem] bg-white/5 border border-white/10 backdrop-blur-xl">
+                    <form className="flex flex-col sm:flex-row gap-3 sm:gap-4 max-w-2xl mx-auto p-2 rounded-[1.5rem] sm:rounded-[2rem] bg-white/5 border border-white/10">
                       <input 
                         type="email" 
                         placeholder="Enter your email address" 
-                        className="flex-1 bg-transparent px-8 py-5 rounded-2xl focus:outline-none text-white font-medium placeholder:text-text-secondary/50"
+                        className="flex-1 bg-transparent px-5 sm:px-8 py-4 sm:py-5 rounded-2xl focus:outline-none text-white font-medium placeholder:text-text-secondary/50"
                       />
-                      <button className="bg-primary hover:bg-primary-hover text-white px-10 py-5 rounded-2xl font-bold transition-all shadow-2xl shadow-primary/40 flex items-center justify-center gap-3 group">
+                      <button className="bg-primary hover:bg-primary-hover text-white px-8 sm:px-10 py-4 sm:py-5 rounded-2xl font-bold transition-all shadow-2xl shadow-primary/40 flex items-center justify-center gap-3 group">
                         Subscribe Now <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
                       </button>
                     </form>
@@ -1653,6 +1720,45 @@ const App: React.FC = () => {
         </div>
       </main>
       
+      {/* Mobile Native Bottom Tab Bar */}
+      <nav
+        aria-label="Mobile quick navigation"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-card/95 backdrop-blur-xl border-t border-white/10 pb-[env(safe-area-inset-bottom)]"
+      >
+        <div className="grid grid-cols-5 h-16">
+          <MobileTabButton
+            icon={<Home className="w-5 h-5" />}
+            label="Explore"
+            active={view === 'explore' && !selectedEcosystemItem && !selectedTool}
+            onClick={() => navigateToView('explore')}
+          />
+          <MobileTabButton
+            icon={<Wrench className="w-5 h-5" />}
+            label="Skills"
+            active={view === 'skills' || selectedEcosystemItem?.kind === 'skills'}
+            onClick={() => navigateToView('skills')}
+          />
+          <MobileTabButton
+            icon={<Bot className="w-5 h-5" />}
+            label="Agents"
+            active={view === 'agents' || selectedEcosystemItem?.kind === 'agents'}
+            onClick={() => navigateToView('agents')}
+          />
+          <MobileTabButton
+            icon={<Server className="w-5 h-5" />}
+            label="MCP"
+            active={view === 'mcp' || selectedEcosystemItem?.kind === 'mcp'}
+            onClick={() => navigateToView('mcp')}
+          />
+          <MobileTabButton
+            icon={<Menu className="w-5 h-5" />}
+            label="More"
+            active={isSidebarOpen || ['templates', 'prompts', 'marketplace', 'collections', 'articles', 'coupons', 'newest', 'newsletter'].includes(view)}
+            onClick={() => setIsSidebarOpen(true)}
+          />
+        </div>
+      </nav>
+
       {/* Back to Top */}
       <AnimatePresence>
         {isScrolled && (
@@ -1663,7 +1769,7 @@ const App: React.FC = () => {
             onClick={() => {
               mainScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className="fixed bottom-8 right-8 w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center shadow-2xl shadow-primary/40 z-50 hover:scale-110 active:scale-95 transition-transform"
+            className="fixed bottom-24 right-4 lg:bottom-8 lg:right-8 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-primary text-white flex items-center justify-center shadow-2xl shadow-primary/40 z-30 hover:scale-110 active:scale-95 transition-transform"
           >
             <ChevronDown className="w-6 h-6 rotate-180" />
           </motion.button>
@@ -1730,6 +1836,27 @@ const App: React.FC = () => {
 };
 
 
+
+const MobileTabButton: React.FC<{
+  icon: React.ReactNode;
+  label: string;
+  active?: boolean;
+  onClick: () => void;
+}> = ({ icon, label, active, onClick }) => (
+  <button
+    type="button"
+    onClick={onClick}
+    className={`relative flex flex-col items-center justify-center gap-1 transition-colors active:scale-95 ${
+      active ? 'text-primary' : 'text-text-secondary hover:text-white'
+    }`}
+  >
+    {active && (
+      <span className="absolute top-0 w-8 h-0.5 rounded-full bg-primary shadow-[0_0_8px_rgba(255,107,0,0.8)]" />
+    )}
+    {icon}
+    <span className="text-[10px] font-bold tracking-tight">{label}</span>
+  </button>
+);
 
 const SidebarItem: React.FC<{ 
   icon: React.ReactNode; 
@@ -2062,7 +2189,7 @@ const ToolDetail: React.FC<{ tool: Tool; tools: Tool[]; onBack: () => void }> = 
       <motion.div 
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="relative h-[400px] rounded-[3rem] overflow-hidden border border-white/10 shadow-2xl group"
+        className="relative h-[280px] sm:h-[360px] md:h-[400px] rounded-[2rem] sm:rounded-[3rem] overflow-hidden border border-white/10 shadow-2xl group"
       >
         <img 
           src={tool.thumbnail || (tool.screenshots && tool.screenshots.length > 0 ? tool.screenshots[0] : tool.logo)} 
@@ -2076,15 +2203,15 @@ const ToolDetail: React.FC<{ tool: Tool; tools: Tool[]; onBack: () => void }> = 
             img.src = tool.logo;
           }}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
-        <div className="media-overlay-content absolute bottom-8 left-8 right-8 flex items-end justify-between">
-          <div className="flex items-center gap-6">
-            <div className="w-20 h-20 rounded-2xl bg-black/50 backdrop-blur-md border border-white/20 p-1 shadow-2xl">
+        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
+        <div className="media-overlay-content absolute bottom-5 left-5 right-5 sm:bottom-8 sm:left-8 sm:right-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="flex items-center gap-4 sm:gap-6 min-w-0">
+            <div className="w-14 h-14 sm:w-20 sm:h-20 shrink-0 rounded-2xl bg-black/50 backdrop-blur-md border border-white/20 p-1 shadow-2xl">
               <img src={tool.logo} alt={tool.name} className="w-full h-full rounded-xl object-cover" referrerPolicy="no-referrer" />
             </div>
-            <div className="space-y-1">
-              <h1 className="text-4xl font-bold text-white font-display tracking-tight">{tool.name}</h1>
-              <p className="text-lg text-white/80 font-medium">{tool.tagline}</p>
+            <div className="space-y-1 min-w-0">
+              <h1 className="text-2xl sm:text-4xl font-bold text-white font-display tracking-tight truncate">{tool.name}</h1>
+              <p className="text-sm sm:text-lg text-white/80 font-medium line-clamp-2">{tool.tagline}</p>
             </div>
           </div>
           <div className="flex items-center gap-4">
@@ -2689,11 +2816,10 @@ const NewsletterPage: React.FC = () => {
       className="space-y-16 pb-20 pt-6"
     >
       {/* Hero Section */}
-      <div className="relative py-24 px-10 rounded-[3rem] bg-[#0A0A0A] border border-white/5 overflow-hidden group">
+      <div className="relative py-12 px-6 sm:py-24 sm:px-10 rounded-[2rem] sm:rounded-[3rem] bg-[#0A0A0A] border border-white/5 overflow-hidden group">
         <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-transparent to-secondary/10 opacity-50" />
-        <div className="absolute -top-24 -left-24 w-96 h-96 bg-primary/10 blur-[100px] rounded-full opacity-50" />
         
-        <div className="relative z-10 flex flex-col items-center text-center max-w-3xl mx-auto space-y-8">
+        <div className="relative z-10 flex flex-col items-center text-center max-w-3xl mx-auto space-y-6 sm:space-y-8">
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -2702,21 +2828,21 @@ const NewsletterPage: React.FC = () => {
             <Mail className="w-4 h-4" /> Weekly AI Insights
           </motion.div>
           
-          <h1 className="text-5xl md:text-7xl font-bold font-display text-white tracking-tight leading-none">
+          <h1 className="text-3xl sm:text-5xl md:text-7xl font-bold font-display text-white tracking-tight leading-none">
             Stay ahead of the <span className="text-primary italic">AI Curve</span>
           </h1>
           
-          <p className="text-xl text-text-secondary leading-relaxed">
+          <p className="text-base sm:text-xl text-text-secondary leading-relaxed">
             Join 50,000+ creators and developers getting the latest AI tools, workflow hacks, and industry news delivered to their inbox every Monday morning.
           </p>
           
-          <form className="w-full max-w-xl flex flex-col md:flex-row gap-4 p-2 rounded-[2rem] bg-white/5 border border-white/10 backdrop-blur-xl">
+          <form className="w-full max-w-xl flex flex-col sm:flex-row gap-3 sm:gap-4 p-2 rounded-[1.5rem] sm:rounded-[2rem] bg-white/5 border border-white/10">
             <input 
               type="email" 
               placeholder="Enter your email address" 
-              className="flex-1 bg-transparent px-8 py-5 rounded-2xl focus:outline-none text-white font-medium placeholder:text-text-secondary/50"
+              className="flex-1 bg-transparent px-5 sm:px-8 py-4 sm:py-5 rounded-2xl focus:outline-none text-white font-medium placeholder:text-text-secondary/50"
             />
-            <button className="bg-primary hover:bg-primary-hover text-white px-10 py-5 rounded-2xl font-bold transition-all shadow-2xl shadow-primary/40 flex items-center justify-center gap-3 group whitespace-nowrap">
+            <button className="bg-primary hover:bg-primary-hover text-white px-8 sm:px-10 py-4 sm:py-5 rounded-2xl font-bold transition-all shadow-2xl shadow-primary/40 flex items-center justify-center gap-3 group whitespace-nowrap">
               Subscribe Now <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
             </button>
           </form>
@@ -2935,7 +3061,7 @@ const CouponsPage: React.FC<{
   };
 
   return (
-    <div className="min-h-screen pt-24 pb-12 px-4 sm:px-6 lg:px-8 bg-[#050505]">
+    <div className="pt-8 pb-12 px-0 sm:px-4">
       <div className="max-w-7xl mx-auto">
         <div className="mb-12 text-center">
           <motion.div

@@ -114,7 +114,7 @@ const SectionShell: React.FC<SectionShellProps> = ({
     className="space-y-12 pb-20 pt-6"
   >
     {/* Hero Banner */}
-    <div className="relative py-16 px-8 md:px-12 rounded-[3rem] bg-[#0A0A0A] border border-white/5 overflow-hidden">
+    <div className="relative py-10 px-5 sm:py-14 sm:px-8 md:px-12 rounded-[2rem] sm:rounded-[3rem] bg-[#0A0A0A] border border-white/5 overflow-hidden">
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_85%_15%,rgba(255,107,0,0.12),transparent_50%)] pointer-events-none" />
 
       <div className="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-8">

@@ -16,11 +16,17 @@
 }
 
 @layer base {
+  html, body {
+    overscroll-behavior-y: contain;
+    -webkit-tap-highlight-color: transparent;
+  }
+
   body {
     @apply bg-background text-text-primary antialiased selection:bg-primary/30 selection:text-white;
     background-image: 
       radial-gradient(circle at 50% -20%, rgba(255, 107, 0, 0.05), transparent 70%),
       radial-gradient(circle at 0% 100%, rgba(245, 158, 11, 0.03), transparent 50%);
+    touch-action: manipulation;
   }
 
   h1, h2, h3, h4 {
@@ -279,4 +285,17 @@ html.light .bg-black\/80 {
 
 html.light .custom-scrollbar::-webkit-scrollbar-thumb {
   background-color: rgba(15, 23, 42, 0.16);
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.mobile-scroll-touch {
+  -webkit-overflow-scrolling: touch;
 }
