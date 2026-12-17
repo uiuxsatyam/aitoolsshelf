@@ -1,4 +1,5 @@
 import type { MarketplaceCategory, MarketplaceItem } from '../types';
+import { avatarUrl as avatar, faviconUrl, screenshotUrl as shot } from '../utils/media';
 
 export const AI_MARKETPLACE_CATEGORIES: MarketplaceCategory[] = [
   'AI Tools & Bundles',
@@ -27,13 +28,36 @@ export const CLASSIC_MARKETPLACE_CATEGORIES: MarketplaceCategory[] = [
   'Assets',
 ];
 
-const shot = (targetUrl: string) =>
-  `https://image.thum.io/get/width/900/crop/600/${targetUrl}`;
+const AI_DOMAIN_BY_ID: Record<string, string> = {
+  'ai-m1': 'autoclaw.z.ai',
+  'ai-m2': 'context.dev',
+  'ai-m3': 'youmind.com',
+  'ai-m4': 'designmd.co',
+  'ai-m5': 'vercel.com',
+  'ai-m6': 'getdesign.md',
+  'ai-m7': 'remotion.dev',
+  'ai-m8': 'styles.refero.design',
+  'ai-m9': 'trae.ai',
+  'ai-m10': 'layers.jamiemill.com',
+  'ai-m11': 'agensi.io',
+  'ai-m12': 'ui-skills.com',
+  'ai-m13': 'emilkowal.ski',
+  'ai-m14': 'masumi.network',
+  'ai-m15': 'tasteskill.dev',
+  'ai-m16': 'impeccable.style',
+  'ai-m17': 'uupm.cc',
+  'ai-m18': 'skillsllm.com',
+  'ai-m19': 'designmd.app',
+  'ai-m20': 'designmd.ai',
+  'ai-m21': 'glama.ai',
+  'ai-m22': 'claudemarketplaces.com',
+  'ai-m23': 'ui.shadcn.com',
+  'ai-m24': 'composio.dev',
+  'ai-m25': 'pulsemcp.com',
+  'ai-m26': 'manus.im',
+};
 
-const avatar = (seed: string) =>
-  `https://api.dicebear.com/9.x/glass/svg?seed=${encodeURIComponent(seed)}`;
-
-export const AI_MARKETPLACE_ITEMS: MarketplaceItem[] = [
+const RAW_AI_MARKETPLACE_ITEMS: MarketplaceItem[] = [
   // ── AI Tools & Bundles ──────────────────────────────────────────────────────
   {
     id: 'ai-m1',
@@ -644,3 +668,11 @@ export const AI_MARKETPLACE_ITEMS: MarketplaceItem[] = [
     ],
   },
 ];
+
+export const AI_MARKETPLACE_ITEMS: MarketplaceItem[] = RAW_AI_MARKETPLACE_ITEMS.map((item) => {
+  const domain = item.url || AI_DOMAIN_BY_ID[item.id] || 'aitoolshelf.ai';
+  return {
+    ...item,
+    logo: item.logo || faviconUrl(domain),
+  };
+});

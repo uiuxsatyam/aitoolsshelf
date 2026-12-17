@@ -27,6 +27,11 @@ import {
 } from 'lucide-react';
 import type { MarketplaceCategory, MarketplaceItem } from '../types';
 import {
+  faviconUrl,
+  handleCoverError,
+  handleLogoError,
+} from '../utils/media';
+import {
   AI_MARKETPLACE_CATEGORIES,
   CLASSIC_MARKETPLACE_CATEGORIES,
 } from '../data/marketplaceAiData';
@@ -114,9 +119,6 @@ const matchesStackFilter = (item: MarketplaceItem, stack: string) => {
   return haystack.includes(stack.toLowerCase());
 };
 
-const fallbackCoverFor = (id: string) =>
-  `https://picsum.photos/seed/${encodeURIComponent(id)}-fallback/800/500`;
-
 const MarketplaceProductCard: React.FC<{
   item: MarketplaceItem;
   isWishlisted: boolean;
@@ -125,6 +127,7 @@ const MarketplaceProductCard: React.FC<{
 }> = ({ item, isWishlisted, onToggleWishlist, onSelect }) => {
   const isFree = item.price.toLowerCase() === 'free';
   const aiFocused = Boolean(item.isAiCore || isAiCategory(item.category));
+  const logoSrc = item.logo || faviconUrl(item.url || item.author.name);
 
   return (
     <article
@@ -139,13 +142,7 @@ const MarketplaceProductCard: React.FC<{
           decoding="async"
           alt={item.title}
           referrerPolicy="no-referrer"
-          onError={(e) => {
-            const target = e.currentTarget;
-            if (!target.dataset.fallbackApplied) {
-              target.dataset.fallbackApplied = '1';
-              target.src = fallbackCoverFor(item.id);
-            }
-          }}
+          onError={(e) => handleCoverError(e, logoSrc)}
           className="w-full h-full object-cover transition-transform duration-300 group-hover/item:scale-[1.03]"
         />
         <button
@@ -189,9 +186,20 @@ const MarketplaceProductCard: React.FC<{
             </span>
           </div>
 
-          <h3 className="text-base sm:text-lg font-bold text-white group-hover/item:text-primary transition-colors line-clamp-1">
-            {item.title}
-          </h3>
+          <div className="flex items-start gap-2.5">
+            <img
+              src={logoSrc}
+              alt={`${item.title} logo`}
+              loading="lazy"
+              decoding="async"
+              referrerPolicy="no-referrer"
+              onError={(e) => handleLogoError(e, item.title, item.url || item.author.name)}
+              className="w-6 h-6 rounded-md object-cover border border-white/10 bg-white/5 shrink-0 mt-0.5"
+            />
+            <h3 className="text-base sm:text-lg font-bold text-white group-hover/item:text-primary transition-colors line-clamp-1">
+              {item.title}
+            </h3>
+          </div>
           <p className="text-xs sm:text-sm text-text-secondary line-clamp-2 leading-relaxed">
             {item.description}
           </p>
@@ -432,13 +440,7 @@ export const MarketplacePage: React.FC<{
                     src={item.image}
                     alt={item.title}
                     referrerPolicy="no-referrer"
-                    onError={(e) => {
-                      const target = e.currentTarget;
-                      if (!target.dataset.fallbackApplied) {
-                        target.dataset.fallbackApplied = '1';
-                        target.src = fallbackCoverFor(item.id);
-                      }
-                    }}
+                    onError={(e) => handleCoverError(e, item.logo)}
                     className="w-full h-full object-cover group-hover/spot:scale-[1.03] transition-transform duration-300"
                   />
                 </div>
@@ -943,13 +945,7 @@ export const MarketplaceItemDetail: React.FC<{
               src={item.image}
               alt={item.title}
               referrerPolicy="no-referrer"
-              onError={(e) => {
-                const target = e.currentTarget;
-                if (!target.dataset.fallbackApplied) {
-                  target.dataset.fallbackApplied = '1';
-                  target.src = fallbackCoverFor(item.id);
-                }
-              }}
+              onError={(e) => handleCoverError(e, item.logo)}
               className="w-full h-full object-cover"
             />
           </div>
@@ -975,9 +971,18 @@ export const MarketplaceItemDetail: React.FC<{
               ))}
             </div>
 
-            <h1 className="text-3xl sm:text-5xl font-bold text-white font-display leading-tight">
-              {item.title}
-            </h1>
+            <div className="flex items-center gap-3.5">
+              <img
+                src={item.logo || faviconUrl(item.url || item.author.name)}
+                alt={`${item.title} logo`}
+                referrerPolicy="no-referrer"
+                onError={(e) => handleLogoError(e, item.title, item.url || item.author.name)}
+                className="w-11 h-11 rounded-xl border border-white/10 bg-white/5 object-cover shrink-0"
+              />
+              <h1 className="text-3xl sm:text-5xl font-bold text-white font-display leading-tight">
+                {item.title}
+              </h1>
+            </div>
             <p className="text-base sm:text-lg text-text-secondary leading-relaxed">
               {item.description}
             </p>

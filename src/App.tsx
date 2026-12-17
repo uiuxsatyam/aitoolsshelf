@@ -92,6 +92,7 @@ import {
   MarketplacePage,
   MarketplaceItemDetail
 } from './components/MarketplaceView';
+import { avatarUrl, handleCoverError, handleLogoError } from './utils/media';
 import {
   SkillsPage,
   AgentsPage,
@@ -405,7 +406,7 @@ const AIAssistant: React.FC<{ isOpen: boolean; onClose: () => void; tools: Tool[
               <div className="flex items-center gap-5 relative z-10">
                 <div className="w-16 h-16 rounded-full bg-white/10 backdrop-blur-md flex items-center justify-center border-2 border-white/20 shadow-xl overflow-hidden p-1">
                   <div className="w-full h-full rounded-full bg-white flex items-center justify-center overflow-hidden">
-                    <img src="https://picsum.photos/seed/curator/100/100" alt="Concierge" className="w-full h-full object-cover" />
+                    <img src={avatarUrl('AIToolShelf Concierge')} alt="Concierge" className="w-full h-full object-cover" />
                   </div>
                 </div>
                 <div className="text-left">
@@ -1209,7 +1210,7 @@ const App: React.FC = () => {
                                   whileHover={{ y: -4, zIndex: 10 }}
                                   className="w-12 h-12 rounded-full border-2 border-card bg-card overflow-hidden cursor-pointer shadow-xl"
                                 >
-                                  <img src={`https://picsum.photos/seed/${i + 50}/48/48`} alt="User" referrerPolicy="no-referrer" />
+                                  <img src={avatarUrl(`community-${i}`)} alt="User" referrerPolicy="no-referrer" />
                                 </motion.div>
                               ))}
                               <div className="w-12 h-12 rounded-full border-2 border-card bg-primary/20 flex items-center justify-center text-[10px] font-bold text-primary backdrop-blur-sm">
@@ -1857,12 +1858,7 @@ const FeaturedCard: React.FC<{ tool: Tool; index: number; onClick: () => void }>
         decoding="async"
         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ease-out relative z-10"
         referrerPolicy="no-referrer"
-        onError={(e) => {
-          const img = e.currentTarget;
-          if (img.dataset.fallbackApplied) return;
-          img.dataset.fallbackApplied = '1';
-          img.src = tool.logo;
-        }}
+        onError={(e) => handleCoverError(e, tool.logo)}
       />
       <div className="media-overlay-content absolute inset-0 bg-gradient-to-t from-black/95 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-end p-10 z-20">
         <div className="flex items-center justify-between w-full">
@@ -1918,12 +1914,7 @@ const ToolCard: React.FC<{ tool: Tool; index: number; onClick: () => void }> = m
         decoding="async"
         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ease-out relative z-10"
         referrerPolicy="no-referrer"
-        onError={(e) => {
-          const img = e.currentTarget;
-          if (img.dataset.fallbackApplied) return;
-          img.dataset.fallbackApplied = '1';
-          img.src = tool.logo;
-        }}
+        onError={(e) => handleCoverError(e, tool.logo)}
       />
       <div className="absolute inset-0 bg-gradient-to-t from-card via-transparent to-transparent opacity-60 z-20" />
 
@@ -1944,6 +1935,7 @@ const ToolCard: React.FC<{ tool: Tool; index: number; onClick: () => void }> = m
           decoding="async"
           className="relative w-16 h-16 rounded-2xl object-cover border border-white/10 shadow-xl group-hover:scale-105 transition-transform duration-200 z-10"
           referrerPolicy="no-referrer"
+          onError={(e) => handleLogoError(e, tool.name, tool.url)}
         />
         {tool.isTrending && (
           <div className="absolute -top-2 -right-2 w-6 h-6 bg-orange-500 rounded-full flex items-center justify-center shadow-xl border-2 border-card z-20">
@@ -2023,18 +2015,13 @@ const ToolDetail: React.FC<{ tool: Tool; tools: Tool[]; onBack: () => void }> = 
             alt={`${tool.name} cover`}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
             referrerPolicy="no-referrer"
-            onError={(e) => {
-              const img = e.currentTarget;
-              if (img.dataset.fallbackApplied) return;
-              img.dataset.fallbackApplied = '1';
-              img.src = tool.logo;
-            }}
+            onError={(e) => handleCoverError(e, tool.logo)}
           />
         </div>
         <div className="p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6 border-t border-white/5">
           <div className="flex items-center gap-4 sm:gap-6 min-w-0">
             <div className="w-14 h-14 sm:w-20 sm:h-20 shrink-0 rounded-2xl bg-white/5 border border-white/10 p-1 shadow-xl">
-              <img src={tool.logo} alt={tool.name} className="w-full h-full rounded-xl object-cover" referrerPolicy="no-referrer" />
+              <img src={tool.logo} alt={tool.name} onError={(e) => handleLogoError(e, tool.name, tool.url)} className="w-full h-full rounded-xl object-cover" referrerPolicy="no-referrer" />
             </div>
             <div className="space-y-1 min-w-0">
               <h1 className="text-2xl sm:text-4xl font-bold text-white font-display tracking-tight truncate">{tool.name}</h1>
@@ -2431,7 +2418,7 @@ const CollectionsPage: React.FC<{
                       onClick={() => onToolClick(tool)}
                       className="flex items-center gap-3 p-2 pr-4 rounded-xl bg-white/5 border border-white/5 cursor-pointer hover:border-secondary/30 transition-all"
                     >
-                      <img src={tool.logo} className="w-8 h-8 rounded-lg object-cover" alt="" referrerPolicy="no-referrer" />
+                      <img src={tool.logo} onError={(e) => handleLogoError(e, tool.name, tool.url)} className="w-8 h-8 rounded-lg object-cover" alt="" referrerPolicy="no-referrer" />
                       <span className="text-xs font-bold text-white">{tool.name}</span>
                     </motion.div>
                   ))}
@@ -2802,7 +2789,7 @@ const CouponsPage: React.FC<{
                 <div className="flex items-start justify-between mb-6">
                   <div className="flex items-center gap-4">
                     <div className="w-12 h-12 rounded-xl bg-white/5 p-2 flex items-center justify-center overflow-hidden border border-white/10">
-                      <img src={coupon.toolLogo} alt={coupon.toolName} className="w-full h-full object-contain" referrerPolicy="no-referrer" />
+                      <img src={coupon.toolLogo} onError={(e) => handleLogoError(e, coupon.toolName, tools.find(t => t.id === coupon.toolId)?.url)} alt={coupon.toolName} className="w-full h-full object-contain" referrerPolicy="no-referrer" />
                     </div>
                     <div>
                       <h3 className="text-lg font-semibold text-white group-hover:text-orange-500 transition-colors">{coupon.toolName}</h3>

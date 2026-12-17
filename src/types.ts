@@ -69,6 +69,7 @@ export interface MarketplaceItem {
   price: string;
   category: MarketplaceCategory;
   image: string;
+  logo?: string;
   author: {
     name: string;
     avatar: string;
@@ -145,6 +146,7 @@ export interface SkillItem {
   isFeatured?: boolean;
   isNew?: boolean;
   url?: string;
+  logo?: string;
 }
 
 export interface AgentItem {
@@ -166,6 +168,7 @@ export interface AgentItem {
   isFeatured?: boolean;
   isNew?: boolean;
   url?: string;
+  logo?: string;
 }
 
 export interface McpServerItem {
@@ -186,6 +189,7 @@ export interface McpServerItem {
   isFeatured?: boolean;
   tags: string[];
   url: string;
+  logo?: string;
 }
 
 export interface TemplateItem {
@@ -196,6 +200,7 @@ export interface TemplateItem {
   category: 'SaaS Starter' | 'AI Workflow' | 'Landing Page' | 'Dashboard' | 'Automation' | 'App Starter';
   stack: string[];
   image: string;
+  logo?: string;
   previewUrl?: string;
   author: {
     name: string;

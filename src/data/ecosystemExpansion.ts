@@ -5,6 +5,7 @@ import type {
   SkillItem,
   TemplateItem,
 } from '../types';
+import { avatarUrl, faviconUrl, screenshotUrl } from '../utils/media';
 
 type SkillSeed = [
   name: string,
@@ -230,8 +231,25 @@ const EXTRA_TEMPLATE_SEEDS: TemplateSeed[] = [
   ['Podcast-to-Newsletter Pipeline', 'Automation', 'Transcribe audio, extract highlights, and format weekly Substack drafts.', ['Make.com', 'Whisper', 'Notion'], '$19', 2760, ['Podcast', 'Newsletter', 'Audio']],
 ];
 
+const EXTRA_TEMPLATE_URLS = [
+  'https://nextjs.org',
+  'https://supabase.com',
+  'https://stripe.com',
+  'https://langchain.com',
+  'https://n8n.io',
+  'https://zod.dev',
+  'https://tailwindcss.com',
+  'https://astro.build',
+  'https://langfuse.com',
+  'https://tanstack.com',
+  'https://github.com',
+  'https://make.com',
+];
+
 export const EXTRA_TEMPLATES: TemplateItem[] = EXTRA_TEMPLATE_SEEDS.map((t, idx) => {
   const [title, category, tagline, stack, price, downloads, tags] = t;
+  const previewUrl = EXTRA_TEMPLATE_URLS[idx] || 'https://github.com';
+  const authorName = ['Marcus Thorne', 'Sarah Chen', 'Alex Rivera', 'Elena Rostova'][idx % 4];
   return {
     id: `tpl${7 + idx}`,
     title,
@@ -239,11 +257,12 @@ export const EXTRA_TEMPLATES: TemplateItem[] = EXTRA_TEMPLATE_SEEDS.map((t, idx)
     description: `${tagline} Built with ${stack.join(', ')} and structured for fast production customization.`,
     category,
     stack,
-    image: `https://picsum.photos/seed/tpl-ext-${idx}/900/600`,
-    previewUrl: 'https://github.com',
+    image: screenshotUrl(previewUrl, 900, 600),
+    logo: faviconUrl(previewUrl),
+    previewUrl,
     author: {
-      name: ['Marcus Thorne', 'Sarah Chen', 'Alex Rivera', 'Elena Rostova'][idx % 4],
-      avatar: `https://picsum.photos/seed/tpl-auth-${idx}/100/100`,
+      name: authorName,
+      avatar: avatarUrl(authorName),
     },
     price,
     rating: Number((4.7 + (idx % 3) * 0.1).toFixed(1)),

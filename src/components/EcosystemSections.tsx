@@ -33,6 +33,7 @@ import type {
   TemplateItem,
   DesignMdItem,
 } from '../types';
+import { faviconUrl, handleCoverError, handleLogoError } from '../utils/media';
 
 export type SelectedEcosystemItem =
   | { kind: 'skills'; item: SkillItem }
@@ -250,8 +251,16 @@ export const SkillCard: React.FC<{ item: SkillItem; onClick: () => void }> = mem
   >
     <div className="space-y-4">
       <div className="flex items-start justify-between gap-3">
-        <div className="w-12 h-12 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
-          <Wrench className="w-5 h-5" />
+        <div className="w-12 h-12 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center overflow-hidden p-1.5 shrink-0">
+          <img
+            src={item.logo || faviconUrl(item.url || 'skills-hub.ai')}
+            alt={`${item.name} logo`}
+            loading="lazy"
+            decoding="async"
+            referrerPolicy="no-referrer"
+            onError={(e) => handleLogoError(e, item.name, item.url || 'skills-hub.ai')}
+            className="w-full h-full rounded-xl object-cover"
+          />
         </div>
         <div className="flex flex-wrap items-center justify-end gap-2">
           {item.securityStatus && (
@@ -326,8 +335,16 @@ export const AgentCard: React.FC<{ item: AgentItem; onClick: () => void }> = mem
   >
     <div className="space-y-4">
       <div className="flex items-start justify-between gap-3">
-        <div className="w-12 h-12 rounded-2xl bg-secondary/10 border border-secondary/20 flex items-center justify-center text-secondary">
-          <Bot className="w-6 h-6" />
+        <div className="w-12 h-12 rounded-2xl bg-secondary/10 border border-secondary/20 flex items-center justify-center overflow-hidden p-1.5 shrink-0">
+          <img
+            src={item.logo || faviconUrl(item.url || 'github.com')}
+            alt={`${item.name} logo`}
+            loading="lazy"
+            decoding="async"
+            referrerPolicy="no-referrer"
+            onError={(e) => handleLogoError(e, item.name, item.url || 'github.com')}
+            className="w-full h-full rounded-xl object-cover"
+          />
         </div>
         <span className="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-[10px] font-bold uppercase tracking-wider text-text-secondary">
           {item.model}
@@ -379,8 +396,16 @@ export const McpCard: React.FC<{ item: McpServerItem; onClick: () => void }> = m
   >
     <div className="space-y-4">
       <div className="flex items-start justify-between gap-3">
-        <div className="w-12 h-12 rounded-2xl bg-accent/10 border border-accent/20 flex items-center justify-center text-accent">
-          <Plug className="w-5 h-5" />
+        <div className="w-12 h-12 rounded-2xl bg-accent/10 border border-accent/20 flex items-center justify-center overflow-hidden p-1.5 shrink-0">
+          <img
+            src={item.logo || faviconUrl(item.url)}
+            alt={`${item.name} logo`}
+            loading="lazy"
+            decoding="async"
+            referrerPolicy="no-referrer"
+            onError={(e) => handleLogoError(e, item.name, item.url)}
+            className="w-full h-full rounded-xl object-cover"
+          />
         </div>
         <div className="flex items-center gap-2">
           {item.isOfficial && (
@@ -453,6 +478,7 @@ export const TemplateCard: React.FC<{ item: TemplateItem; onClick: () => void }>
           decoding="async"
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ease-out"
           referrerPolicy="no-referrer"
+          onError={(e) => handleCoverError(e, item.logo)}
         />
         <div className="absolute inset-0 bg-gradient-to-t from-card via-transparent to-transparent opacity-80" />
         <div className="absolute top-4 left-4 flex items-center gap-2">
@@ -471,9 +497,20 @@ export const TemplateCard: React.FC<{ item: TemplateItem; onClick: () => void }>
       </div>
 
       <div className="p-6 space-y-3">
-        <h3 className="text-xl font-bold text-white font-display group-hover:text-primary transition-colors line-clamp-1">
-          {item.title}
-        </h3>
+        <div className="flex items-center gap-2.5">
+          <img
+            src={item.logo || faviconUrl(item.previewUrl || item.author.name)}
+            alt={`${item.title} logo`}
+            loading="lazy"
+            decoding="async"
+            referrerPolicy="no-referrer"
+            onError={(e) => handleLogoError(e, item.title, item.previewUrl || item.author.name)}
+            className="w-7 h-7 rounded-lg border border-white/10 bg-white/5 object-cover shrink-0"
+          />
+          <h3 className="text-xl font-bold text-white font-display group-hover:text-primary transition-colors line-clamp-1">
+            {item.title}
+          </h3>
+        </div>
         <p className="text-sm text-text-secondary line-clamp-2 leading-relaxed">{item.tagline}</p>
         <div className="flex flex-wrap gap-1.5 pt-1">
           {item.stack.slice(0, 4).map((tech) => (
@@ -582,12 +619,7 @@ export const DesignMdCard: React.FC<{ item: DesignMdItem; onClick: () => void }>
           decoding="async"
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ease-out"
           referrerPolicy="no-referrer"
-          onError={(e) => {
-            const img = e.currentTarget;
-            if (img.dataset.fallbackApplied) return;
-            img.dataset.fallbackApplied = '1';
-            img.src = item.logo;
-          }}
+          onError={(e) => handleCoverError(e, item.logo)}
         />
         <div className="absolute inset-0 bg-gradient-to-t from-card via-transparent to-transparent opacity-80" />
         <div className="absolute top-4 left-4 flex items-center gap-2">
@@ -611,6 +643,7 @@ export const DesignMdCard: React.FC<{ item: DesignMdItem; onClick: () => void }>
             decoding="async"
             className="w-8 h-8 rounded-lg border border-white/10 bg-white/5 object-cover shrink-0"
             referrerPolicy="no-referrer"
+            onError={(e) => handleLogoError(e, item.name, item.url)}
           />
           <div className="min-w-0">
             <h3 className="text-xl font-bold text-white font-display group-hover:text-primary transition-colors truncate">

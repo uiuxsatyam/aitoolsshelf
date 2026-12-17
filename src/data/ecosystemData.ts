@@ -1,4 +1,5 @@
 import { SkillItem, AgentItem, McpServerItem, TemplateItem, PromptItem, DesignMdItem } from '../types';
+import { avatarUrl, faviconUrl, screenshotUrl } from '../utils/media';
 import {
   EXTRA_SKILLS,
   EXTRA_AGENTS,
@@ -15,7 +16,7 @@ import {
   SCREENSHOT_PROMPTS,
 } from './screenshotResources';
 
-export const SKILLS: SkillItem[] = [
+const RAW_SKILLS: SkillItem[] = [
   {
     id: 'sk1',
     name: 'Frontend Design Craft',
@@ -443,7 +444,21 @@ description: Standardize semantic UI tokens for Tailwind & CSS.
   ...SCREENSHOT_SKILLS,
 ];
 
-export const AGENTS: AgentItem[] = [
+export const SKILLS: SkillItem[] = RAW_SKILLS.map((skill) => ({
+  ...skill,
+  logo:
+    skill.logo ||
+    faviconUrl(
+      skill.url ||
+        (skill.source === 'MCP Market'
+          ? 'https://mcpmarket.com'
+          : skill.source === 'SkillsLLM'
+            ? 'https://skillsllm.com'
+            : 'https://skills-hub.ai')
+    ),
+}));
+
+const RAW_AGENTS: AgentItem[] = [
   {
     id: 'ag1',
     name: 'PR Sentinel',
@@ -556,7 +571,12 @@ export const AGENTS: AgentItem[] = [
   ...SCREENSHOT_AGENTS,
 ];
 
-export const MCP_SERVERS: McpServerItem[] = [
+export const AGENTS: AgentItem[] = RAW_AGENTS.map((agent) => ({
+  ...agent,
+  logo: agent.logo || faviconUrl(agent.url || 'https://github.com'),
+}));
+
+const RAW_MCP_SERVERS: McpServerItem[] = [
   {
     id: 'mcp1',
     name: 'GitHub MCP Server',
@@ -750,7 +770,12 @@ export const MCP_SERVERS: McpServerItem[] = [
   ...SCREENSHOT_MCP_SERVERS,
 ];
 
-export const TEMPLATES: TemplateItem[] = [
+export const MCP_SERVERS: McpServerItem[] = RAW_MCP_SERVERS.map((server) => ({
+  ...server,
+  logo: server.logo || faviconUrl(server.url),
+}));
+
+const RAW_TEMPLATES: TemplateItem[] = [
   {
     id: 'tpl1',
     title: 'Multi-Agent SaaS Starter',
@@ -758,9 +783,10 @@ export const TEMPLATES: TemplateItem[] = [
     description: 'Production-ready Next.js 15 & Tailwind v4 starter featuring streaming LLM responses, token metering, Stripe subscriptions, and Supabase auth.',
     category: 'SaaS Starter',
     stack: ['Next.js', 'TypeScript', 'Tailwind', 'Supabase', 'Stripe'],
-    image: 'https://picsum.photos/seed/tpl-saas/900/600',
+    image: screenshotUrl('https://nextjs.org', 900, 600),
+    logo: faviconUrl('https://nextjs.org'),
     previewUrl: 'https://nextjs.org',
-    author: { name: 'Marcus Thorne', avatar: 'https://picsum.photos/seed/marcus/100/100' },
+    author: { name: 'Marcus Thorne', avatar: avatarUrl('Marcus Thorne') },
     price: 'Free',
     rating: 4.9,
     downloads: 8420,
@@ -775,9 +801,10 @@ export const TEMPLATES: TemplateItem[] = [
     description: 'Drop-in retrieval-augmented generation template with PDF/Markdown chunking, pgvector indexing, reranking, and inline source citation cards.',
     category: 'AI Workflow',
     stack: ['Python', 'FastAPI', 'pgvector', 'React'],
-    image: 'https://picsum.photos/seed/tpl-rag/900/600',
-    previewUrl: 'https://github.com',
-    author: { name: 'Sarah Chen', avatar: 'https://picsum.photos/seed/sarah/100/100' },
+    image: screenshotUrl('https://supabase.com', 900, 600),
+    logo: faviconUrl('https://supabase.com'),
+    previewUrl: 'https://supabase.com',
+    author: { name: 'Sarah Chen', avatar: avatarUrl('Sarah Chen') },
     price: 'Free',
     rating: 4.8,
     downloads: 6150,
@@ -791,9 +818,10 @@ export const TEMPLATES: TemplateItem[] = [
     description: 'High-converting AI launch template with animated prompt showcase, pricing toggle, changelog modal, and responsive mobile navigation.',
     category: 'Landing Page',
     stack: ['React', 'Motion', 'Tailwind CSS'],
-    image: 'https://picsum.photos/seed/tpl-landing/900/600',
+    image: screenshotUrl('https://tailwindcss.com', 900, 600),
+    logo: faviconUrl('https://tailwindcss.com'),
     previewUrl: 'https://tailwindcss.com',
-    author: { name: 'Elena Rostova', avatar: 'https://picsum.photos/seed/elena/100/100' },
+    author: { name: 'Elena Rostova', avatar: avatarUrl('Elena Rostova') },
     price: '$24',
     rating: 4.9,
     downloads: 3910,
@@ -807,9 +835,10 @@ export const TEMPLATES: TemplateItem[] = [
     description: 'Clean analytics dashboard template for monitoring AI feature reliability, prompt regression tests, and cost per active user.',
     category: 'Dashboard',
     stack: ['React', 'Recharts', 'TypeScript', 'Vite'],
-    image: 'https://picsum.photos/seed/tpl-eval/900/600',
-    previewUrl: 'https://github.com',
-    author: { name: 'Alex Rivera', avatar: 'https://picsum.photos/seed/alex/100/100' },
+    image: screenshotUrl('https://langfuse.com', 900, 600),
+    logo: faviconUrl('https://langfuse.com'),
+    previewUrl: 'https://langfuse.com',
+    author: { name: 'Alex Rivera', avatar: avatarUrl('Alex Rivera') },
     price: 'Free',
     rating: 4.7,
     downloads: 4780,
@@ -822,9 +851,10 @@ export const TEMPLATES: TemplateItem[] = [
     description: 'Importable workflow template for n8n / Zapier that summarizes unread threads, prioritizes action items, and posts a clean morning brief.',
     category: 'Automation',
     stack: ['n8n', 'JSON Workflow', 'OpenAI / Gemini'],
-    image: 'https://picsum.photos/seed/tpl-auto/900/600',
+    image: screenshotUrl('https://n8n.io', 900, 600),
+    logo: faviconUrl('https://n8n.io'),
     previewUrl: 'https://n8n.io',
-    author: { name: 'FlowCraft', avatar: 'https://picsum.photos/seed/flow/100/100' },
+    author: { name: 'FlowCraft', avatar: avatarUrl('FlowCraft') },
     price: 'Free',
     rating: 4.8,
     downloads: 5230,
@@ -837,9 +867,10 @@ export const TEMPLATES: TemplateItem[] = [
     description: 'Starter kit for low-latency conversational voice apps featuring live audio reactive rings, transcript history, and barge-in handling.',
     category: 'App Starter',
     stack: ['React', 'WebRTC', 'Tailwind', 'Gemini Live'],
-    image: 'https://picsum.photos/seed/tpl-voice/900/600',
+    image: screenshotUrl('https://ai.google.dev', 900, 600),
+    logo: faviconUrl('https://ai.google.dev'),
     previewUrl: 'https://ai.google.dev',
-    author: { name: 'Studio Nova', avatar: 'https://picsum.photos/seed/nova/100/100' },
+    author: { name: 'Studio Nova', avatar: avatarUrl('Studio Nova') },
     price: '$39',
     rating: 4.9,
     downloads: 2840,
@@ -849,6 +880,11 @@ export const TEMPLATES: TemplateItem[] = [
   ...EXTRA_TEMPLATES,
   ...SCREENSHOT_TEMPLATES,
 ];
+
+export const TEMPLATES: TemplateItem[] = RAW_TEMPLATES.map((tpl) => ({
+  ...tpl,
+  logo: tpl.logo || faviconUrl(tpl.previewUrl || tpl.author.name),
+}));
 
 export const PROMPTS: PromptItem[] = [
   {
