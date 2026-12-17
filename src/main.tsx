@@ -25,7 +25,7 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
       return (
         <div className="min-h-screen bg-[#050505] text-white flex items-center justify-center p-8 text-center">
           <div className="max-w-md space-y-4">
-            <h1 className="text-2xl font-bold">Unable to load AIToolShelf</h1>
+            <h1 className="text-2xl font-bold">Unable to load ToolShelf AI</h1>
             <p className="text-sm text-zinc-400">{this.state.message}</p>
             <button
               onClick={() => window.location.reload()}

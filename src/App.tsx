@@ -333,7 +333,7 @@ const AIAssistant: React.FC<{ isOpen: boolean; onClose: () => void; tools: Tool[
   const [messages, setMessages] = useState<{ role: 'user' | 'assistant'; content: string; chips?: string[] }[]>([
     {
       role: 'assistant',
-      content: "Hello! I'm your AIToolShelf concierge. How can I help you today?",
+      content: "Hello! I'm your ToolShelf AI concierge. How can I help you today?",
       chips: ["Special Offers", "Design Tools", "Content Creation", "New Stacks"]
     }
   ]);
@@ -361,7 +361,7 @@ const AIAssistant: React.FC<{ isOpen: boolean; onClose: () => void; tools: Tool[
         contents: [{
           role: "user",
           parts: [{
-            text: `You are an AI assistant for "AIToolShelf", a directory of AI tools. 
+            text: `You are an AI assistant for "ToolShelf AI", a directory of AI tools. 
             Here is the list of available tools in our directory: ${JSON.stringify(tools.slice(0, 50).map(t => ({ name: t.name, category: t.category, tagline: t.tagline, tags: t.tags })))}.
             
             User asks: ${userMessage}
@@ -407,11 +407,11 @@ const AIAssistant: React.FC<{ isOpen: boolean; onClose: () => void; tools: Tool[
               <div className="flex items-center gap-5 relative z-10">
                 <div className="w-16 h-16 rounded-full bg-white/10 backdrop-blur-md flex items-center justify-center border-2 border-white/20 shadow-xl overflow-hidden p-1">
                   <div className="w-full h-full rounded-full bg-white flex items-center justify-center overflow-hidden">
-                    <img src={avatarUrl('AIToolShelf Concierge')} alt="Concierge" className="w-full h-full object-cover" />
+                    <img src={avatarUrl('ToolShelf AI Concierge')} alt="Concierge" className="w-full h-full object-cover" />
                   </div>
                 </div>
                 <div className="text-left">
-                  <h3 className="text-2xl font-bold text-white tracking-tight">AIToolShelf</h3>
+                  <h3 className="text-2xl font-bold text-white tracking-tight">ToolShelf AI</h3>
                   <p className="text-orange-100 text-sm font-medium opacity-80">You can ask me anything</p>
                 </div>
               </div>
@@ -739,15 +739,12 @@ const App: React.FC = () => {
                 className="flex items-center gap-3 px-2 cursor-pointer group"
                 onClick={() => navigateToView('explore')}
               >
-                <div className="relative w-11 h-11 flex items-center justify-center">
-                  <div className="absolute inset-0 bg-gradient-to-tr from-orange-500 via-orange-600 to-amber-500 rounded-2xl rotate-6 group-hover:rotate-12 transition-transform duration-500 opacity-20 blur-sm" />
-                  <div className="relative w-10 h-10 bg-gradient-to-br from-orange-500 via-orange-600 to-orange-500 rounded-xl flex items-center justify-center shadow-[0_0_20px_rgba(255,107,0,0.4)] group-hover:shadow-[0_0_30px_rgba(255,107,0,0.6)] transition-all duration-500 overflow-hidden">
-                    <Library className="text-white w-6 h-6 relative z-10" />
-                  </div>
-                </div>
+                <BrandMark size="md" />
                 <div className="flex flex-col">
-                  <span className="text-xl sm:text-2xl font-black tracking-tighter text-white font-display leading-none">AIToolShelf</span>
-                  <span className="text-[10px] font-bold text-orange-500 tracking-[0.3em] uppercase mt-1">AI Directory</span>
+                  <span className="text-lg sm:text-xl font-black tracking-tight text-white font-display leading-none">
+                    ToolShelf <span className="text-primary">AI</span>
+                  </span>
+                  <span className="text-[10px] font-bold text-text-secondary tracking-[0.22em] uppercase mt-1">AI Directory</span>
                 </div>
               </motion.div>
               <button
@@ -913,10 +910,10 @@ const App: React.FC = () => {
                 onClick={() => navigateToView('explore')}
                 className="flex items-center gap-2 lg:hidden min-w-0"
               >
-                <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center shadow-md shrink-0">
-                  <Library className="w-4 h-4 text-white" />
-                </div>
-                <span className="text-base font-black tracking-tight text-white font-display truncate">AIToolShelf</span>
+                <BrandMark size="sm" />
+                <span className="text-base font-black tracking-tight text-white font-display truncate">
+                  ToolShelf <span className="text-primary">AI</span>
+                </span>
               </button>
               <div className="hidden xl:flex items-center gap-8 text-sm font-medium text-text-secondary">
                 <button
@@ -1590,12 +1587,12 @@ const App: React.FC = () => {
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
                       <div className="space-y-6">
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 bg-gradient-to-br from-primary to-secondary rounded-xl flex items-center justify-center shadow-lg">
-                            <Library className="text-white w-6 h-6" />
-                          </div>
+                          <BrandMark size="md" />
                           <div className="flex flex-col">
-                            <span className="text-xl font-black tracking-tighter text-white font-display leading-none">AIToolShelf</span>
-                            <span className="text-[8px] font-bold text-primary tracking-[0.3em] uppercase">AI Directory</span>
+                            <span className="text-xl font-black tracking-tight text-white font-display leading-none">
+                              ToolShelf <span className="text-primary">AI</span>
+                            </span>
+                            <span className="text-[9px] font-bold text-text-secondary tracking-[0.22em] uppercase mt-1">AI Directory</span>
                           </div>
                         </div>
                         <p className="text-sm text-text-secondary leading-relaxed">
@@ -1638,7 +1635,7 @@ const App: React.FC = () => {
                       </div>
                     </div>
                     <div className="pt-8 border-t border-white/5 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-text-secondary font-medium">
-                      <p>© 2026 AIToolShelf. All rights reserved.</p>
+                      <p>© 2026 ToolShelf AI. All rights reserved.</p>
                       <div className="flex items-center gap-6">
                         <a href="#" className="hover:text-white transition-colors">Status</a>
                         <a href="#" className="hover:text-white transition-colors">Security</a>
@@ -1768,6 +1765,28 @@ const App: React.FC = () => {
 };
 
 
+
+const BrandMark: React.FC<{ size?: 'sm' | 'md' }> = ({ size = 'md' }) => (
+  <div
+    className={`bg-gradient-to-br from-orange-500 via-orange-600 to-amber-500 flex items-center justify-center shadow-[0_6px_18px_rgba(255,107,0,0.32)] shrink-0 ${
+      size === 'sm' ? 'w-8 h-8 rounded-lg' : 'w-10 h-10 rounded-xl'
+    }`}
+  >
+    <svg
+      viewBox="0 0 32 32"
+      aria-hidden="true"
+      className={size === 'sm' ? 'w-5 h-5' : 'w-6 h-6'}
+    >
+      <g fill="none" stroke="#FFFFFF" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M10 9v14" />
+        <path d="M15 9v14" />
+        <path d="M19.5 10l3.2 13" />
+        <path d="M7.5 23.5h17" />
+      </g>
+      <circle cx="24" cy="8.5" r="2" fill="#FFFFFF" />
+    </svg>
+  </div>
+);
 
 const MobileTabButton: React.FC<{
   icon: React.ReactNode;
@@ -2506,7 +2525,7 @@ const CollectionsPage: React.FC<{
                 />
                 <div>
                   <p className="text-[10px] text-text-secondary font-semibold uppercase tracking-wider">Curated by</p>
-                  <p className="text-sm font-bold text-white">{featuredCollection?.author?.name || 'AIToolShelf'}</p>
+                  <p className="text-sm font-bold text-white">{featuredCollection?.author?.name || 'ToolShelf AI'}</p>
                 </div>
               </div>
               <span className="px-4 py-2.5 rounded-xl bg-primary text-white text-xs sm:text-sm font-bold inline-flex items-center gap-2 group-hover:bg-primary/90 transition-colors">
@@ -2560,7 +2579,7 @@ const CollectionsPage: React.FC<{
             <div className="px-4 py-3 border-t border-white/5 flex items-center justify-between">
               <div className="flex items-center gap-2 min-w-0">
                 <img src={collection.author?.avatar || ''} loading="lazy" decoding="async" alt={collection.author?.name || 'Curator'} className="w-6 h-6 rounded-full border border-white/10 shrink-0" referrerPolicy="no-referrer" />
-                <span className="text-xs font-semibold text-white truncate">{collection.author?.name || 'AIToolShelf'}</span>
+                <span className="text-xs font-semibold text-white truncate">{collection.author?.name || 'ToolShelf AI'}</span>
               </div>
               <div className="flex -space-x-1.5 shrink-0">
                 {(collection.toolIds || []).slice(0, 4).map((tid) => {
@@ -2846,7 +2865,7 @@ const CollectionDetail: React.FC<{ collection: Collection; tools: Tool[]; onBack
               <img src={collection?.author?.avatar || ''} alt={collection?.author?.name || 'Curator'} className="w-11 h-11 rounded-full border border-white/10" referrerPolicy="no-referrer" />
               <div>
                 <p className="text-[10px] text-text-secondary font-bold uppercase tracking-widest">Curated by</p>
-                <p className="text-sm sm:text-base font-bold text-white">{collection?.author?.name || 'AIToolShelf'}</p>
+                <p className="text-sm sm:text-base font-bold text-white">{collection?.author?.name || 'ToolShelf AI'}</p>
               </div>
             </div>
             <div className="w-px h-8 bg-white/10 hidden sm:block" />
@@ -2970,7 +2989,7 @@ const NewsletterPage: React.FC = () => {
       {/* Perks Section */}
       <section className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center bg-primary/5 rounded-[3rem] p-12 border border-primary/10">
         <div className="space-y-6">
-          <h2 className="text-4xl font-bold font-display text-white leading-tight">Why subscribe to <span className="text-primary italic">AIToolShelf Weekly?</span></h2>
+          <h2 className="text-4xl font-bold font-display text-white leading-tight">Why subscribe to <span className="text-primary italic">ToolShelf AI Weekly?</span></h2>
           <ul className="space-y-4">
             {[
               "Exclusive early access to new AI tool launches",
