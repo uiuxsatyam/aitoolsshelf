@@ -39,12 +39,35 @@ export interface Collection {
   tags: string[];
 }
 
+export type MarketplaceCategory =
+  | 'AI Tools & Bundles'
+  | 'AI Templates'
+  | 'AI Bullet Points'
+  | 'AI Skills'
+  | 'AI Prompts & Systems'
+  | 'MCP & Agent Kits'
+  | 'Templates'
+  | 'Boilerplates'
+  | 'Courses'
+  | 'Ebooks'
+  | 'Assets'
+  | 'Framer Templates'
+  | 'Figma Templates'
+  | 'UI Kits'
+  | 'Fonts'
+  | 'Illustrations'
+  | 'Wordpress Themes'
+  | 'Tailwind UI Kits'
+  | 'Design Systems'
+  | 'Icon Library'
+  | 'Plugins';
+
 export interface MarketplaceItem {
   id: string;
   title: string;
   description: string;
   price: string;
-  category: 'Templates' | 'Boilerplates' | 'Courses' | 'Ebooks' | 'Assets' | 'Framer Templates' | 'Figma Templates' | 'UI Kits' | 'Fonts' | 'Illustrations' | 'Wordpress Themes' | 'Tailwind UI Kits' | 'Design Systems' | 'Icon Library' | 'Plugins';
+  category: MarketplaceCategory;
   image: string;
   author: {
     name: string;
@@ -54,6 +77,12 @@ export interface MarketplaceItem {
   sales: number;
   tags: string[];
   isNew?: boolean;
+  isAiCore?: boolean;
+  format?: string;
+  compatibility?: string[];
+  highlights?: string[];
+  sampleBullets?: string[];
+  url?: string;
 }
 
 export interface Coupon {

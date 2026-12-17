@@ -283,6 +283,14 @@ html.light .bg-black\/80 {
   background-color: rgba(15, 23, 42, 0.82) !important;
 }
 
+html.light .text-emerald-400 {
+  color: #059669 !important;
+}
+
+html.light .text-red-400 {
+  color: #DC2626 !important;
+}
+
 html.light .custom-scrollbar::-webkit-scrollbar-thumb {
   background-color: rgba(15, 23, 42, 0.16);
 }

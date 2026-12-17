@@ -8,6 +8,13 @@ import {
   EXTRA_COUPONS,
 } from './data/catalogExpansion';
 import { AIXPLORIA_TOOLS } from './data/aixploriaTools';
+import {
+  AI_MARKETPLACE_ITEMS,
+  AI_MARKETPLACE_CATEGORIES,
+  CLASSIC_MARKETPLACE_CATEGORIES,
+} from './data/marketplaceAiData';
+
+export { AI_MARKETPLACE_CATEGORIES, CLASSIC_MARKETPLACE_CATEGORIES };
 
 const isPlaceholderUrl = (src?: string) =>
   !src || src.includes('picsum.photos') || src.includes('s0.wp.com/mshots');
@@ -1781,6 +1788,7 @@ export const TOOLS: Tool[] = (() => {
   return [...uniqueAixTools, ...baseTools].map(resolveToolMedia);
 })();
 export const MARKETPLACE_ITEMS: MarketplaceItem[] = [
+  ...AI_MARKETPLACE_ITEMS,
   {
     id: 'm1',
     title: 'Osh | Conversion Alchemy',
