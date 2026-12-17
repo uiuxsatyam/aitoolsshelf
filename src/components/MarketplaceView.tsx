@@ -132,10 +132,10 @@ const MarketplaceProductCard: React.FC<{
   return (
     <article
       onClick={() => onSelect(item)}
-      className="group/item cursor-pointer rounded-2xl border border-white/10 bg-card overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-1 hover:border-primary/35 shadow-sm"
+      className="tech-card group/item cursor-pointer rounded-2xl flex flex-col justify-between"
     >
       {/* Clean unobstructed cover media */}
-      <div className="relative aspect-[16/10] w-full overflow-hidden bg-white/5 border-b border-white/5">
+      <div className="relative aspect-[16/9] w-full overflow-hidden bg-white/5 border-b border-white/5">
         <img
           src={item.image}
           loading="lazy"
@@ -149,7 +149,7 @@ const MarketplaceProductCard: React.FC<{
           type="button"
           aria-label={isWishlisted ? `Remove ${item.title} from wishlist` : `Save ${item.title} to wishlist`}
           onClick={(e) => onToggleWishlist(e, item.id)}
-          className={`absolute top-3 right-3 w-8 h-8 rounded-full flex items-center justify-center border transition-colors ${
+          className={`absolute top-2.5 right-2.5 w-7 h-7 rounded-full flex items-center justify-center border transition-colors z-20 ${
             isWishlisted
               ? 'bg-red-500 text-white border-red-500'
               : 'bg-black/75 text-white border-white/15 hover:bg-primary hover:border-primary'
@@ -160,8 +160,8 @@ const MarketplaceProductCard: React.FC<{
       </div>
 
       {/* Metadata cleanly organized below the cover */}
-      <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-4">
-        <div className="space-y-2.5">
+      <div className="p-4 flex-1 flex flex-col justify-between gap-3">
+        <div className="space-y-2">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5 min-w-0">
               <span
@@ -172,13 +172,13 @@ const MarketplaceProductCard: React.FC<{
                 {item.category}
               </span>
               {item.isNew && (
-                <span className="px-2 py-0.5 rounded-full bg-primary/15 text-primary text-[10px] font-bold uppercase tracking-wider shrink-0">
+                <span className="px-1.5 py-0.5 rounded bg-primary/15 text-primary text-[9px] font-bold uppercase tracking-wider shrink-0">
                   New
                 </span>
               )}
             </div>
             <span
-              className={`text-sm font-bold shrink-0 ${
+              className={`text-xs sm:text-sm font-bold shrink-0 ${
                 isFree ? 'text-emerald-400' : 'text-white'
               }`}
             >
@@ -186,7 +186,7 @@ const MarketplaceProductCard: React.FC<{
             </span>
           </div>
 
-          <div className="flex items-start gap-2.5">
+          <div className="flex items-center gap-2">
             <img
               src={logoSrc}
               alt={`${item.title} logo`}
@@ -194,56 +194,61 @@ const MarketplaceProductCard: React.FC<{
               decoding="async"
               referrerPolicy="no-referrer"
               onError={(e) => handleLogoError(e, item.title, item.url || item.author.name)}
-              className="w-6 h-6 rounded-md object-cover border border-white/10 bg-white/5 shrink-0 mt-0.5"
+              className="w-7 h-7 rounded-lg object-cover border border-white/10 bg-white/5 shrink-0"
             />
-            <h3 className="text-base sm:text-lg font-bold text-white group-hover/item:text-primary transition-colors line-clamp-1">
-              {item.title}
-            </h3>
+            <div className="min-w-0">
+              <h3 className="text-sm sm:text-base font-bold text-white group-hover/item:text-primary transition-colors line-clamp-1">
+                {item.title}
+              </h3>
+              {item.format && (
+                <p className="text-[10px] font-mono text-text-secondary truncate">{item.format}</p>
+              )}
+            </div>
           </div>
-          <p className="text-xs sm:text-sm text-text-secondary line-clamp-2 leading-relaxed">
+          <p className="text-xs text-text-secondary line-clamp-2 leading-relaxed">
             {item.description}
           </p>
         </div>
 
-        <div className="space-y-3">
-          {(item.compatibility?.length || item.sampleBullets?.length) && (
-            <div className="flex flex-wrap items-center gap-1.5">
-              {item.compatibility?.slice(0, 3).map((stack) => (
+        <div className="space-y-2.5">
+          {(item.compatibility?.length || item.tags?.length || item.sampleBullets?.length) && (
+            <div className="flex flex-wrap items-center gap-1">
+              {(item.compatibility ?? item.tags).slice(0, 3).map((stack) => (
                 <span
                   key={stack}
-                  className="px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-[11px] font-medium text-text-secondary"
+                  className="px-1.5 py-0.5 rounded bg-white/[0.04] border border-white/10 text-[10px] font-medium text-text-secondary"
                 >
                   {stack}
                 </span>
               ))}
               {item.sampleBullets && item.sampleBullets.length > 0 && (
-                <span className="px-2 py-0.5 rounded-md bg-primary/10 border border-primary/20 text-[11px] font-semibold text-primary">
-                  {item.sampleBullets.length} sample bullets
+                <span className="px-1.5 py-0.5 rounded bg-primary/10 border border-primary/20 text-[10px] font-semibold text-primary">
+                  {item.sampleBullets.length} bullets
                 </span>
               )}
             </div>
           )}
 
-          <div className="flex items-center justify-between pt-3 border-t border-white/5 text-xs text-text-secondary">
-            <div className="flex items-center gap-2 min-w-0">
+          <div className="flex items-center justify-between pt-2.5 border-t border-white/5 text-[11px] text-text-secondary">
+            <div className="flex items-center gap-1.5 min-w-0">
               <img
                 src={item.author.avatar}
                 loading="lazy"
                 decoding="async"
                 alt={item.author.name}
                 referrerPolicy="no-referrer"
-                className="w-5 h-5 rounded-full border border-white/10 shrink-0"
+                className="w-4 h-4 rounded-full border border-white/10 shrink-0"
               />
               <span className="truncate font-medium group-hover/item:text-white transition-colors">
                 {item.author.name}
               </span>
             </div>
-            <div className="flex items-center gap-3 shrink-0">
-              <span className="flex items-center gap-1 font-semibold text-white">
-                <Star className="w-3.5 h-3.5 text-secondary fill-current" />
+            <div className="flex items-center gap-2.5 shrink-0">
+              <span className="flex items-center gap-0.5 font-semibold text-white">
+                <Star className="w-3 h-3 text-secondary fill-current" />
                 {item.rating.toFixed(1)}
               </span>
-              <span className="text-[11px]">{item.sales.toLocaleString()} sales</span>
+              <span>{item.sales.toLocaleString()} sales</span>
             </div>
           </div>
         </div>

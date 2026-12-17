@@ -176,26 +176,27 @@ const ArticlesPage: React.FC<{ articles: Article[]; onSelectArticle: (article: A
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: idx * 0.1 }}
                 onClick={() => onSelectArticle(article)}
-                className="group cursor-pointer bg-card rounded-[2.5rem] overflow-hidden border border-white/10 hover:border-orange-500/30 transition-all duration-500 shadow-2xl flex flex-col"
+                className="tech-card group cursor-pointer rounded-2xl flex flex-col"
               >
-                <div className="aspect-[16/9] overflow-hidden bg-black/20">
-                  <img src={article.image} loading="lazy" decoding="async" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" alt={article.title} referrerPolicy="no-referrer" />
+                <div className="aspect-[16/9] overflow-hidden bg-white/5 border-b border-white/5">
+                  <img src={article.image} loading="lazy" decoding="async" className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" alt={article.title} referrerPolicy="no-referrer" />
                 </div>
-                <div className="p-7 md:p-8 space-y-4 flex-1 flex flex-col justify-between">
-                  <div className="space-y-3">
+                <div className="p-5 space-y-3.5 flex-1 flex flex-col justify-between">
+                  <div className="space-y-2.5">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="px-3.5 py-1 rounded-full bg-orange-500 text-xs font-bold text-white uppercase tracking-widest shadow-sm">Featured</span>
-                      <span className="px-3.5 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-bold text-text-secondary uppercase tracking-widest">{article.category}</span>
+                      <span className="px-2.5 py-0.5 rounded-md bg-orange-500 text-[11px] font-bold text-white uppercase tracking-wider">Featured</span>
+                      <span className="px-2.5 py-0.5 rounded-md bg-white/5 border border-white/10 text-[11px] font-semibold text-text-secondary">{article.category}</span>
+                      <span className="text-[11px] text-text-secondary ml-auto">{article.date}</span>
                     </div>
-                    <h2 className="text-2xl md:text-3xl font-bold text-white group-hover:text-orange-400 transition-colors leading-tight">{article.title}</h2>
-                    <p className="text-text-secondary line-clamp-2 leading-relaxed">{article.subtitle}</p>
+                    <h2 className="text-xl sm:text-2xl font-bold text-white group-hover:text-primary transition-colors leading-snug">{article.title}</h2>
+                    <p className="text-sm text-text-secondary line-clamp-2 leading-relaxed">{article.subtitle}</p>
                   </div>
-                  <div className="flex items-center justify-between pt-4 border-t border-white/10">
-                    <div className="flex items-center gap-3">
-                      <img src={article.author.avatar} loading="lazy" decoding="async" className="w-8 h-8 rounded-full" alt="" referrerPolicy="no-referrer" />
-                      <p className="text-sm font-bold text-white">{article.author.name}</p>
+                  <div className="flex items-center justify-between pt-3 border-t border-white/5">
+                    <div className="flex items-center gap-2.5">
+                      <img src={article.author.avatar} loading="lazy" decoding="async" className="w-7 h-7 rounded-full border border-white/10" alt="" referrerPolicy="no-referrer" />
+                      <p className="text-xs font-bold text-white">{article.author.name}</p>
                     </div>
-                    <span className="text-xs text-text-secondary flex items-center gap-1.5"><Clock className="w-4 h-4" /> {article.readTime}</span>
+                    <span className="text-xs text-text-secondary flex items-center gap-1.5"><Clock className="w-3.5 h-3.5" /> {article.readTime}</span>
                   </div>
                 </div>
               </motion.div>
@@ -222,29 +223,29 @@ const ArticlesPage: React.FC<{ articles: Article[]; onSelectArticle: (article: A
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: idx * 0.1 }}
                 onClick={() => onSelectArticle(article)}
-                className="group cursor-pointer bg-card rounded-[2rem] border border-white/5 overflow-hidden hover:border-secondary/30 transition-all duration-500 shadow-xl"
+                className="tech-card group cursor-pointer rounded-2xl flex flex-col justify-between"
               >
-                <div className="relative aspect-[16/9] overflow-hidden">
-                  <img src={article.image} className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" alt={article.title} referrerPolicy="no-referrer" />
-                  <div className="absolute top-4 left-4">
-                    <span className="px-3 py-1 rounded-full bg-black/50 backdrop-blur-md border border-white/20 text-[10px] font-bold text-white uppercase tracking-widest">
-                      {article.category}
-                    </span>
+                <div>
+                  <div className="relative aspect-[16/9] overflow-hidden bg-white/5 border-b border-white/5">
+                    <img src={article.image} loading="lazy" decoding="async" className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" alt={article.title} referrerPolicy="no-referrer" />
+                  </div>
+                  <div className="p-4 sm:p-5 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2 text-[11px] text-text-secondary">
+                      <span className="px-2 py-0.5 rounded-md bg-white/5 border border-white/10 font-semibold text-primary">
+                        {article.category}
+                      </span>
+                      <span className="flex items-center gap-1.5"><Clock className="w-3 h-3" /> {article.readTime}</span>
+                    </div>
+                    <h3 className="text-lg font-bold text-white group-hover:text-primary transition-colors leading-snug line-clamp-2">{article.title}</h3>
+                    <p className="text-xs text-text-secondary line-clamp-2 leading-relaxed">{article.subtitle}</p>
                   </div>
                 </div>
-                <div className="p-6 space-y-4">
-                  <div className="flex items-center gap-4 text-xs text-text-secondary">
-                    <span className="flex items-center gap-1.5"><Calendar className="w-3 h-3" /> {article.date}</span>
-                    <span className="w-1 h-1 rounded-full bg-white/20" />
-                    <span className="flex items-center gap-1.5"><Clock className="w-3 h-3" /> {article.readTime}</span>
+                <div className="px-4 sm:px-5 py-3 border-t border-white/5 flex items-center justify-between text-xs text-text-secondary">
+                  <div className="flex items-center gap-2">
+                    <img src={article.author.avatar} loading="lazy" decoding="async" className="w-5 h-5 rounded-full border border-white/10" alt="" referrerPolicy="no-referrer" />
+                    <span className="text-[11px] font-semibold text-white">{article.author.name}</span>
                   </div>
-                  <h3 className="text-xl font-bold text-white group-hover:text-secondary transition-colors leading-snug line-clamp-2">{article.title}</h3>
-                  <div className="flex items-center gap-3 pt-4 border-t border-white/5">
-                    <img src={article.author.avatar} className="w-6 h-6 rounded-full" alt="" referrerPolicy="no-referrer" />
-                    <div>
-                      <p className="text-[11px] font-bold text-white">{article.author.name}</p>
-                    </div>
-                  </div>
+                  <span className="text-[11px]">{article.date}</span>
                 </div>
               </motion.div>
             ))}
@@ -1286,10 +1287,10 @@ const App: React.FC = () => {
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ delay: idx * 0.06 }}
                             onClick={() => { setView('collections'); setSelectedCollection(collection); }}
-                            className="group cursor-pointer bg-card rounded-2xl overflow-hidden border border-white/10 hover:border-primary/35 transition-all duration-200 hover:-translate-y-1 flex flex-col justify-between"
+                            className="tech-card group cursor-pointer rounded-2xl flex flex-col justify-between"
                           >
                             <div>
-                              <div className="aspect-[16/10] relative overflow-hidden bg-white/5 border-b border-white/5">
+                              <div className="aspect-[16/9] relative overflow-hidden bg-white/5 border-b border-white/5">
                                 <img
                                   src={collection.coverImage}
                                   loading="lazy"
@@ -1300,33 +1301,37 @@ const App: React.FC = () => {
                                   referrerPolicy="no-referrer"
                                 />
                               </div>
-                              <div className="p-5 space-y-2.5">
-                                <div className="flex items-center justify-between gap-2 text-xs">
-                                  <span className="font-semibold text-primary">
-                                    {collection.tags?.[0] || 'Collection'}
-                                  </span>
-                                  <span className="font-semibold text-text-secondary">
+                              <div className="p-4 space-y-2">
+                                <div className="flex items-center justify-between gap-2 text-[11px]">
+                                  <div className="flex items-center gap-1.5 min-w-0">
+                                    {(collection.tags || []).slice(0, 2).map((tag) => (
+                                      <span key={tag} className="px-2 py-0.5 rounded bg-white/5 border border-white/10 font-medium text-text-secondary truncate">
+                                        {tag}
+                                      </span>
+                                    ))}
+                                  </div>
+                                  <span className="font-bold text-primary shrink-0">
                                     {collection.toolCount} tools
                                   </span>
                                 </div>
-                                <h3 className="text-lg font-bold text-white leading-snug group-hover:text-primary transition-colors line-clamp-1">
+                                <h3 className="text-base font-bold text-white leading-snug group-hover:text-primary transition-colors line-clamp-1">
                                   {collection.title}
                                 </h3>
-                                <p className="text-sm text-text-secondary line-clamp-2 leading-relaxed">
+                                <p className="text-xs text-text-secondary line-clamp-2 leading-relaxed">
                                   {collection.description}
                                 </p>
                               </div>
                             </div>
-                            <div className="px-5 pb-4 pt-3 border-t border-white/5 flex items-center justify-between">
+                            <div className="px-4 py-3 border-t border-white/5 flex items-center justify-between">
                               <div className="flex items-center gap-2 min-w-0">
                                 <img src={collection.author.avatar} alt={collection.author.name} className="w-5 h-5 rounded-full shrink-0" referrerPolicy="no-referrer" />
-                                <span className="text-xs font-medium text-text-secondary truncate">{collection.author.name}</span>
+                                <span className="text-[11px] font-medium text-text-secondary truncate">{collection.author.name}</span>
                               </div>
                               <div className="flex -space-x-1.5 shrink-0">
                                 {(collection.toolIds || []).slice(0, 3).map((tid) => {
                                   const t = tools.find(item => item.id === tid);
                                   return t ? (
-                                    <img key={tid} src={t.logo} alt={t.name} onError={(e) => handleLogoError(e, t.name, t.url)} className="w-6 h-6 rounded-md border border-card bg-white/10 object-cover" referrerPolicy="no-referrer" />
+                                    <img key={tid} src={t.logo} alt={t.name} onError={(e) => handleLogoError(e, t.name, t.url)} className="w-5 h-5 rounded-md border border-card bg-white/10 object-cover" referrerPolicy="no-referrer" />
                                   ) : null;
                                 })}
                               </div>
@@ -1918,16 +1923,22 @@ const FeaturedSkeleton: React.FC = () => (
 
 const FeaturedCard: React.FC<{ tool: Tool; index: number; onClick: () => void }> = memo(({ tool, index, onClick }) => {
   const host = getHostname(tool.url);
+  const specChips = [
+    tool.category,
+    tool.features?.[0],
+    tool.useCases?.[0] || tool.tags?.[0],
+  ].filter(Boolean) as string[];
+
   return (
     <motion.article
-      initial={{ opacity: 0, y: 12 }}
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.2, delay: Math.min(index, 5) * 0.03 }}
+      transition={{ duration: 0.18, delay: Math.min(index, 5) * 0.03 }}
       onClick={onClick}
-      className="group cursor-pointer rounded-2xl border border-white/10 bg-card overflow-hidden flex flex-col justify-between transition-all duration-200 hover:-translate-y-1 hover:border-primary/40 shadow-sm"
+      className="tech-card group cursor-pointer rounded-2xl flex flex-col justify-between"
     >
       <div>
-        <div className="aspect-[16/10] w-full overflow-hidden bg-white/5 border-b border-white/5">
+        <div className="aspect-[16/9] w-full overflow-hidden bg-white/5 border-b border-white/5">
           <img
             src={tool.thumbnail || tool.screenshots[0]}
             alt={tool.name}
@@ -1939,62 +1950,60 @@ const FeaturedCard: React.FC<{ tool: Tool; index: number; onClick: () => void }>
           />
         </div>
 
-        <div className="p-5 space-y-3.5">
-          <div className="flex items-start justify-between gap-3">
-            <div className="flex items-center gap-3 min-w-0">
+        <div className="p-4 space-y-2.5">
+          <div className="flex items-start justify-between gap-2.5">
+            <div className="flex items-center gap-2.5 min-w-0">
               <img
                 src={tool.logo}
                 alt={tool.name}
                 loading="lazy"
                 decoding="async"
                 onError={(e) => handleLogoError(e, tool.name, tool.url)}
-                className="w-10 h-10 rounded-xl object-cover border border-white/10 bg-white/5 shrink-0"
+                className="w-9 h-9 rounded-lg object-cover border border-white/10 bg-white/5 shrink-0"
                 referrerPolicy="no-referrer"
               />
               <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <h3 className="text-lg font-bold text-white group-hover:text-primary transition-colors truncate font-display">
+                <div className="flex items-center gap-1.5">
+                  <h3 className="text-base sm:text-lg font-bold text-white group-hover:text-primary transition-colors truncate font-display">
                     {tool.name}
                   </h3>
                   {tool.isNew && (
-                    <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 text-[10px] font-bold uppercase shrink-0">
+                    <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 text-[9px] font-bold uppercase shrink-0">
                       New
                     </span>
                   )}
                 </div>
-                <p className="text-xs text-text-secondary truncate">{host}</p>
+                <p className="text-[11px] font-mono text-text-secondary truncate">{host}</p>
               </div>
             </div>
 
-            <div className="flex items-center gap-1 bg-accent/10 text-accent px-2.5 py-1 rounded-lg text-xs font-bold border border-accent/20 shrink-0">
-              <Star className="w-3.5 h-3.5 fill-current" />
+            <div className="flex items-center gap-1 bg-accent/10 text-accent px-2 py-0.5 rounded-md text-xs font-bold border border-accent/20 shrink-0">
+              <Star className="w-3 h-3 fill-current" />
               {tool.rating.toFixed(1)}
             </div>
           </div>
 
-          <p className="text-sm text-text-secondary line-clamp-2 leading-relaxed">
+          <p className="text-xs sm:text-sm text-text-secondary line-clamp-2 leading-relaxed">
             {tool.tagline}
           </p>
 
-          {tool.tags?.length > 0 && (
-            <div className="flex flex-wrap gap-1.5">
-              {tool.tags.slice(0, 3).map((tag) => (
-                <span
-                  key={tag}
-                  className="px-2.5 py-0.5 rounded-md bg-white/5 border border-white/10 text-[11px] font-medium text-text-secondary"
-                >
-                  {tag}
-                </span>
-              ))}
-            </div>
-          )}
+          <div className="flex flex-wrap gap-1.5">
+            {specChips.slice(0, 3).map((chip) => (
+              <span
+                key={chip}
+                className="px-2 py-0.5 rounded-md bg-white/[0.04] border border-white/10 text-[10px] font-medium text-text-secondary truncate max-w-[145px]"
+              >
+                {chip}
+              </span>
+            ))}
+          </div>
         </div>
       </div>
 
-      <div className="px-5 py-3.5 border-t border-white/5 flex items-center justify-between text-xs">
-        <div className="flex items-center gap-2">
+      <div className="px-4 py-2.5 border-t border-white/5 flex items-center justify-between text-[11px]">
+        <div className="flex items-center gap-2 min-w-0">
           <span
-            className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-md border ${
+            className={`font-semibold px-2 py-0.5 rounded border shrink-0 ${
               tool.pricing === 'Free'
                 ? 'bg-green-500/10 text-emerald-400 border-green-500/20'
                 : tool.pricing === 'Freemium'
@@ -2005,13 +2014,16 @@ const FeaturedCard: React.FC<{ tool: Tool; index: number; onClick: () => void }>
             {tool.pricing}
           </span>
           {tool.isTrending && (
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary">
-              <TrendingUp className="w-3.5 h-3.5" /> Trending
+            <span className="inline-flex items-center gap-1 font-semibold text-primary shrink-0">
+              <TrendingUp className="w-3 h-3" /> Trending
             </span>
           )}
+          {tool.dateAdded && (
+            <span className="text-text-secondary truncate hidden sm:inline">{tool.dateAdded}</span>
+          )}
         </div>
-        <span className="inline-flex items-center gap-1 font-semibold text-text-secondary group-hover:text-primary transition-colors">
-          Inspect <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+        <span className="inline-flex items-center gap-1 font-semibold text-text-secondary group-hover:text-primary transition-colors shrink-0">
+          Inspect <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
         </span>
       </div>
     </motion.article>
@@ -2020,13 +2032,19 @@ const FeaturedCard: React.FC<{ tool: Tool; index: number; onClick: () => void }>
 
 const ToolCard: React.FC<{ tool: Tool; index: number; onClick: () => void }> = memo(({ tool, onClick }) => {
   const host = getHostname(tool.url);
+  const specChips = [
+    tool.category,
+    tool.features?.[0] || tool.useCases?.[0],
+    tool.tags?.[0],
+  ].filter(Boolean) as string[];
+
   return (
     <article
       onClick={onClick}
-      className="group cursor-pointer rounded-2xl border border-white/10 bg-card overflow-hidden flex flex-col justify-between transition-all duration-200 hover:-translate-y-1 hover:border-primary/35 shadow-sm"
+      className="tech-card group cursor-pointer rounded-2xl flex flex-col justify-between"
     >
       <div>
-        <div className="relative aspect-[16/10] w-full overflow-hidden bg-white/5 border-b border-white/5">
+        <div className="relative aspect-[16/9] w-full overflow-hidden bg-white/5 border-b border-white/5">
           <img
             src={tool.thumbnail || (tool.screenshots && tool.screenshots.length > 0 ? tool.screenshots[0] : tool.logo)}
             alt={`${tool.name} preview`}
@@ -2037,47 +2055,58 @@ const ToolCard: React.FC<{ tool: Tool; index: number; onClick: () => void }> = m
             onError={(e) => handleCoverError(e, tool.logo)}
           />
           {tool.isNew && (
-            <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-blue-500 text-white text-[10px] font-bold uppercase tracking-wider shadow-sm">
+            <span className="absolute top-2 left-2 px-1.5 py-0.5 rounded bg-blue-500 text-white text-[9px] font-bold uppercase tracking-wider shadow-sm">
               New
             </span>
           )}
         </div>
 
-        <div className="p-4 sm:p-5 space-y-3">
-          <div className="flex items-start justify-between gap-2.5">
-            <div className="flex items-center gap-3 min-w-0">
+        <div className="p-3.5 sm:p-4 space-y-2.5">
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex items-center gap-2.5 min-w-0">
               <img
                 src={tool.logo}
                 alt={tool.name}
                 loading="lazy"
                 decoding="async"
-                className="w-10 h-10 rounded-xl object-cover border border-white/10 bg-white/5 shrink-0"
+                className="w-8 h-8 rounded-lg object-cover border border-white/10 bg-white/5 shrink-0"
                 referrerPolicy="no-referrer"
                 onError={(e) => handleLogoError(e, tool.name, tool.url)}
               />
               <div className="min-w-0">
-                <h3 className="font-bold text-white text-base truncate group-hover:text-primary transition-colors font-display">
+                <h3 className="font-bold text-white text-sm sm:text-base truncate group-hover:text-primary transition-colors font-display">
                   {tool.name}
                 </h3>
-                <p className="text-[11px] text-text-secondary truncate">{host}</p>
+                <p className="text-[11px] font-mono text-text-secondary truncate">{host}</p>
               </div>
             </div>
-            <div className="flex items-center gap-1 text-accent text-xs font-bold shrink-0 mt-0.5">
-              <Star className="w-3.5 h-3.5 fill-current" />
+            <div className="flex items-center gap-0.5 text-accent text-xs font-bold shrink-0 mt-0.5">
+              <Star className="w-3 h-3 fill-current" />
               {tool.rating.toFixed(1)}
             </div>
           </div>
 
-          <p className="text-text-secondary text-xs sm:text-sm line-clamp-2 leading-relaxed">
+          <p className="text-text-secondary text-xs line-clamp-2 leading-relaxed">
             {tool.tagline}
           </p>
+
+          <div className="flex flex-wrap gap-1">
+            {specChips.slice(0, 3).map((chip) => (
+              <span
+                key={chip}
+                className="px-1.5 py-0.5 rounded bg-white/[0.04] border border-white/10 text-[10px] font-medium text-text-secondary truncate max-w-[115px]"
+              >
+                {chip}
+              </span>
+            ))}
+          </div>
         </div>
       </div>
 
-      <div className="px-4 sm:px-5 py-3 border-t border-white/5 flex items-center justify-between gap-2 text-xs">
-        <div className="flex items-center gap-2 min-w-0">
+      <div className="px-3.5 sm:px-4 py-2.5 border-t border-white/5 flex items-center justify-between gap-2 text-[11px]">
+        <div className="flex items-center gap-1.5 min-w-0">
           <span
-            className={`text-[11px] font-semibold px-2 py-0.5 rounded-md border shrink-0 ${
+            className={`font-semibold px-1.5 py-0.5 rounded border shrink-0 ${
               tool.pricing === 'Free'
                 ? 'bg-green-500/10 text-emerald-400 border-green-500/20'
                 : tool.pricing === 'Freemium'
@@ -2088,14 +2117,14 @@ const ToolCard: React.FC<{ tool: Tool; index: number; onClick: () => void }> = m
             {tool.pricing}
           </span>
           {tool.isTrending && (
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary truncate">
-              <TrendingUp className="w-3 h-3 shrink-0" />
+            <span className="inline-flex items-center gap-0.5 font-semibold text-primary shrink-0">
+              <TrendingUp className="w-3 h-3" />
               Hot
             </span>
           )}
         </div>
-        <span className="inline-flex items-center gap-1 text-xs font-semibold text-text-secondary group-hover:text-primary transition-colors shrink-0">
-          Details <ChevronRight className="w-3.5 h-3.5" />
+        <span className="inline-flex items-center gap-0.5 font-semibold text-text-secondary group-hover:text-primary transition-colors shrink-0">
+          Open <ChevronRight className="w-3 h-3" />
         </span>
       </div>
     </article>
@@ -2393,7 +2422,7 @@ const CollectionsPage: React.FC<{
       <section>
         <div
           onClick={() => onCollectionClick(featuredCollection)}
-          className="group cursor-pointer rounded-2xl overflow-hidden border border-white/10 bg-card grid grid-cols-1 lg:grid-cols-12 hover:border-primary/40 transition-colors"
+          className="tech-card group cursor-pointer rounded-2xl grid grid-cols-1 lg:grid-cols-12"
         >
           <div className="lg:col-span-6 p-4 sm:p-6 flex items-center bg-white/[0.02] border-b lg:border-b-0 lg:border-r border-white/5">
             <div className="aspect-[16/10] w-full rounded-xl overflow-hidden border border-white/10 bg-white/5">
@@ -2493,10 +2522,10 @@ const CollectionsPage: React.FC<{
           <div
             key={collection.id}
             onClick={() => onCollectionClick(collection)}
-            className="group cursor-pointer bg-card rounded-2xl overflow-hidden border border-white/10 hover:border-primary/35 transition-all duration-200 hover:-translate-y-1 flex flex-col justify-between"
+            className="tech-card group cursor-pointer rounded-2xl flex flex-col justify-between"
           >
             <div>
-              <div className="aspect-[16/10] relative overflow-hidden bg-white/5 border-b border-white/5">
+              <div className="aspect-[16/9] relative overflow-hidden bg-white/5 border-b border-white/5">
                 <img
                   src={collection.coverImage}
                   loading="lazy"
@@ -2507,37 +2536,37 @@ const CollectionsPage: React.FC<{
                   referrerPolicy="no-referrer"
                 />
               </div>
-              <div className="p-5 space-y-3">
+              <div className="p-4 space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex flex-wrap gap-1.5">
-                    {collection.tags?.slice(0, 2).map(tag => (
-                      <span key={tag} className="px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-[11px] font-medium text-text-secondary">
+                    {collection.tags?.slice(0, 3).map(tag => (
+                      <span key={tag} className="px-2 py-0.5 rounded bg-white/5 border border-white/10 text-[10px] font-medium text-text-secondary">
                         {tag}
                       </span>
                     ))}
                   </div>
-                  <span className="text-xs font-semibold text-primary shrink-0">
-                    {collection.toolCount} Tools
+                  <span className="text-[11px] font-bold text-primary shrink-0">
+                    {collection.toolCount} tools
                   </span>
                 </div>
-                <h3 className="text-lg font-bold text-white tracking-tight font-display group-hover:text-primary transition-colors line-clamp-1">
+                <h3 className="text-base sm:text-lg font-bold text-white tracking-tight font-display group-hover:text-primary transition-colors line-clamp-1">
                   {collection.title}
                 </h3>
-                <p className="text-text-secondary text-sm leading-relaxed line-clamp-2">
+                <p className="text-text-secondary text-xs sm:text-sm leading-relaxed line-clamp-2">
                   {collection.description}
                 </p>
               </div>
             </div>
-            <div className="px-5 pb-4 pt-3 border-t border-white/5 flex items-center justify-between">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <img src={collection.author?.avatar || ''} loading="lazy" decoding="async" alt={collection.author?.name || 'Curator'} className="w-7 h-7 rounded-full border border-white/10 shrink-0" referrerPolicy="no-referrer" />
+            <div className="px-4 py-3 border-t border-white/5 flex items-center justify-between">
+              <div className="flex items-center gap-2 min-w-0">
+                <img src={collection.author?.avatar || ''} loading="lazy" decoding="async" alt={collection.author?.name || 'Curator'} className="w-6 h-6 rounded-full border border-white/10 shrink-0" referrerPolicy="no-referrer" />
                 <span className="text-xs font-semibold text-white truncate">{collection.author?.name || 'AIToolShelf'}</span>
               </div>
               <div className="flex -space-x-1.5 shrink-0">
                 {(collection.toolIds || []).slice(0, 4).map((tid) => {
                   const tool = tools.find(t => t.id === tid);
                   return tool ? (
-                    <div key={tid} className="w-7 h-7 rounded-md border border-card bg-white/10 overflow-hidden">
+                    <div key={tid} className="w-6 h-6 rounded-md border border-card bg-white/10 overflow-hidden">
                       <img src={tool.logo} loading="lazy" decoding="async" alt={tool.name} onError={(e) => handleLogoError(e, tool.name, tool.url)} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                     </div>
                   ) : null;
@@ -3023,28 +3052,28 @@ const CouponsPage: React.FC<{
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.1 }}
-              className="group relative bg-[#0A0A0A] border border-white/5 rounded-2xl overflow-hidden hover:border-orange-500/30 transition-all duration-300"
+              className="tech-card group rounded-2xl"
             >
-              <div className="p-6">
-                <div className="flex items-start justify-between mb-6">
-                  <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-xl bg-white/5 p-2 flex items-center justify-center overflow-hidden border border-white/10">
+              <div className="p-5">
+                <div className="flex items-start justify-between mb-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-white/5 p-1.5 flex items-center justify-center overflow-hidden border border-white/10">
                       <img src={coupon.toolLogo} onError={(e) => handleLogoError(e, coupon.toolName, tools.find(t => t.id === coupon.toolId)?.url)} alt={coupon.toolName} className="w-full h-full object-contain" referrerPolicy="no-referrer" />
                     </div>
                     <div>
-                      <h3 className="text-lg font-semibold text-white group-hover:text-orange-500 transition-colors">{coupon.toolName}</h3>
-                      <div className="flex items-center gap-2 mt-1">
-                        <span className="text-xs text-gray-500">Verified</span>
-                        {coupon.isVerified && <ShieldCheck className="w-3 h-3 text-green-500" />}
+                      <h3 className="text-base font-bold text-white group-hover:text-orange-500 transition-colors">{coupon.toolName}</h3>
+                      <div className="flex items-center gap-1.5 mt-0.5">
+                        <span className="text-[11px] text-text-secondary">Verified</span>
+                        {coupon.isVerified && <ShieldCheck className="w-3 h-3 text-emerald-400" />}
                       </div>
                     </div>
                   </div>
-                  <div className="px-3 py-1 rounded-lg bg-orange-500/10 border border-orange-500/20 text-orange-500 text-sm font-bold">
+                  <div className="px-2.5 py-1 rounded-lg bg-orange-500/10 border border-orange-500/20 text-orange-500 text-xs font-bold">
                     {coupon.discount}
                   </div>
                 </div>
 
-                <p className="text-gray-400 text-sm mb-6 line-clamp-2">
+                <p className="text-text-secondary text-xs sm:text-sm mb-4 line-clamp-2 leading-relaxed">
                   {coupon.description}
                 </p>
 

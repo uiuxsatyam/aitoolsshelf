@@ -247,11 +247,11 @@ function PaginatedGrid<T extends { id: string }>({
 export const SkillCard: React.FC<{ item: SkillItem; onClick: () => void }> = memo(({ item, onClick }) => (
   <div
     onClick={onClick}
-    className="glow-card rounded-[2rem] p-7 cursor-pointer group flex flex-col justify-between gap-6"
+    className="tech-card rounded-2xl p-4 sm:p-5 cursor-pointer group flex flex-col justify-between gap-4"
   >
-    <div className="space-y-4">
-      <div className="flex items-start justify-between gap-3">
-        <div className="w-12 h-12 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center overflow-hidden p-1.5 shrink-0">
+    <div className="space-y-3">
+      <div className="flex items-start justify-between gap-2.5">
+        <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center overflow-hidden p-1 shrink-0">
           <img
             src={item.logo || faviconUrl(item.url || 'skills-hub.ai')}
             alt={`${item.name} logo`}
@@ -259,47 +259,45 @@ export const SkillCard: React.FC<{ item: SkillItem; onClick: () => void }> = mem
             decoding="async"
             referrerPolicy="no-referrer"
             onError={(e) => handleLogoError(e, item.name, item.url || 'skills-hub.ai')}
-            className="w-full h-full rounded-xl object-cover"
+            className="w-full h-full rounded-lg object-cover"
           />
         </div>
-        <div className="flex flex-wrap items-center justify-end gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-1.5">
           {item.securityStatus && (
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-accent/15 text-accent border border-accent/25 text-[10px] font-bold uppercase tracking-wider">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-accent/15 text-accent border border-accent/25 text-[10px] font-bold uppercase tracking-wider">
               <ShieldCheck className="w-3 h-3" /> {item.securityStatus}
             </span>
           )}
           {item.isNew && (
-            <span className="px-2.5 py-0.5 rounded-full bg-primary/20 text-primary text-[10px] font-bold uppercase tracking-widest">
+            <span className="px-2 py-0.5 rounded bg-primary/20 text-primary text-[10px] font-bold uppercase tracking-wider">
               New
             </span>
           )}
-          <span className="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-[10px] font-bold uppercase tracking-wider text-text-secondary">
+          <span className="px-2 py-0.5 rounded bg-white/5 border border-white/10 text-[10px] font-semibold text-text-secondary">
             {item.category}
           </span>
         </div>
       </div>
 
       <div>
-        <div className="flex items-center justify-between gap-2">
-          <h3 className="text-xl font-bold text-white font-display group-hover:text-primary transition-colors">
-            {item.name}
-          </h3>
-        </div>
+        <h3 className="text-base sm:text-lg font-bold text-white font-display group-hover:text-primary transition-colors line-clamp-1">
+          {item.name}
+        </h3>
         {item.source && (
-          <p className="text-[11px] font-bold uppercase tracking-wider text-primary/80 mt-1">
+          <p className="text-[11px] font-semibold text-primary/85 mt-0.5 truncate">
             {item.source} · {item.author}
           </p>
         )}
-        <p className="text-sm text-text-secondary mt-1.5 line-clamp-2 leading-relaxed">
+        <p className="text-xs text-text-secondary mt-1.5 line-clamp-2 leading-relaxed">
           {item.tagline}
         </p>
       </div>
 
-      <div className="flex flex-wrap gap-1.5">
+      <div className="flex flex-wrap gap-1">
         {item.compatibilities.slice(0, 3).map((c) => (
           <span
             key={c}
-            className="px-2.5 py-1 rounded-md bg-white/[0.04] border border-white/5 text-[11px] font-medium text-white/80"
+            className="px-2 py-0.5 rounded bg-white/[0.04] border border-white/10 text-[10px] font-medium text-white/80"
           >
             {c}
           </span>
@@ -307,22 +305,22 @@ export const SkillCard: React.FC<{ item: SkillItem; onClick: () => void }> = mem
       </div>
     </div>
 
-    <div className="space-y-4 pt-4 border-t border-white/5">
-      <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-black/50 border border-white/5">
+    <div className="space-y-3 pt-3 border-t border-white/5">
+      <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-black/50 border border-white/10">
         <code className="text-[11px] font-mono text-white/75 truncate">{item.installCommand}</code>
         <CopyPillButton text={item.installCommand} label="Copy" />
       </div>
 
-      <div className="flex items-center justify-between text-xs text-text-secondary">
-        <span className="flex items-center gap-1.5 text-accent font-bold">
+      <div className="flex items-center justify-between text-[11px] text-text-secondary">
+        <span className="flex items-center gap-1 text-accent font-bold">
           <Star className="w-3.5 h-3.5 fill-current" /> {item.rating}
           {item.stars && (
-            <span className="text-text-secondary font-medium ml-1">
-              ({(item.stars / 1000).toFixed(1)}k stars)
+            <span className="text-text-secondary font-medium ml-0.5">
+              ({(item.stars / 1000).toFixed(1)}k)
             </span>
           )}
         </span>
-        <span>{item.installs.toLocaleString()} installs</span>
+        <span className="font-mono">{item.installs.toLocaleString()} installs</span>
       </div>
     </div>
   </div>
@@ -331,11 +329,11 @@ export const SkillCard: React.FC<{ item: SkillItem; onClick: () => void }> = mem
 export const AgentCard: React.FC<{ item: AgentItem; onClick: () => void }> = memo(({ item, onClick }) => (
   <div
     onClick={onClick}
-    className="glow-card rounded-[2rem] p-7 cursor-pointer group flex flex-col justify-between gap-6"
+    className="tech-card rounded-2xl p-4 sm:p-5 cursor-pointer group flex flex-col justify-between gap-4"
   >
-    <div className="space-y-4">
-      <div className="flex items-start justify-between gap-3">
-        <div className="w-12 h-12 rounded-2xl bg-secondary/10 border border-secondary/20 flex items-center justify-center overflow-hidden p-1.5 shrink-0">
+    <div className="space-y-3">
+      <div className="flex items-start justify-between gap-2.5">
+        <div className="w-10 h-10 rounded-xl bg-secondary/10 border border-secondary/20 flex items-center justify-center overflow-hidden p-1 shrink-0">
           <img
             src={item.logo || faviconUrl(item.url || 'github.com')}
             alt={`${item.name} logo`}
@@ -343,29 +341,29 @@ export const AgentCard: React.FC<{ item: AgentItem; onClick: () => void }> = mem
             decoding="async"
             referrerPolicy="no-referrer"
             onError={(e) => handleLogoError(e, item.name, item.url || 'github.com')}
-            className="w-full h-full rounded-xl object-cover"
+            className="w-full h-full rounded-lg object-cover"
           />
         </div>
-        <span className="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-[10px] font-bold uppercase tracking-wider text-text-secondary">
+        <span className="px-2 py-0.5 rounded bg-white/5 border border-white/10 text-[10px] font-mono font-semibold text-text-secondary truncate max-w-[140px]">
           {item.model}
         </span>
       </div>
 
       <div>
-        <p className="text-[11px] font-bold uppercase tracking-widest text-primary">{item.role}</p>
-        <h3 className="text-xl font-bold text-white font-display mt-1 group-hover:text-primary transition-colors">
+        <p className="text-[11px] font-bold uppercase tracking-wider text-primary truncate">{item.role}</p>
+        <h3 className="text-base sm:text-lg font-bold text-white font-display mt-0.5 group-hover:text-primary transition-colors line-clamp-1">
           {item.name}
         </h3>
-        <p className="text-sm text-text-secondary mt-1.5 line-clamp-2 leading-relaxed">
+        <p className="text-xs text-text-secondary mt-1 line-clamp-2 leading-relaxed">
           {item.tagline}
         </p>
       </div>
 
-      <div className="flex flex-wrap gap-1.5">
+      <div className="flex flex-wrap gap-1">
         {item.tools.slice(0, 3).map((t) => (
           <span
             key={t}
-            className="px-2.5 py-1 rounded-md bg-white/[0.04] border border-white/5 text-[11px] font-medium text-white/80"
+            className="px-2 py-0.5 rounded bg-white/[0.04] border border-white/10 text-[10px] font-medium text-white/80"
           >
             {t}
           </span>
@@ -373,16 +371,16 @@ export const AgentCard: React.FC<{ item: AgentItem; onClick: () => void }> = mem
       </div>
     </div>
 
-    <div className="flex items-center justify-between pt-4 border-t border-white/5 text-xs">
-      <div className="flex items-center gap-3">
-        <span className="px-2.5 py-1 rounded-lg bg-accent/10 text-accent border border-accent/20 font-bold text-[10px] uppercase tracking-wider">
+    <div className="flex items-center justify-between pt-3 border-t border-white/5 text-[11px]">
+      <div className="flex items-center gap-2">
+        <span className="px-2 py-0.5 rounded bg-accent/10 text-accent border border-accent/20 font-bold text-[10px] uppercase tracking-wider">
           {item.pricing}
         </span>
         <span className="flex items-center gap-1 text-accent font-bold">
-          <Star className="w-3.5 h-3.5 fill-current" /> {item.rating}
+          <Star className="w-3 h-3 fill-current" /> {item.rating}
         </span>
       </div>
-      <span className="text-text-secondary font-medium">
+      <span className="text-text-secondary font-mono">
         {item.deployments.toLocaleString()} runs
       </span>
     </div>
@@ -392,11 +390,11 @@ export const AgentCard: React.FC<{ item: AgentItem; onClick: () => void }> = mem
 export const McpCard: React.FC<{ item: McpServerItem; onClick: () => void }> = memo(({ item, onClick }) => (
   <div
     onClick={onClick}
-    className="glow-card rounded-[2rem] p-7 cursor-pointer group flex flex-col justify-between gap-6"
+    className="tech-card rounded-2xl p-4 sm:p-5 cursor-pointer group flex flex-col justify-between gap-4"
   >
-    <div className="space-y-4">
-      <div className="flex items-start justify-between gap-3">
-        <div className="w-12 h-12 rounded-2xl bg-accent/10 border border-accent/20 flex items-center justify-center overflow-hidden p-1.5 shrink-0">
+    <div className="space-y-3">
+      <div className="flex items-start justify-between gap-2.5">
+        <div className="w-10 h-10 rounded-xl bg-accent/10 border border-accent/20 flex items-center justify-center overflow-hidden p-1 shrink-0">
           <img
             src={item.logo || faviconUrl(item.url)}
             alt={`${item.name} logo`}
@@ -404,55 +402,55 @@ export const McpCard: React.FC<{ item: McpServerItem; onClick: () => void }> = m
             decoding="async"
             referrerPolicy="no-referrer"
             onError={(e) => handleLogoError(e, item.name, item.url)}
-            className="w-full h-full rounded-xl object-cover"
+            className="w-full h-full rounded-lg object-cover"
           />
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           {item.isOfficial && (
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-accent/15 text-accent border border-accent/25 text-[10px] font-bold uppercase tracking-wider">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-accent/15 text-accent border border-accent/25 text-[10px] font-bold uppercase tracking-wider">
               <ShieldCheck className="w-3 h-3" /> Official
             </span>
           )}
-          <span className="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-[10px] font-bold uppercase tracking-wider text-text-secondary">
+          <span className="px-2 py-0.5 rounded bg-white/5 border border-white/10 text-[10px] font-mono text-text-secondary">
             {item.transport}
           </span>
         </div>
       </div>
 
       <div>
-        <h3 className="text-xl font-bold text-white font-display group-hover:text-primary transition-colors">
+        <h3 className="text-base sm:text-lg font-bold text-white font-display group-hover:text-primary transition-colors line-clamp-1">
           {item.name}
         </h3>
-        <p className="text-xs font-mono text-primary/80 mt-1 truncate">{item.packageName}</p>
-        <p className="text-sm text-text-secondary mt-2 line-clamp-2 leading-relaxed">
+        <p className="text-[11px] font-mono text-primary/85 mt-0.5 truncate">{item.packageName}</p>
+        <p className="text-xs text-text-secondary mt-1.5 line-clamp-2 leading-relaxed">
           {item.tagline}
         </p>
       </div>
 
-      <div className="flex flex-wrap gap-1.5">
+      <div className="flex flex-wrap gap-1">
         {item.toolsProvided.slice(0, 3).map((toolName) => (
           <span
             key={toolName}
-            className="px-2 py-0.5 rounded-md bg-white/[0.04] border border-white/5 text-[11px] font-mono text-white/75"
+            className="px-1.5 py-0.5 rounded bg-white/[0.04] border border-white/10 text-[10px] font-mono text-white/80"
           >
             {toolName}
           </span>
         ))}
         {item.toolsProvided.length > 3 && (
-          <span className="px-2 py-0.5 text-[11px] text-text-secondary">
-            +{item.toolsProvided.length - 3} tools
+          <span className="px-1.5 py-0.5 text-[10px] text-text-secondary font-mono">
+            +{item.toolsProvided.length - 3}
           </span>
         )}
       </div>
     </div>
 
-    <div className="space-y-3 pt-4 border-t border-white/5">
-      <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-black/50 border border-white/5">
+    <div className="space-y-2.5 pt-3 border-t border-white/5">
+      <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-black/50 border border-white/10">
         <code className="text-[11px] font-mono text-white/75 truncate">{item.installCommand}</code>
         <CopyPillButton text={item.configSnippet} label="Config" copiedLabel="Copied JSON" />
       </div>
-      <div className="flex items-center justify-between text-xs text-text-secondary">
-        <span className="flex items-center gap-1.5 text-accent font-bold">
+      <div className="flex items-center justify-between text-[11px] text-text-secondary">
+        <span className="flex items-center gap-1 text-accent font-bold">
           <Star className="w-3.5 h-3.5 fill-current" /> {(item.stars / 1000).toFixed(1)}k stars
         </span>
         <span>{item.category}</span>
@@ -467,37 +465,35 @@ export const TemplateCard: React.FC<{ item: TemplateItem; onClick: () => void }>
 }) => (
   <div
     onClick={onClick}
-    className="glow-card rounded-[2rem] overflow-hidden cursor-pointer group flex flex-col justify-between"
+    className="tech-card rounded-2xl overflow-hidden cursor-pointer group flex flex-col justify-between"
   >
     <div>
-      <div className="relative aspect-[16/10] overflow-hidden bg-white/5">
+      <div className="relative aspect-[16/9] overflow-hidden bg-white/5 border-b border-white/5">
         <img
           src={item.image}
           alt={item.title}
           loading="lazy"
           decoding="async"
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ease-out"
+          className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300 ease-out"
           referrerPolicy="no-referrer"
           onError={(e) => handleCoverError(e, item.logo)}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-card via-transparent to-transparent opacity-80" />
-        <div className="absolute top-4 left-4 flex items-center gap-2">
-          <span className="px-3 py-1 rounded-full bg-black/80 border border-white/10 text-[10px] font-bold uppercase tracking-widest text-white">
-            {item.category}
-          </span>
-          {item.isNew && (
-            <span className="px-2.5 py-1 rounded-full bg-primary text-white text-[10px] font-bold uppercase tracking-widest">
-              New
-            </span>
-          )}
-        </div>
-        <div className="absolute top-4 right-4 px-3 py-1 rounded-full bg-black/80 border border-white/10 text-xs font-bold text-white">
-          {item.price}
-        </div>
       </div>
 
-      <div className="p-6 space-y-3">
-        <div className="flex items-center gap-2.5">
+      <div className="p-4 space-y-2.5">
+        <div className="flex items-center justify-between gap-2 text-[11px]">
+          <div className="flex items-center gap-1.5">
+            <span className="font-semibold text-primary">{item.category}</span>
+            {item.isNew && (
+              <span className="px-1.5 py-0.5 rounded bg-primary/15 text-primary text-[9px] font-bold uppercase">
+                New
+              </span>
+            )}
+          </div>
+          <span className="font-bold text-white">{item.price}</span>
+        </div>
+
+        <div className="flex items-center gap-2">
           <img
             src={item.logo || faviconUrl(item.previewUrl || item.author.name)}
             alt={`${item.title} logo`}
@@ -507,16 +503,16 @@ export const TemplateCard: React.FC<{ item: TemplateItem; onClick: () => void }>
             onError={(e) => handleLogoError(e, item.title, item.previewUrl || item.author.name)}
             className="w-7 h-7 rounded-lg border border-white/10 bg-white/5 object-cover shrink-0"
           />
-          <h3 className="text-xl font-bold text-white font-display group-hover:text-primary transition-colors line-clamp-1">
+          <h3 className="text-base font-bold text-white font-display group-hover:text-primary transition-colors line-clamp-1">
             {item.title}
           </h3>
         </div>
-        <p className="text-sm text-text-secondary line-clamp-2 leading-relaxed">{item.tagline}</p>
-        <div className="flex flex-wrap gap-1.5 pt-1">
+        <p className="text-xs text-text-secondary line-clamp-2 leading-relaxed">{item.tagline}</p>
+        <div className="flex flex-wrap gap-1 pt-0.5">
           {item.stack.slice(0, 4).map((tech) => (
             <span
               key={tech}
-              className="px-2.5 py-1 rounded-md bg-white/[0.04] border border-white/5 text-[11px] font-medium text-white/80"
+              className="px-1.5 py-0.5 rounded bg-white/[0.04] border border-white/10 text-[10px] font-medium text-white/80"
             >
               {tech}
             </span>
@@ -525,23 +521,23 @@ export const TemplateCard: React.FC<{ item: TemplateItem; onClick: () => void }>
       </div>
     </div>
 
-    <div className="px-6 pb-6 pt-4 border-t border-white/5 flex items-center justify-between text-xs text-text-secondary">
-      <div className="flex items-center gap-2">
+    <div className="px-4 py-3 border-t border-white/5 flex items-center justify-between text-[11px] text-text-secondary">
+      <div className="flex items-center gap-1.5 min-w-0">
         <img
           src={item.author.avatar}
           alt={item.author.name}
           loading="lazy"
           decoding="async"
-          className="w-6 h-6 rounded-full border border-white/10"
+          className="w-5 h-5 rounded-full border border-white/10 shrink-0"
           referrerPolicy="no-referrer"
         />
-        <span className="font-medium text-white/80">{item.author.name}</span>
+        <span className="font-medium text-white/80 truncate">{item.author.name}</span>
       </div>
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2.5 shrink-0">
         <span className="flex items-center gap-1 text-accent font-bold">
-          <Star className="w-3.5 h-3.5 fill-current" /> {item.rating}
+          <Star className="w-3 h-3 fill-current" /> {item.rating}
         </span>
-        <span>{item.downloads.toLocaleString()} uses</span>
+        <span className="font-mono">{item.downloads.toLocaleString()}</span>
       </div>
     </div>
   </div>
@@ -553,36 +549,38 @@ export const PromptCard: React.FC<{ item: PromptItem; onClick: () => void }> = m
 }) => (
   <div
     onClick={onClick}
-    className="glow-card rounded-[2rem] p-7 cursor-pointer group flex flex-col justify-between gap-5"
+    className="tech-card rounded-2xl p-4 sm:p-5 cursor-pointer group flex flex-col justify-between gap-4"
   >
-    <div className="space-y-4">
-      <div className="flex items-start justify-between gap-3">
-        <div className="w-12 h-12 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
-          <Wand2 className="w-5 h-5" />
+    <div className="space-y-3">
+      <div className="flex items-start justify-between gap-2.5">
+        <div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
+          <Wand2 className="w-4 h-4" />
         </div>
-        <span className="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-[10px] font-bold uppercase tracking-wider text-text-secondary">
-          {item.category}
-        </span>
+        <div className="flex items-center gap-1.5">
+          <span className="px-2 py-0.5 rounded bg-white/5 border border-white/10 text-[10px] font-semibold text-text-secondary">
+            {item.category}
+          </span>
+        </div>
       </div>
 
       <div>
-        <h3 className="text-xl font-bold text-white font-display group-hover:text-primary transition-colors">
+        <h3 className="text-base sm:text-lg font-bold text-white font-display group-hover:text-primary transition-colors line-clamp-1">
           {item.title}
         </h3>
-        <p className="text-sm text-text-secondary mt-1.5 line-clamp-2 leading-relaxed">
+        <p className="text-xs text-text-secondary mt-1 line-clamp-2 leading-relaxed">
           {item.tagline}
         </p>
       </div>
 
-      <div className="p-3.5 rounded-xl bg-black/50 border border-white/5 font-mono text-[11px] text-white/70 line-clamp-3 leading-relaxed">
+      <div className="p-2.5 rounded-xl bg-black/50 border border-white/10 font-mono text-[11px] text-white/75 line-clamp-2 leading-relaxed">
         {item.promptText}
       </div>
 
-      <div className="flex flex-wrap gap-1.5">
+      <div className="flex flex-wrap gap-1">
         {item.variables.slice(0, 3).map((v) => (
           <span
             key={v}
-            className="px-2 py-0.5 rounded-md bg-primary/10 border border-primary/20 text-[11px] font-mono text-primary"
+            className="px-1.5 py-0.5 rounded bg-primary/10 border border-primary/20 text-[10px] font-mono text-primary"
           >
             {`{{${v}}}`}
           </span>
@@ -590,12 +588,12 @@ export const PromptCard: React.FC<{ item: PromptItem; onClick: () => void }> = m
       </div>
     </div>
 
-    <div className="flex items-center justify-between pt-4 border-t border-white/5">
-      <div className="flex items-center gap-3 text-xs text-text-secondary">
+    <div className="flex items-center justify-between pt-3 border-t border-white/5">
+      <div className="flex items-center gap-2.5 text-[11px] text-text-secondary">
         <span className="flex items-center gap-1 text-accent font-bold">
-          <Star className="w-3.5 h-3.5 fill-current" /> {item.rating}
+          <Star className="w-3 h-3 fill-current" /> {item.rating}
         </span>
-        <span>{item.copies.toLocaleString()} copies</span>
+        <span className="font-mono">{item.copies.toLocaleString()} copies</span>
       </div>
       <CopyPillButton text={item.promptText} label="Copy Prompt" />
     </div>
@@ -608,34 +606,31 @@ export const DesignMdCard: React.FC<{ item: DesignMdItem; onClick: () => void }>
 }) => (
   <div
     onClick={onClick}
-    className="glow-card rounded-[2rem] overflow-hidden cursor-pointer group flex flex-col justify-between"
+    className="tech-card rounded-2xl overflow-hidden cursor-pointer group flex flex-col justify-between"
   >
     <div>
-      <div className="relative aspect-[16/9] overflow-hidden bg-white/5">
+      <div className="relative aspect-[16/9] overflow-hidden bg-white/5 border-b border-white/5">
         <img
           src={item.thumbnail}
           alt={item.name}
           loading="lazy"
           decoding="async"
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ease-out"
+          className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300 ease-out"
           referrerPolicy="no-referrer"
           onError={(e) => handleCoverError(e, item.logo)}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-card via-transparent to-transparent opacity-80" />
-        <div className="absolute top-4 left-4 flex items-center gap-2">
-          <span className="px-3 py-1 rounded-full bg-black/80 border border-white/10 text-[10px] font-bold uppercase tracking-widest text-white">
-            {item.category}
-          </span>
+      </div>
+
+      <div className="p-4 space-y-2.5">
+        <div className="flex items-center justify-between gap-2 text-[11px]">
+          <span className="font-semibold text-primary">{item.category}</span>
           {item.isNew && (
-            <span className="px-2.5 py-1 rounded-full bg-primary text-white text-[10px] font-bold uppercase tracking-widest">
+            <span className="px-1.5 py-0.5 rounded bg-primary/15 text-primary text-[9px] font-bold uppercase">
               New
             </span>
           )}
         </div>
-      </div>
-
-      <div className="p-6 space-y-3">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           <img
             src={item.logo}
             alt={item.name}
@@ -646,7 +641,7 @@ export const DesignMdCard: React.FC<{ item: DesignMdItem; onClick: () => void }>
             onError={(e) => handleLogoError(e, item.name, item.url)}
           />
           <div className="min-w-0">
-            <h3 className="text-xl font-bold text-white font-display group-hover:text-primary transition-colors truncate">
+            <h3 className="text-base font-bold text-white font-display group-hover:text-primary transition-colors truncate">
               {item.name}
             </h3>
             <p className="text-[11px] font-mono text-primary/80 truncate">
@@ -654,17 +649,17 @@ export const DesignMdCard: React.FC<{ item: DesignMdItem; onClick: () => void }>
             </p>
           </div>
         </div>
-        <p className="text-sm text-text-secondary line-clamp-2 leading-relaxed">{item.tagline}</p>
-        <div className="p-3 rounded-xl bg-black/50 border border-white/5 font-mono text-[11px] text-white/70 line-clamp-2">
+        <p className="text-xs text-text-secondary line-clamp-2 leading-relaxed">{item.tagline}</p>
+        <div className="p-2.5 rounded-lg bg-black/50 border border-white/10 font-mono text-[10px] text-white/75 line-clamp-2">
           {item.designMdPreview}
         </div>
       </div>
     </div>
 
-    <div className="px-6 pb-6 pt-4 border-t border-white/5 flex items-center justify-between gap-2">
-      <div className="flex items-center gap-3 text-xs text-text-secondary">
-        <span className="flex items-center gap-1 text-accent font-bold">
-          <Star className="w-3.5 h-3.5 fill-current" /> {item.rating}
+    <div className="px-4 py-3 border-t border-white/5 flex items-center justify-between gap-2">
+      <div className="flex items-center gap-2.5 text-[11px] text-text-secondary min-w-0">
+        <span className="flex items-center gap-1 text-accent font-bold shrink-0">
+          <Star className="w-3 h-3 fill-current" /> {item.rating}
         </span>
         <span className="truncate">{item.author}</span>
       </div>
