@@ -92,7 +92,7 @@ import {
   MarketplacePage,
   MarketplaceItemDetail
 } from './components/MarketplaceView';
-import { avatarUrl, handleCoverError, handleLogoError } from './utils/media';
+import { avatarUrl, getHostname, handleCoverError, handleLogoError } from './utils/media';
 import {
   SkillsPage,
   AgentsPage,
@@ -550,6 +550,8 @@ const App: React.FC = () => {
   const [prompts, setPrompts] = useState<PromptItem[]>(PROMPTS);
   const [designMds, setDesignMds] = useState<DesignMdItem[]>(DESIGN_MD_ITEMS);
   const [visibleToolsCount, setVisibleToolsCount] = useState(24);
+  const [directoryPricing, setDirectoryPricing] = useState<'all' | 'Free' | 'Freemium' | 'Paid'>('all');
+  const [directorySort, setDirectorySort] = useState<'default' | 'rating' | 'trending' | 'newest'>('default');
   const [marketplaceWishlist, setMarketplaceWishlist] = useState<string[]>(() => {
     if (typeof window === 'undefined') return [];
     try {
@@ -600,7 +602,7 @@ const App: React.FC = () => {
 
   useEffect(() => {
     setVisibleToolsCount(24);
-  }, [searchQuery, selectedCategory]);
+  }, [searchQuery, selectedCategory, directoryPricing, directorySort]);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -680,7 +682,7 @@ const App: React.FC = () => {
   }, [view, selectedCategory, selectedTool, selectedCollection, selectedArticle, selectedMarketplaceItem, selectedEcosystemItem]);
 
   const filteredTools = useMemo(() => {
-    return tools.filter(tool => {
+    const matched = tools.filter(tool => {
       const name = tool.name || '';
       const tagline = tool.tagline || '';
       const tags = tool.tags || [];
@@ -688,9 +690,21 @@ const App: React.FC = () => {
         tagline.toLowerCase().includes(searchQuery.toLowerCase()) ||
         tags.some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase()));
       const matchesCategory = selectedCategory ? tool.category === selectedCategory : true;
-      return matchesSearch && matchesCategory;
+      const matchesPricing = directoryPricing === 'all' ? true : tool.pricing === directoryPricing;
+      return matchesSearch && matchesCategory && matchesPricing;
     });
-  }, [searchQuery, selectedCategory, tools]);
+
+    if (directorySort === 'rating') {
+      return [...matched].sort((a, b) => b.rating - a.rating);
+    }
+    if (directorySort === 'trending') {
+      return [...matched].sort((a, b) => Number(Boolean(b.isTrending)) - Number(Boolean(a.isTrending)) || b.rating - a.rating);
+    }
+    if (directorySort === 'newest') {
+      return [...matched].sort((a, b) => Number(Boolean(b.isNew)) - Number(Boolean(a.isNew)) || b.rating - a.rating);
+    }
+    return matched;
+  }, [searchQuery, selectedCategory, directoryPricing, directorySort, tools]);
 
   const featuredTools = useMemo(() => {
     const featured = tools.filter(t => t.isFeatured);
@@ -1264,32 +1278,57 @@ const App: React.FC = () => {
                           View All Collections <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                         </button>
                       </div>
-                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                         {collections.slice(0, 3).map((collection, idx) => (
                           <motion.div
                             key={collection.id}
-                            initial={{ opacity: 0, y: 20 }}
+                            initial={{ opacity: 0, y: 16 }}
                             animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: idx * 0.1 }}
-                            whileHover={{ y: -8 }}
+                            transition={{ delay: idx * 0.06 }}
                             onClick={() => { setView('collections'); setSelectedCollection(collection); }}
-                            className="group cursor-pointer bg-card rounded-[2.5rem] overflow-hidden border border-white/5 shadow-xl hover:border-secondary/30 transition-all"
+                            className="group cursor-pointer bg-card rounded-2xl overflow-hidden border border-white/10 hover:border-primary/35 transition-all duration-200 hover:-translate-y-1 flex flex-col justify-between"
                           >
-                            <div className="aspect-[16/9] relative overflow-hidden">
-                              <img src={collection.coverImage} loading="lazy" decoding="async" alt={collection.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" referrerPolicy="no-referrer" />
-                              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
-                              <div className="media-overlay-content absolute bottom-6 left-8 right-8">
-                                <h3 className="text-xl font-bold text-white leading-tight">{collection.title}</h3>
+                            <div>
+                              <div className="aspect-[16/10] relative overflow-hidden bg-white/5 border-b border-white/5">
+                                <img
+                                  src={collection.coverImage}
+                                  loading="lazy"
+                                  decoding="async"
+                                  alt={collection.title}
+                                  onError={(e) => handleCoverError(e, collection.author.avatar)}
+                                  className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                                  referrerPolicy="no-referrer"
+                                />
+                              </div>
+                              <div className="p-5 space-y-2.5">
+                                <div className="flex items-center justify-between gap-2 text-xs">
+                                  <span className="font-semibold text-primary">
+                                    {collection.tags?.[0] || 'Collection'}
+                                  </span>
+                                  <span className="font-semibold text-text-secondary">
+                                    {collection.toolCount} tools
+                                  </span>
+                                </div>
+                                <h3 className="text-lg font-bold text-white leading-snug group-hover:text-primary transition-colors line-clamp-1">
+                                  {collection.title}
+                                </h3>
+                                <p className="text-sm text-text-secondary line-clamp-2 leading-relaxed">
+                                  {collection.description}
+                                </p>
                               </div>
                             </div>
-                            <div className="p-6 space-y-4">
-                              <p className="text-sm text-text-secondary line-clamp-2 leading-relaxed">{collection.description}</p>
-                              <div className="flex items-center justify-between pt-4 border-t border-white/5">
-                                <div className="flex items-center gap-2">
-                                  <img src={collection.author.avatar} alt={collection.author.name} className="w-6 h-6 rounded-full" referrerPolicy="no-referrer" />
-                                  <span className="text-xs font-medium text-text-secondary">{collection.author.name}</span>
-                                </div>
-                                <span className="text-xs font-bold text-primary">{collection.toolCount} Tools</span>
+                            <div className="px-5 pb-4 pt-3 border-t border-white/5 flex items-center justify-between">
+                              <div className="flex items-center gap-2 min-w-0">
+                                <img src={collection.author.avatar} alt={collection.author.name} className="w-5 h-5 rounded-full shrink-0" referrerPolicy="no-referrer" />
+                                <span className="text-xs font-medium text-text-secondary truncate">{collection.author.name}</span>
+                              </div>
+                              <div className="flex -space-x-1.5 shrink-0">
+                                {(collection.toolIds || []).slice(0, 3).map((tid) => {
+                                  const t = tools.find(item => item.id === tid);
+                                  return t ? (
+                                    <img key={tid} src={t.logo} alt={t.name} onError={(e) => handleLogoError(e, t.name, t.url)} className="w-6 h-6 rounded-md border border-card bg-white/10 object-cover" referrerPolicy="no-referrer" />
+                                  ) : null;
+                                })}
                               </div>
                             </div>
                           </motion.div>
@@ -1317,34 +1356,38 @@ const App: React.FC = () => {
                     ))}
                   </div>
                   {/* Featured Section */}
-                  <section className="min-h-[450px]">
-                    <div className="flex items-center justify-between mb-8">
+                  <section className="space-y-6">
+                    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-white/10 pb-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-accent/10 flex items-center justify-center">
-                          <Zap className="text-accent w-5 h-5" />
+                        <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
+                          <Zap className="text-primary w-5 h-5" />
                         </div>
-                        <h2 className="text-3xl font-bold font-display text-white">
-                          {selectedCategory ? `Featured in ${categories.find(c => c.id === selectedCategory)?.name}` : 'Featured Excellence'}
-                        </h2>
+                        <div>
+                          <h2 className="text-2xl sm:text-3xl font-bold font-display text-white">
+                            {selectedCategory ? `Featured in ${categories.find(c => c.id === selectedCategory)?.name}` : 'Featured Excellence'}
+                          </h2>
+                          <p className="text-xs sm:text-sm text-text-secondary">Top-rated AI products handpicked for reliability and output quality</p>
+                        </div>
                       </div>
+                      <span className="text-xs font-semibold text-primary">
+                        {Math.min(featuredTools.length, 6)} spotlight picks
+                      </span>
                     </div>
 
                     <div className="relative">
                       {isLoading ? (
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                           {[1, 2, 3].map(i => <FeaturedSkeleton key={`feat-skeleton-${i}`} />)}
                         </div>
                       ) : featuredTools.length > 0 ? (
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                           {featuredTools.slice(0, 6).map((tool, idx) => (
                             <FeaturedCard key={`featured-${tool.id}`} tool={tool} index={idx} onClick={() => setSelectedTool(tool)} />
                           ))}
                         </div>
                       ) : (
-                        <div className="p-12 rounded-[2.5rem] bg-card border border-white/5 text-center flex flex-col items-center justify-center min-h-[200px]">
-                          <div className="w-16 h-16 rounded-full bg-white/5 flex items-center justify-center mb-4">
-                            <Zap className="text-text-secondary/30 w-8 h-8" />
-                          </div>
+                        <div className="p-10 rounded-2xl bg-card border border-white/10 text-center flex flex-col items-center justify-center min-h-[180px]">
+                          <Zap className="text-text-secondary/40 w-8 h-8 mb-3" />
                           <p className="text-text-secondary font-medium">No featured tools in this category yet.</p>
                         </div>
                       )}
@@ -1352,39 +1395,70 @@ const App: React.FC = () => {
                   </section>
 
                   {/* Main Directory Grid */}
-                  <section id="directory" className="pt-16 border-t border-white/5">
-                    <div className="flex items-center justify-between mb-10">
+                  <section id="directory" className="pt-12 border-t border-white/10 space-y-6">
+                    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
+                        <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
                           <LayoutGrid className="text-primary w-5 h-5" />
                         </div>
-                        <h2 className="text-3xl font-bold font-display">
-                          {selectedCategory ? `All ${categories.find(c => c.id === selectedCategory)?.name} Tools` : 'Full Directory'}
-                        </h2>
+                        <div>
+                          <h2 className="text-2xl sm:text-3xl font-bold font-display text-white">
+                            {selectedCategory ? `All ${categories.find(c => c.id === selectedCategory)?.name} Tools` : 'Full Directory'}
+                          </h2>
+                          <p className="text-xs sm:text-sm text-text-secondary">{filteredTools.length} verified AI tools ready to explore</p>
+                        </div>
                       </div>
-                      <div className="flex items-center gap-4">
-                        <span className="text-sm text-text-secondary font-medium">{filteredTools.length} tools found</span>
+
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <div className="flex items-center rounded-xl bg-white/5 border border-white/10 p-0.5">
+                          {(['all', 'Free', 'Freemium', 'Paid'] as const).map((tier) => (
+                            <button
+                              key={tier}
+                              type="button"
+                              onClick={() => setDirectoryPricing(tier)}
+                              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                                directoryPricing === tier
+                                  ? 'bg-primary text-white'
+                                  : 'text-text-secondary hover:text-white'
+                              }`}
+                            >
+                              {tier === 'all' ? 'All Pricing' : tier}
+                            </button>
+                          ))}
+                        </div>
+
+                        <select
+                          aria-label="Sort AI tools directory"
+                          value={directorySort}
+                          onChange={(e) => setDirectorySort(e.target.value as 'default' | 'rating' | 'trending' | 'newest')}
+                          className="px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-xs font-semibold text-white outline-none focus:border-primary cursor-pointer"
+                        >
+                          <option value="default" className="bg-[#0A0A0A] text-white">Curated Order</option>
+                          <option value="trending" className="bg-[#0A0A0A] text-white">Trending First</option>
+                          <option value="rating" className="bg-[#0A0A0A] text-white">Highest Rated</option>
+                          <option value="newest" className="bg-[#0A0A0A] text-white">Newest First</option>
+                        </select>
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
                       {filteredTools.slice(0, visibleToolsCount).map((tool, idx) => (
                         <ToolCard key={`tool-${tool.id}`} tool={tool} index={idx} onClick={() => setSelectedTool(tool)} />
                       ))}
                     </div>
                     {filteredTools.length > visibleToolsCount && (
-                      <div className="flex items-center justify-center gap-4 pt-10">
+                      <div className="flex flex-wrap items-center justify-center gap-3 pt-6">
                         <button
                           type="button"
                           onClick={() => setVisibleToolsCount(prev => prev + 24)}
-                          className="px-6 py-3 rounded-2xl bg-white/5 border border-white/10 text-sm font-bold text-white hover:bg-white/10 hover:border-primary/30 transition-colors"
+                          className="px-6 py-3 rounded-xl bg-white/5 border border-white/10 text-sm font-bold text-white hover:bg-white/10 hover:border-primary/35 transition-colors"
                         >
                           Load 24 more tools ({filteredTools.length - visibleToolsCount} remaining)
                         </button>
                         <button
                           type="button"
                           onClick={() => setVisibleToolsCount(filteredTools.length)}
-                          className="px-5 py-3 rounded-2xl bg-primary/10 border border-primary/20 text-sm font-bold text-primary hover:bg-primary/20 transition-colors"
+                          className="px-5 py-3 rounded-xl bg-primary/10 border border-primary/25 text-sm font-bold text-primary hover:bg-primary/20 transition-colors"
                         >
                           Show All ({filteredTools.length})
                         </button>
@@ -1842,137 +1916,191 @@ const FeaturedSkeleton: React.FC = () => (
   </div>
 );
 
-const FeaturedCard: React.FC<{ tool: Tool; index: number; onClick: () => void }> = memo(({ tool, index, onClick }) => (
-  <motion.div
-    initial={{ opacity: 0, y: 12 }}
-    animate={{ opacity: 1, y: 0 }}
-    transition={{ duration: 0.22, delay: Math.min(index, 5) * 0.03 }}
-    onClick={onClick}
-    className="group cursor-pointer space-y-6 transition-transform duration-200 hover:-translate-y-1.5 will-change-transform"
-  >
-    <div className="aspect-[16/10] rounded-[3rem] overflow-hidden border border-white/5 bg-card relative shadow-2xl group-hover:shadow-primary/20 transition-shadow duration-200">
-      <img
-        src={tool.screenshots[0]}
-        alt={tool.name}
-        loading="lazy"
-        decoding="async"
-        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ease-out relative z-10"
-        referrerPolicy="no-referrer"
-        onError={(e) => handleCoverError(e, tool.logo)}
-      />
-      <div className="media-overlay-content absolute inset-0 bg-gradient-to-t from-black/95 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-end p-10 z-20">
-        <div className="flex items-center justify-between w-full">
-          <div className="space-y-3">
-            <p className="text-white font-bold text-2xl tracking-tight">Explore {tool.name}</p>
-            <div className="flex items-center gap-3 text-white/60 text-sm font-medium">
-              <Globe className="w-4 h-4" /> {tool.url.replace('https://', '')}
-              <div className="w-1 h-1 rounded-full bg-white/20" />
-              <span>Visit Site</span>
+const FeaturedCard: React.FC<{ tool: Tool; index: number; onClick: () => void }> = memo(({ tool, index, onClick }) => {
+  const host = getHostname(tool.url);
+  return (
+    <motion.article
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.2, delay: Math.min(index, 5) * 0.03 }}
+      onClick={onClick}
+      className="group cursor-pointer rounded-2xl border border-white/10 bg-card overflow-hidden flex flex-col justify-between transition-all duration-200 hover:-translate-y-1 hover:border-primary/40 shadow-sm"
+    >
+      <div>
+        <div className="aspect-[16/10] w-full overflow-hidden bg-white/5 border-b border-white/5">
+          <img
+            src={tool.thumbnail || tool.screenshots[0]}
+            alt={tool.name}
+            loading="lazy"
+            decoding="async"
+            className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300 ease-out"
+            referrerPolicy="no-referrer"
+            onError={(e) => handleCoverError(e, tool.logo)}
+          />
+        </div>
+
+        <div className="p-5 space-y-3.5">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <img
+                src={tool.logo}
+                alt={tool.name}
+                loading="lazy"
+                decoding="async"
+                onError={(e) => handleLogoError(e, tool.name, tool.url)}
+                className="w-10 h-10 rounded-xl object-cover border border-white/10 bg-white/5 shrink-0"
+                referrerPolicy="no-referrer"
+              />
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <h3 className="text-lg font-bold text-white group-hover:text-primary transition-colors truncate font-display">
+                    {tool.name}
+                  </h3>
+                  {tool.isNew && (
+                    <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 text-[10px] font-bold uppercase shrink-0">
+                      New
+                    </span>
+                  )}
+                </div>
+                <p className="text-xs text-text-secondary truncate">{host}</p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1 bg-accent/10 text-accent px-2.5 py-1 rounded-lg text-xs font-bold border border-accent/20 shrink-0">
+              <Star className="w-3.5 h-3.5 fill-current" />
+              {tool.rating.toFixed(1)}
             </div>
           </div>
-          <div className="w-14 h-14 rounded-full bg-primary text-white flex items-center justify-center shadow-2xl shadow-primary/40 transition-transform duration-200 group-hover:scale-105">
-            <ArrowRight className="w-7 h-7" />
-          </div>
+
+          <p className="text-sm text-text-secondary line-clamp-2 leading-relaxed">
+            {tool.tagline}
+          </p>
+
+          {tool.tags?.length > 0 && (
+            <div className="flex flex-wrap gap-1.5">
+              {tool.tags.slice(0, 3).map((tag) => (
+                <span
+                  key={tag}
+                  className="px-2.5 py-0.5 rounded-md bg-white/5 border border-white/10 text-[11px] font-medium text-text-secondary"
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
+          )}
         </div>
       </div>
-      <div className="absolute top-6 right-6 bg-black/75 border border-white/20 text-white px-4 py-2 rounded-full text-[10px] font-bold uppercase tracking-[0.2em] shadow-lg flex items-center gap-2">
-        <Sparkles className="w-3.5 h-3.5 text-primary" />
-        Featured
-      </div>
-      {tool.isTrending && (
-        <div className="absolute top-6 left-6 bg-orange-500 text-white px-4 py-2 rounded-full text-[10px] font-bold uppercase tracking-[0.2em] shadow-lg flex items-center gap-2">
-          <TrendingUp className="w-3 h-3" /> Trending
+
+      <div className="px-5 py-3.5 border-t border-white/5 flex items-center justify-between text-xs">
+        <div className="flex items-center gap-2">
+          <span
+            className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-md border ${
+              tool.pricing === 'Free'
+                ? 'bg-green-500/10 text-emerald-400 border-green-500/20'
+                : tool.pricing === 'Freemium'
+                  ? 'bg-orange-500/10 text-orange-400 border-orange-500/20'
+                  : 'bg-amber-500/10 text-amber-400 border-amber-500/20'
+            }`}
+          >
+            {tool.pricing}
+          </span>
+          {tool.isTrending && (
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary">
+              <TrendingUp className="w-3.5 h-3.5" /> Trending
+            </span>
+          )}
         </div>
-      )}
-    </div>
-    <div className="flex items-start justify-between px-4">
-      <div className="space-y-2">
-        <h3 className="text-2xl font-bold text-white group-hover:text-primary transition-colors flex items-center gap-3 font-display">
-          {tool.name}
-          {tool.isNew && <span className="w-2.5 h-2.5 rounded-full bg-accent shadow-[0_0_8px_rgba(16,185,129,0.7)]" />}
-        </h3>
-        <p className="text-base text-text-secondary line-clamp-1 font-medium">{tool.tagline}</p>
-      </div>
-      <div className="flex items-center gap-2 bg-accent/10 text-accent px-3 py-1.5 rounded-xl text-sm font-bold border border-accent/20">
-        <Star className="w-4 h-4 fill-current" /> {tool.rating}
-      </div>
-    </div>
-  </motion.div>
-));
-
-const ToolCard: React.FC<{ tool: Tool; index: number; onClick: () => void }> = memo(({ tool, onClick }) => (
-  <div
-    onClick={onClick}
-    className="glow-card rounded-[2rem] p-8 cursor-pointer group relative border border-white/5 hover:border-primary/30"
-  >
-    {/* Tool Thumbnail */}
-    <div className="relative h-48 -mx-8 -mt-8 mb-6 overflow-hidden rounded-t-[2rem] bg-white/5">
-      <img
-        src={tool.thumbnail || (tool.screenshots && tool.screenshots.length > 0 ? tool.screenshots[0] : tool.logo)}
-        alt={`${tool.name} preview`}
-        loading="lazy"
-        decoding="async"
-        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ease-out relative z-10"
-        referrerPolicy="no-referrer"
-        onError={(e) => handleCoverError(e, tool.logo)}
-      />
-      <div className="absolute inset-0 bg-gradient-to-t from-card via-transparent to-transparent opacity-60 z-20" />
-
-      {/* Floating Badge */}
-      {tool.isNew && (
-        <div className="absolute top-4 left-4 px-3 py-1 rounded-full bg-blue-500 text-white text-[10px] font-bold uppercase tracking-widest shadow-lg z-30">
-          New
-        </div>
-      )}
-    </div>
-
-    <div className="flex items-start gap-5 mb-6 relative z-10">
-      <div className="relative w-16 h-16 shrink-0 rounded-2xl bg-white/5">
-        <img
-          src={tool.logo}
-          alt={tool.name}
-          loading="lazy"
-          decoding="async"
-          className="relative w-16 h-16 rounded-2xl object-cover border border-white/10 shadow-xl group-hover:scale-105 transition-transform duration-200 z-10"
-          referrerPolicy="no-referrer"
-          onError={(e) => handleLogoError(e, tool.name, tool.url)}
-        />
-        {tool.isTrending && (
-          <div className="absolute -top-2 -right-2 w-6 h-6 bg-orange-500 rounded-full flex items-center justify-center shadow-xl border-2 border-card z-20">
-            <TrendingUp className="w-3.5 h-3.5 text-white" />
-          </div>
-        )}
-      </div>
-      <div className="flex-1 min-w-0">
-        <h3 className="font-bold text-white text-xl truncate group-hover:text-primary transition-colors tracking-tight font-display">{tool.name}</h3>
-        <p className="text-text-secondary text-[10px] font-bold uppercase tracking-[0.2em] mt-1">{tool.category}</p>
-      </div>
-    </div>
-    <p className="text-text-secondary text-sm mb-8 line-clamp-2 leading-relaxed h-10 relative z-10 font-medium">
-      {tool.tagline}
-    </p>
-    <div className="flex items-center justify-between pt-6 border-t border-white/5 relative z-10">
-      <div className="flex items-center gap-4">
-        <span className={`text-[9px] font-bold px-2.5 py-1 rounded-lg uppercase tracking-widest border ${tool.pricing === 'Free' ? 'bg-green-500/10 text-green-500 border-green-500/20' :
-            tool.pricing === 'Freemium' ? 'bg-orange-500/10 text-orange-500 border-orange-500/20' : 'bg-amber-500/10 text-amber-500 border-amber-500/20'
-          }`}>
-          {tool.pricing}
+        <span className="inline-flex items-center gap-1 font-semibold text-text-secondary group-hover:text-primary transition-colors">
+          Inspect <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
         </span>
-        <div className="flex items-center gap-1.5 text-accent text-sm font-bold">
-          <Star className="w-4 h-4 fill-current" /> {tool.rating}
+      </div>
+    </motion.article>
+  );
+});
+
+const ToolCard: React.FC<{ tool: Tool; index: number; onClick: () => void }> = memo(({ tool, onClick }) => {
+  const host = getHostname(tool.url);
+  return (
+    <article
+      onClick={onClick}
+      className="group cursor-pointer rounded-2xl border border-white/10 bg-card overflow-hidden flex flex-col justify-between transition-all duration-200 hover:-translate-y-1 hover:border-primary/35 shadow-sm"
+    >
+      <div>
+        <div className="relative aspect-[16/10] w-full overflow-hidden bg-white/5 border-b border-white/5">
+          <img
+            src={tool.thumbnail || (tool.screenshots && tool.screenshots.length > 0 ? tool.screenshots[0] : tool.logo)}
+            alt={`${tool.name} preview`}
+            loading="lazy"
+            decoding="async"
+            className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300 ease-out"
+            referrerPolicy="no-referrer"
+            onError={(e) => handleCoverError(e, tool.logo)}
+          />
+          {tool.isNew && (
+            <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-blue-500 text-white text-[10px] font-bold uppercase tracking-wider shadow-sm">
+              New
+            </span>
+          )}
+        </div>
+
+        <div className="p-4 sm:p-5 space-y-3">
+          <div className="flex items-start justify-between gap-2.5">
+            <div className="flex items-center gap-3 min-w-0">
+              <img
+                src={tool.logo}
+                alt={tool.name}
+                loading="lazy"
+                decoding="async"
+                className="w-10 h-10 rounded-xl object-cover border border-white/10 bg-white/5 shrink-0"
+                referrerPolicy="no-referrer"
+                onError={(e) => handleLogoError(e, tool.name, tool.url)}
+              />
+              <div className="min-w-0">
+                <h3 className="font-bold text-white text-base truncate group-hover:text-primary transition-colors font-display">
+                  {tool.name}
+                </h3>
+                <p className="text-[11px] text-text-secondary truncate">{host}</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-1 text-accent text-xs font-bold shrink-0 mt-0.5">
+              <Star className="w-3.5 h-3.5 fill-current" />
+              {tool.rating.toFixed(1)}
+            </div>
+          </div>
+
+          <p className="text-text-secondary text-xs sm:text-sm line-clamp-2 leading-relaxed">
+            {tool.tagline}
+          </p>
         </div>
       </div>
-      <div className="flex items-center gap-3">
-        <span className="opacity-0 group-hover:opacity-100 transition-opacity duration-200 text-[10px] font-bold text-primary uppercase tracking-[0.2em]">
-          View Detail
+
+      <div className="px-4 sm:px-5 py-3 border-t border-white/5 flex items-center justify-between gap-2 text-xs">
+        <div className="flex items-center gap-2 min-w-0">
+          <span
+            className={`text-[11px] font-semibold px-2 py-0.5 rounded-md border shrink-0 ${
+              tool.pricing === 'Free'
+                ? 'bg-green-500/10 text-emerald-400 border-green-500/20'
+                : tool.pricing === 'Freemium'
+                  ? 'bg-orange-500/10 text-orange-400 border-orange-500/20'
+                  : 'bg-amber-500/10 text-amber-400 border-amber-500/20'
+            }`}
+          >
+            {tool.pricing}
+          </span>
+          {tool.isTrending && (
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary truncate">
+              <TrendingUp className="w-3 h-3 shrink-0" />
+              Hot
+            </span>
+          )}
+        </div>
+        <span className="inline-flex items-center gap-1 text-xs font-semibold text-text-secondary group-hover:text-primary transition-colors shrink-0">
+          Details <ChevronRight className="w-3.5 h-3.5" />
         </span>
-        <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-colors duration-200 shadow-lg">
-          <ChevronRight className="w-5 h-5" />
-        </div>
       </div>
-    </div>
-  </div>
-));
+    </article>
+  );
+});
 
 const ToolDetail: React.FC<{ tool: Tool; tools: Tool[]; onBack: () => void }> = ({ tool, tools, onBack }) => {
   const [copied, setCopied] = useState(false);
@@ -2202,103 +2330,215 @@ const CollectionsPage: React.FC<{
   onFilter: (query: string) => void;
   onCategorySelect: (categoryId: string | null) => void;
 }> = ({ collections, categories, tools, onCollectionClick, onToolClick, onFilter, onCategorySelect }) => {
-  const featuredCollection = collections[0] || {} as any;
-  const otherCollections = collections.slice(1);
+  const [collectionTab, setCollectionTab] = useState<'all' | 'popular' | 'new'>('all');
+
+  const sortedCollections = useMemo(() => {
+    if (collectionTab === 'popular') {
+      return [...collections].sort((a, b) => b.toolCount - a.toolCount);
+    }
+    if (collectionTab === 'new') {
+      return [...collections].reverse();
+    }
+    return collections;
+  }, [collections, collectionTab]);
+
+  const featuredCollection = sortedCollections[0] || collections[0] || ({} as Collection);
+  const featuredIncludedTools = useMemo(
+    () =>
+      (featuredCollection.toolIds || [])
+        .map((tid) => tools.find((t) => t.id === tid))
+        .filter((t): t is Tool => Boolean(t))
+        .slice(0, 4),
+    [featuredCollection, tools]
+  );
+  const otherCollections = sortedCollections.slice(1);
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -20 }}
-      className="space-y-16 pt-6"
+      exit={{ opacity: 0, y: -16 }}
+      className="space-y-14 pt-6"
     >
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-        <div className="space-y-4">
-          <h1 className="text-5xl font-bold font-display">Curated Collections</h1>
-          <p className="text-xl text-text-secondary max-w-2xl">Hand-picked sets of AI tools for specific workflows, industries, and use cases.</p>
+        <div className="space-y-3">
+          <h1 className="text-4xl sm:text-5xl font-bold font-display text-white">Curated Collections</h1>
+          <p className="text-base sm:text-lg text-text-secondary max-w-2xl">
+            Hand-picked stacks of AI tools organized by workflow, engineering team need, and creative discipline.
+          </p>
         </div>
-        <div className="flex items-center gap-4 bg-white/5 p-1 rounded-xl">
-          <button className="px-4 py-2 rounded-lg bg-white/10 text-white text-sm font-bold">All</button>
-          <button className="px-4 py-2 rounded-lg text-text-secondary hover:text-white text-sm font-bold transition-colors">Popular</button>
-          <button className="px-4 py-2 rounded-lg text-text-secondary hover:text-white text-sm font-bold transition-colors">New</button>
+        <div className="flex items-center gap-1 bg-white/5 border border-white/10 p-1 rounded-xl self-start md:self-auto">
+          {([
+            { id: 'all', label: 'All' },
+            { id: 'popular', label: 'Popular' },
+            { id: 'new', label: 'New' },
+          ] as const).map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setCollectionTab(tab.id)}
+              className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors ${
+                collectionTab === tab.id
+                  ? 'bg-primary text-white'
+                  : 'text-text-secondary hover:text-white'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
         </div>
       </div>
-      {/* Featured Collection */}
+
+      {/* Featured Curated Collection Spotlight */}
       <section>
         <div
           onClick={() => onCollectionClick(featuredCollection)}
-          className="group cursor-pointer rounded-[2rem] sm:rounded-[3rem] overflow-hidden border border-white/10 shadow-2xl bg-card grid grid-cols-1 lg:grid-cols-12 hover:border-primary/30 transition-colors"
+          className="group cursor-pointer rounded-2xl overflow-hidden border border-white/10 bg-card grid grid-cols-1 lg:grid-cols-12 hover:border-primary/40 transition-colors"
         >
-          <div className="lg:col-span-7 relative aspect-[16/9] lg:aspect-auto lg:min-h-[320px] overflow-hidden">
-            <img
-              src={featuredCollection.coverImage}
-              alt={featuredCollection.title}
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-              referrerPolicy="no-referrer"
-            />
-          </div>
-          <div className="lg:col-span-5 p-6 sm:p-10 flex flex-col justify-between gap-6">
-            <div className="space-y-4">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/15 border border-primary/25 text-primary text-[10px] font-bold uppercase tracking-widest">
-                <Sparkles className="w-3 h-3" />
-                <span>Featured Collection</span>
-              </div>
-              <h2 className="text-3xl sm:text-4xl font-bold text-white leading-tight font-display group-hover:text-primary transition-colors">{featuredCollection.title}</h2>
-              <p className="text-base text-text-secondary line-clamp-3 leading-relaxed">{featuredCollection.description}</p>
+          <div className="lg:col-span-6 p-4 sm:p-6 flex items-center bg-white/[0.02] border-b lg:border-b-0 lg:border-r border-white/5">
+            <div className="aspect-[16/10] w-full rounded-xl overflow-hidden border border-white/10 bg-white/5">
+              <img
+                src={featuredCollection.coverImage}
+                alt={featuredCollection.title}
+                onError={(e) => handleCoverError(e, featuredCollection.author?.avatar)}
+                className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                referrerPolicy="no-referrer"
+              />
             </div>
-            <div className="flex items-center justify-between pt-6 border-t border-white/5">
+          </div>
+
+          <div className="lg:col-span-6 p-6 sm:p-8 flex flex-col justify-between gap-6">
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {(featuredCollection.tags || []).slice(0, 3).map((tag) => (
+                    <span
+                      key={tag}
+                      className="px-2.5 py-0.5 rounded-md bg-white/5 border border-white/10 text-[11px] font-semibold text-text-secondary"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+                <span className="text-xs font-bold text-primary">
+                  Featured Stack · {featuredCollection.toolCount} tools
+                </span>
+              </div>
+
+              <h2 className="text-2xl sm:text-3xl font-bold text-white leading-tight font-display group-hover:text-primary transition-colors">
+                {featuredCollection.title}
+              </h2>
+              <p className="text-sm sm:text-base text-text-secondary leading-relaxed">
+                {featuredCollection.description}
+              </p>
+
+              {/* Included Tools Preview Grid */}
+              {featuredIncludedTools.length > 0 && (
+                <div className="pt-2 space-y-2.5">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-text-secondary">
+                    Included in this collection
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {featuredIncludedTools.map((tool) => (
+                      <button
+                        key={tool.id}
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onToolClick(tool);
+                        }}
+                        className="flex items-center gap-2.5 p-2.5 rounded-xl bg-white/[0.03] border border-white/10 hover:border-primary/40 transition-colors text-left"
+                      >
+                        <img
+                          src={tool.logo}
+                          alt={tool.name}
+                          onError={(e) => handleLogoError(e, tool.name, tool.url)}
+                          className="w-8 h-8 rounded-lg object-cover border border-white/10 shrink-0"
+                          referrerPolicy="no-referrer"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <p className="text-xs font-bold text-white truncate">{tool.name}</p>
+                          <p className="text-[11px] text-text-secondary truncate">{tool.pricing}</p>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-4 pt-5 border-t border-white/10">
               <div className="flex items-center gap-3">
-                <img src={featuredCollection?.author?.avatar || ''} alt={featuredCollection?.author?.name || 'Curator'} className="w-10 h-10 rounded-full border border-white/10" referrerPolicy="no-referrer" />
+                <img
+                  src={featuredCollection?.author?.avatar || ''}
+                  alt={featuredCollection?.author?.name || 'Curator'}
+                  className="w-9 h-9 rounded-full border border-white/10"
+                  referrerPolicy="no-referrer"
+                />
                 <div>
-                  <p className="text-[10px] text-text-secondary font-bold uppercase tracking-widest">Curated by</p>
+                  <p className="text-[10px] text-text-secondary font-semibold uppercase tracking-wider">Curated by</p>
                   <p className="text-sm font-bold text-white">{featuredCollection?.author?.name || 'AIToolShelf'}</p>
                 </div>
               </div>
-              <span className="px-4 py-2 rounded-xl bg-primary text-white text-xs font-bold flex items-center gap-2">
-                {featuredCollection?.toolCount || 0} Tools <ArrowRight className="w-4 h-4" />
+              <span className="px-4 py-2.5 rounded-xl bg-primary text-white text-xs sm:text-sm font-bold inline-flex items-center gap-2 group-hover:bg-primary/90 transition-colors">
+                Explore Collection <ArrowRight className="w-4 h-4" />
               </span>
             </div>
           </div>
         </div>
       </section>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-10">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {otherCollections.map((collection) => (
           <div
             key={collection.id}
             onClick={() => onCollectionClick(collection)}
-            className="glow-card group cursor-pointer bg-card rounded-[2rem] sm:rounded-[2.5rem] overflow-hidden border border-white/5 shadow-xl hover:border-secondary/40 flex flex-col justify-between"
+            className="group cursor-pointer bg-card rounded-2xl overflow-hidden border border-white/10 hover:border-primary/35 transition-all duration-200 hover:-translate-y-1 flex flex-col justify-between"
           >
             <div>
-              <div className="aspect-[16/9] relative overflow-hidden bg-white/5">
-                <img src={collection.coverImage} loading="lazy" decoding="async" alt={collection.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" referrerPolicy="no-referrer" />
-                <div className="absolute top-4 right-4 px-3.5 py-1.5 rounded-full bg-black/80 text-white text-[11px] font-bold border border-white/10">
-                  {collection.toolCount} Tools
-                </div>
+              <div className="aspect-[16/10] relative overflow-hidden bg-white/5 border-b border-white/5">
+                <img
+                  src={collection.coverImage}
+                  loading="lazy"
+                  decoding="async"
+                  alt={collection.title}
+                  onError={(e) => handleCoverError(e, collection.author?.avatar)}
+                  className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                  referrerPolicy="no-referrer"
+                />
               </div>
-              <div className="p-6 sm:p-8 space-y-4">
-                <div className="flex flex-wrap gap-2">
-                  {collection.tags?.slice(0, 3).map(tag => (
-                    <span key={tag} className="px-2.5 py-1 rounded-md bg-white/5 border border-white/10 text-[10px] font-bold text-text-secondary uppercase tracking-wider">
-                      {tag}
-                    </span>
-                  ))}
+              <div className="p-5 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap gap-1.5">
+                    {collection.tags?.slice(0, 2).map(tag => (
+                      <span key={tag} className="px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-[11px] font-medium text-text-secondary">
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                  <span className="text-xs font-semibold text-primary shrink-0">
+                    {collection.toolCount} Tools
+                  </span>
                 </div>
-                <h3 className="text-2xl font-bold text-white tracking-tight font-display group-hover:text-primary transition-colors">{collection.title}</h3>
-                <p className="text-text-secondary text-sm sm:text-base leading-relaxed line-clamp-2">{collection.description}</p>
+                <h3 className="text-lg font-bold text-white tracking-tight font-display group-hover:text-primary transition-colors line-clamp-1">
+                  {collection.title}
+                </h3>
+                <p className="text-text-secondary text-sm leading-relaxed line-clamp-2">
+                  {collection.description}
+                </p>
               </div>
             </div>
-            <div className="px-6 sm:px-8 pb-6 sm:pb-8 pt-4 border-t border-white/5 flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <img src={collection.author?.avatar || ''} loading="lazy" decoding="async" alt={collection.author?.name || 'Curator'} className="w-8 h-8 rounded-full border border-white/10" referrerPolicy="no-referrer" />
-                <span className="text-xs font-bold text-white">{collection.author?.name || 'AIToolShelf'}</span>
+            <div className="px-5 pb-4 pt-3 border-t border-white/5 flex items-center justify-between">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <img src={collection.author?.avatar || ''} loading="lazy" decoding="async" alt={collection.author?.name || 'Curator'} className="w-7 h-7 rounded-full border border-white/10 shrink-0" referrerPolicy="no-referrer" />
+                <span className="text-xs font-semibold text-white truncate">{collection.author?.name || 'AIToolShelf'}</span>
               </div>
-              <div className="flex -space-x-2">
+              <div className="flex -space-x-1.5 shrink-0">
                 {(collection.toolIds || []).slice(0, 4).map((tid) => {
                   const tool = tools.find(t => t.id === tid);
                   return tool ? (
-                    <div key={tid} className="w-8 h-8 rounded-lg border-2 border-card bg-card overflow-hidden">
-                      <img src={tool.logo} loading="lazy" decoding="async" alt={tool.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
+                    <div key={tid} className="w-7 h-7 rounded-md border border-card bg-white/10 overflow-hidden">
+                      <img src={tool.logo} loading="lazy" decoding="async" alt={tool.name} onError={(e) => handleLogoError(e, tool.name, tool.url)} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                     </div>
                   ) : null;
                 })}

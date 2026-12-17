@@ -1,6 +1,6 @@
 {
-  "name": "AIToolShelf AI",
-  "short_name": "AIToolShelf",
+  "name": "ToolShelf AI",
+  "short_name": "ToolShelf",
   "description": "Discover AI tools, skills, agents, MCP servers, templates, and prompts.",
   "start_url": "/",
   "scope": "/",
