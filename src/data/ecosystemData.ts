@@ -1,4 +1,4 @@
-import { SkillItem, AgentItem, McpServerItem, TemplateItem, PromptItem } from '../types';
+import { SkillItem, AgentItem, McpServerItem, TemplateItem, PromptItem, DesignMdItem } from '../types';
 import {
   EXTRA_SKILLS,
   EXTRA_AGENTS,
@@ -6,6 +6,14 @@ import {
   EXTRA_TEMPLATES,
   EXTRA_PROMPTS,
 } from './ecosystemExpansion';
+import {
+  EXTRA_DESIGN_MD_ITEMS,
+  SCREENSHOT_SKILLS,
+  SCREENSHOT_MCP_SERVERS,
+  SCREENSHOT_AGENTS,
+  SCREENSHOT_TEMPLATES,
+  SCREENSHOT_PROMPTS,
+} from './screenshotResources';
 
 export const SKILLS: SkillItem[] = [
   {
@@ -432,6 +440,7 @@ description: Standardize semantic UI tokens for Tailwind & CSS.
     url: 'https://skillsllm.com'
   },
   ...EXTRA_SKILLS,
+  ...SCREENSHOT_SKILLS,
 ];
 
 export const AGENTS: AgentItem[] = [
@@ -544,6 +553,7 @@ export const AGENTS: AgentItem[] = [
     tags: ['Security', 'Dependencies', 'npm', 'CI']
   },
   ...EXTRA_AGENTS,
+  ...SCREENSHOT_AGENTS,
 ];
 
 export const MCP_SERVERS: McpServerItem[] = [
@@ -737,6 +747,7 @@ export const MCP_SERVERS: McpServerItem[] = [
     url: 'https://github.com/cloudflare/mcp-server-cloudflare'
   },
   ...EXTRA_MCP_SERVERS,
+  ...SCREENSHOT_MCP_SERVERS,
 ];
 
 export const TEMPLATES: TemplateItem[] = [
@@ -836,6 +847,7 @@ export const TEMPLATES: TemplateItem[] = [
     isNew: true
   },
   ...EXTRA_TEMPLATES,
+  ...SCREENSHOT_TEMPLATES,
 ];
 
 export const PROMPTS: PromptItem[] = [
@@ -995,4 +1007,7 @@ Format strictly as:
     tags: ['Meetings', 'Summaries', 'Ops']
   },
   ...EXTRA_PROMPTS,
+  ...SCREENSHOT_PROMPTS,
 ];
+
+export const DESIGN_MD_ITEMS: DesignMdItem[] = EXTRA_DESIGN_MD_ITEMS;

@@ -198,4 +198,22 @@ export interface PromptItem {
   isFeatured?: boolean;
 }
 
-export type EcosystemSectionKey = 'skills' | 'agents' | 'mcp' | 'templates' | 'prompts';
+export interface DesignMdItem {
+  id: string;
+  name: string;
+  tagline: string;
+  description: string;
+  category: 'Directories' | 'Generators' | 'Style Libraries' | 'Design Systems';
+  url: string;
+  logo: string;
+  thumbnail: string;
+  designMdPreview: string;
+  highlights: string[];
+  author: string;
+  rating: number;
+  tags: string[];
+  isFeatured?: boolean;
+  isNew?: boolean;
+}
+
+export type EcosystemSectionKey = 'skills' | 'agents' | 'mcp' | 'templates' | 'prompts' | 'designmd';

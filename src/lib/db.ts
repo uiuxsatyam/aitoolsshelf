@@ -25,7 +25,8 @@ import type {
   AgentItem,
   McpServerItem,
   TemplateItem,
-  PromptItem
+  PromptItem,
+  DesignMdItem
 } from '../types';
 
 // Collections
@@ -40,6 +41,7 @@ const AGENTS_COLLECTION = 'agents';
 const MCP_COLLECTION = 'mcp_servers';
 const TEMPLATES_COLLECTION = 'templates';
 const PROMPTS_COLLECTION = 'prompts';
+const DESIGN_MDS_COLLECTION = 'design_mds';
 
 const requireDb = () => {
   if (!db) {
@@ -174,5 +176,11 @@ export const dbService = {
     if (!db) return [];
     const snapshot = await getDocs(collection(db, PROMPTS_COLLECTION));
     return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as PromptItem));
+  },
+
+  async getDesignMds() {
+    if (!db) return [];
+    const snapshot = await getDocs(collection(db, DESIGN_MDS_COLLECTION));
+    return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as DesignMdItem));
   }
 };

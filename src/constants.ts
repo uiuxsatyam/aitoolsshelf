@@ -2139,4 +2139,4 @@ export const COUPONS: Coupon[] = [
   ...EXTRA_COUPONS,
 ];
 
-export { SKILLS, AGENTS, MCP_SERVERS, TEMPLATES, PROMPTS } from './data/ecosystemData';
+export { SKILLS, AGENTS, MCP_SERVERS, TEMPLATES, PROMPTS, DESIGN_MD_ITEMS } from './data/ecosystemData';

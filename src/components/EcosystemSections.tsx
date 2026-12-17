@@ -31,6 +31,7 @@ import type {
   PromptItem,
   SkillItem,
   TemplateItem,
+  DesignMdItem,
 } from '../types';
 
 export type SelectedEcosystemItem =
@@ -38,7 +39,8 @@ export type SelectedEcosystemItem =
   | { kind: 'agents'; item: AgentItem }
   | { kind: 'mcp'; item: McpServerItem }
   | { kind: 'templates'; item: TemplateItem }
-  | { kind: 'prompts'; item: PromptItem };
+  | { kind: 'prompts'; item: PromptItem }
+  | { kind: 'designmd'; item: DesignMdItem };
 
 const CopyPillButton: React.FC<{
   text: string;
@@ -563,6 +565,81 @@ export const PromptCard: React.FC<{ item: PromptItem; onClick: () => void }> = m
   </div>
 ));
 
+export const DesignMdCard: React.FC<{ item: DesignMdItem; onClick: () => void }> = memo(({
+  item,
+  onClick,
+}) => (
+  <div
+    onClick={onClick}
+    className="glow-card rounded-[2rem] overflow-hidden cursor-pointer group flex flex-col justify-between"
+  >
+    <div>
+      <div className="relative aspect-[16/9] overflow-hidden bg-white/5">
+        <img
+          src={item.thumbnail}
+          alt={item.name}
+          loading="lazy"
+          decoding="async"
+          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ease-out"
+          referrerPolicy="no-referrer"
+          onError={(e) => {
+            const img = e.currentTarget;
+            if (img.dataset.fallbackApplied) return;
+            img.dataset.fallbackApplied = '1';
+            img.src = item.logo;
+          }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-card via-transparent to-transparent opacity-80" />
+        <div className="absolute top-4 left-4 flex items-center gap-2">
+          <span className="px-3 py-1 rounded-full bg-black/80 border border-white/10 text-[10px] font-bold uppercase tracking-widest text-white">
+            {item.category}
+          </span>
+          {item.isNew && (
+            <span className="px-2.5 py-1 rounded-full bg-primary text-white text-[10px] font-bold uppercase tracking-widest">
+              New
+            </span>
+          )}
+        </div>
+      </div>
+
+      <div className="p-6 space-y-3">
+        <div className="flex items-center gap-3">
+          <img
+            src={item.logo}
+            alt={item.name}
+            loading="lazy"
+            decoding="async"
+            className="w-8 h-8 rounded-lg border border-white/10 bg-white/5 object-cover shrink-0"
+            referrerPolicy="no-referrer"
+          />
+          <div className="min-w-0">
+            <h3 className="text-xl font-bold text-white font-display group-hover:text-primary transition-colors truncate">
+              {item.name}
+            </h3>
+            <p className="text-[11px] font-mono text-primary/80 truncate">
+              {item.url.replace(/^https?:\/\//, '')}
+            </p>
+          </div>
+        </div>
+        <p className="text-sm text-text-secondary line-clamp-2 leading-relaxed">{item.tagline}</p>
+        <div className="p-3 rounded-xl bg-black/50 border border-white/5 font-mono text-[11px] text-white/70 line-clamp-2">
+          {item.designMdPreview}
+        </div>
+      </div>
+    </div>
+
+    <div className="px-6 pb-6 pt-4 border-t border-white/5 flex items-center justify-between gap-2">
+      <div className="flex items-center gap-3 text-xs text-text-secondary">
+        <span className="flex items-center gap-1 text-accent font-bold">
+          <Star className="w-3.5 h-3.5 fill-current" /> {item.rating}
+        </span>
+        <span className="truncate">{item.author}</span>
+      </div>
+      <CopyPillButton text={item.designMdPreview} label="Copy MD" />
+    </div>
+  </div>
+));
+
 // -------------------- Dedicated Section Pages --------------------
 
 const SKILL_REGISTRIES = [
@@ -861,6 +938,51 @@ export const PromptsPage: React.FC<{
   );
 };
 
+export const DesignMdPage: React.FC<{
+  items: DesignMdItem[];
+  onSelect: (item: DesignMdItem) => void;
+}> = ({ items, onSelect }) => {
+  const [search, setSearch] = useState('');
+  const [category, setCategory] = useState<string | null>(null);
+  const categories = useMemo(() => Array.from(new Set(items.map((i) => i.category))), [items]);
+
+  const filtered = useMemo(
+    () =>
+      items.filter(
+        (i) =>
+          (!category || i.category === category) &&
+          matchesText(search, [i.name, i.tagline, i.description, i.url, i.tags, i.highlights])
+      ),
+    [items, category, search]
+  );
+
+  return (
+    <SectionShell
+      badge="DESIGN.md Ecosystem"
+      badgeIcon={<FileCode2 className="w-3.5 h-3.5" />}
+      title="Agent-Ready"
+      accentWord="Design MD"
+      description="Curated DESIGN.md directories, generators, and style libraries so AI coding assistants build cohesive, intentional interfaces."
+      searchPlaceholder="Search Design MD tools, style libraries, or generators..."
+      search={search}
+      onSearchChange={setSearch}
+      categories={categories}
+      activeCategory={category}
+      onSelectCategory={setCategory}
+      resultCount={filtered.length}
+      unitLabel="Design MD resources"
+    >
+      <PaginatedGrid
+        items={filtered}
+        unitLabel="resources"
+        renderItem={(item) => (
+          <DesignMdCard key={item.id} item={item} onClick={() => onSelect(item)} />
+        )}
+      />
+    </SectionShell>
+  );
+};
+
 // -------------------- Detail View --------------------
 
 export const EcosystemItemDetailView: React.FC<{
@@ -1060,6 +1182,16 @@ export const EcosystemItemDetailView: React.FC<{
                 <span className="text-text-secondary">Pricing</span>
                 <span className="font-bold text-accent">{selected.item.pricing}</span>
               </div>
+              {selected.item.url && (
+                <a
+                  href={selected.item.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full py-3.5 rounded-2xl bg-primary text-white font-bold text-sm flex items-center justify-center gap-2 hover:bg-primary/90 transition-colors"
+                >
+                  Open Agent Platform <ExternalLink className="w-4 h-4" />
+                </a>
+              )}
             </div>
           </div>
         </div>
@@ -1281,6 +1413,83 @@ export const EcosystemItemDetailView: React.FC<{
           </div>
         </div>
       )}
+
+      {selected.kind === 'designmd' && (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
+          <div className="lg:col-span-2 space-y-8">
+            <div className="aspect-video rounded-[2.5rem] overflow-hidden border border-white/10 bg-white/5">
+              <img
+                src={selected.item.thumbnail}
+                alt={selected.item.name}
+                className="w-full h-full object-cover"
+                referrerPolicy="no-referrer"
+              />
+            </div>
+
+            <div className="p-8 md:p-10 rounded-[2.5rem] bg-card border border-white/5 space-y-5">
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-bold uppercase tracking-widest">
+                  {selected.item.category}
+                </span>
+                <span className="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-bold text-white/80">
+                  {selected.item.author}
+                </span>
+              </div>
+              <h1 className="text-4xl font-bold text-white font-display">{selected.item.name}</h1>
+              <p className="text-lg text-text-secondary leading-relaxed">{selected.item.description}</p>
+              <div className="flex flex-wrap gap-2 pt-2">
+                {selected.item.tags.map((t) => (
+                  <span key={t} className="px-3 py-1 rounded-full bg-white/5 text-xs text-text-secondary">
+                    #{t}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div className="p-8 rounded-[2.5rem] bg-card border border-white/5 space-y-4">
+              <div className="flex items-center justify-between gap-4">
+                <h2 className="text-xl font-bold text-white font-display flex items-center gap-2">
+                  <FileCode2 className="w-5 h-5 text-primary" /> DESIGN.md Snippet
+                </h2>
+                <CopyPillButton text={selected.item.designMdPreview} label="Copy DESIGN.md" />
+              </div>
+              <pre className="p-5 rounded-2xl bg-black/70 border border-white/10 font-mono text-xs text-white/85 overflow-x-auto leading-relaxed whitespace-pre-wrap">
+                {selected.item.designMdPreview}
+              </pre>
+            </div>
+          </div>
+
+          <div className="space-y-6">
+            <div className="p-8 rounded-[2.5rem] bg-card border border-white/5 space-y-6 sticky top-24">
+              <div className="space-y-3">
+                <p className="text-xs font-bold uppercase tracking-widest text-text-secondary">Highlights</p>
+                <ul className="space-y-2.5">
+                  {selected.item.highlights.map((h) => (
+                    <li key={h} className="flex items-center gap-2.5 text-sm text-white">
+                      <Check className="w-4 h-4 text-accent shrink-0" />
+                      <span>{h}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="pt-4 border-t border-white/5 flex items-center justify-between text-sm">
+                <span className="text-text-secondary">Rating</span>
+                <span className="font-bold text-accent flex items-center gap-1">
+                  <Star className="w-4 h-4 fill-current" /> {selected.item.rating}
+                </span>
+              </div>
+              <a
+                href={selected.item.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full py-3.5 rounded-2xl bg-primary text-white font-bold text-sm flex items-center justify-center gap-2 hover:bg-primary/90 transition-colors"
+              >
+                Visit Website <ExternalLink className="w-4 h-4" />
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
     </motion.div>
   );
 };
@@ -1293,6 +1502,7 @@ interface ExploreEcosystemSectionsProps {
   mcpServers: McpServerItem[];
   templates: TemplateItem[];
   prompts: PromptItem[];
+  designMds: DesignMdItem[];
   onNavigateSection: (section: EcosystemSectionKey) => void;
   onSelectItem: (item: SelectedEcosystemItem) => void;
 }
@@ -1330,6 +1540,7 @@ export const ExploreEcosystemSections: React.FC<ExploreEcosystemSectionsProps> =
   mcpServers,
   templates,
   prompts,
+  designMds,
   onNavigateSection,
   onSelectItem,
 }) => (
@@ -1419,6 +1630,23 @@ export const ExploreEcosystemSections: React.FC<ExploreEcosystemSectionsProps> =
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {prompts.slice(0, 3).map((item) => (
           <PromptCard key={item.id} item={item} onClick={() => onSelectItem({ kind: 'prompts', item })} />
+        ))}
+      </div>
+    </section>
+
+    {/* Design MD Section */}
+    <section className="space-y-8 pt-12 border-t border-white/5">
+      <ExploreSectionHeader
+        icon={<FileCode2 className="w-6 h-6 text-primary" />}
+        iconBg="bg-primary/10"
+        title="Design MD"
+        subtitle="Portable DESIGN.md directories, style libraries, and token generators"
+        ctaLabel="Explore All Design MD"
+        onCtaClick={() => onNavigateSection('designmd')}
+      />
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {designMds.slice(0, 3).map((item) => (
+          <DesignMdCard key={item.id} item={item} onClick={() => onSelectItem({ kind: 'designmd', item })} />
         ))}
       </div>
     </section>

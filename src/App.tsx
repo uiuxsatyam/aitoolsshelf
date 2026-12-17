@@ -53,7 +53,8 @@ import {
   Wrench,
   Server,
   LayoutTemplate,
-  Wand2
+  Wand2,
+  FileCode2
 } from 'lucide-react';
 import { GoogleGenAI } from "@google/genai";
 import { motion, AnimatePresence, MotionConfig } from 'motion/react';
@@ -68,7 +69,8 @@ import {
   AgentItem,
   McpServerItem,
   TemplateItem,
-  PromptItem
+  PromptItem,
+  DesignMdItem
 } from './types';
 import { dbService } from './lib/db';
 import {
@@ -82,7 +84,8 @@ import {
   AGENTS,
   MCP_SERVERS,
   TEMPLATES,
-  PROMPTS
+  PROMPTS,
+  DESIGN_MD_ITEMS
 } from './constants';
 import {
   SkillsPage,
@@ -90,6 +93,7 @@ import {
   McpPage,
   TemplatesPage,
   PromptsPage,
+  DesignMdPage,
   EcosystemItemDetailView,
   ExploreEcosystemSections,
   SelectedEcosystemItem
@@ -360,26 +364,26 @@ const ArticlesPage: React.FC<{ articles: Article[]; onSelectArticle: (article: A
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: idx * 0.1 }}
                 onClick={() => onSelectArticle(article)}
-                className="group cursor-pointer relative rounded-[2.5rem] overflow-hidden border border-white/10 hover:border-orange-500/30 transition-all duration-500 shadow-2xl"
+                className="group cursor-pointer bg-card rounded-[2.5rem] overflow-hidden border border-white/10 hover:border-orange-500/30 transition-all duration-500 shadow-2xl flex flex-col"
               >
-                <div className="aspect-[16/10]">
+                <div className="aspect-[16/9] overflow-hidden bg-black/20">
                   <img src={article.image} loading="lazy" decoding="async" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" alt={article.title} referrerPolicy="no-referrer" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-transparent" />
-                  <div className="media-overlay-content absolute top-6 left-6 flex gap-2">
-                     <span className="px-4 py-1.5 rounded-full bg-orange-500 text-xs font-bold text-white uppercase tracking-widest shadow-lg">Featured</span>
-                     <span className="px-4 py-1.5 rounded-full bg-black/75 border border-white/20 text-xs font-bold text-white uppercase tracking-widest">{article.category}</span>
-                  </div>
-                  
-                  <div className="media-overlay-content absolute bottom-0 left-0 right-0 p-8 space-y-4">
-                    <h2 className="text-2xl md:text-3xl font-bold text-white group-hover:text-orange-400 transition-colors leading-tight">{article.title}</h2>
-                    <p className="text-white/80 line-clamp-2 leading-relaxed">{article.subtitle}</p>
-                    <div className="flex items-center justify-between pt-4 border-t border-white/10">
-                      <div className="flex items-center gap-3">
-                        <img src={article.author.avatar} loading="lazy" decoding="async" className="w-8 h-8 rounded-full" alt="" referrerPolicy="no-referrer" />
-                        <p className="text-sm font-bold text-white">{article.author.name}</p>
-                      </div>
-                      <span className="text-xs text-white/80 flex items-center gap-1.5"><Clock className="w-4 h-4" /> {article.readTime}</span>
+                </div>
+                <div className="p-7 md:p-8 space-y-4 flex-1 flex flex-col justify-between">
+                  <div className="space-y-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="px-3.5 py-1 rounded-full bg-orange-500 text-xs font-bold text-white uppercase tracking-widest shadow-sm">Featured</span>
+                      <span className="px-3.5 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-bold text-text-secondary uppercase tracking-widest">{article.category}</span>
                     </div>
+                    <h2 className="text-2xl md:text-3xl font-bold text-white group-hover:text-orange-400 transition-colors leading-tight">{article.title}</h2>
+                    <p className="text-text-secondary line-clamp-2 leading-relaxed">{article.subtitle}</p>
+                  </div>
+                  <div className="flex items-center justify-between pt-4 border-t border-white/10">
+                    <div className="flex items-center gap-3">
+                      <img src={article.author.avatar} loading="lazy" decoding="async" className="w-8 h-8 rounded-full" alt="" referrerPolicy="no-referrer" />
+                      <p className="text-sm font-bold text-white">{article.author.name}</p>
+                    </div>
+                    <span className="text-xs text-text-secondary flex items-center gap-1.5"><Clock className="w-4 h-4" /> {article.readTime}</span>
                   </div>
                 </div>
               </motion.div>
@@ -700,7 +704,8 @@ type AppView =
   | 'agents'
   | 'mcp'
   | 'templates'
-  | 'prompts';
+  | 'prompts'
+  | 'designmd';
 
 const App: React.FC = () => {
   const [view, setView] = useState<AppView>('explore');
@@ -731,6 +736,7 @@ const App: React.FC = () => {
   const [mcpServers, setMcpServers] = useState<McpServerItem[]>(MCP_SERVERS);
   const [templates, setTemplates] = useState<TemplateItem[]>(TEMPLATES);
   const [prompts, setPrompts] = useState<PromptItem[]>(PROMPTS);
+  const [designMds, setDesignMds] = useState<DesignMdItem[]>(DESIGN_MD_ITEMS);
   const [visibleToolsCount, setVisibleToolsCount] = useState(24);
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     if (typeof window === 'undefined') return 'dark';
@@ -778,6 +784,7 @@ const App: React.FC = () => {
           mcpData,
           templatesData,
           promptsData,
+          designMdData,
         ] = await Promise.all([
           dbService.getTools().catch(() => []),
           dbService.getCategories().catch(() => []),
@@ -790,6 +797,7 @@ const App: React.FC = () => {
           dbService.getMcpServers().catch(() => []),
           dbService.getTemplates().catch(() => []),
           dbService.getPrompts().catch(() => []),
+          dbService.getDesignMds().catch(() => []),
         ]);
         
         if (toolsData.length > 0) {
@@ -806,11 +814,12 @@ const App: React.FC = () => {
         if (marketData.length > 0 && marketData.length >= MARKETPLACE_ITEMS.length) setMarketplaceItems(marketData);
         if (artData.length > 0 && artData.length >= ARTICLES.length) setArticles(artData);
         if (coupData.length > 0 && coupData.length >= COUPONS.length) setCoupons(coupData);
-        if (skillsData.length > 0) setSkills(skillsData);
-        if (agentsData.length > 0) setAgents(agentsData);
-        if (mcpData.length > 0) setMcpServers(mcpData);
-        if (templatesData.length > 0) setTemplates(templatesData);
-        if (promptsData.length > 0) setPrompts(promptsData);
+        if (skillsData.length > 0 && skillsData.length >= SKILLS.length) setSkills(skillsData);
+        if (agentsData.length > 0 && agentsData.length >= AGENTS.length) setAgents(agentsData);
+        if (mcpData.length > 0 && mcpData.length >= MCP_SERVERS.length) setMcpServers(mcpData);
+        if (templatesData.length > 0 && templatesData.length >= TEMPLATES.length) setTemplates(templatesData);
+        if (promptsData.length > 0 && promptsData.length >= PROMPTS.length) setPrompts(promptsData);
+        if (designMdData.length > 0 && designMdData.length >= DESIGN_MD_ITEMS.length) setDesignMds(designMdData);
       } catch (error) {
         console.error("Error fetching data from Firebase:", error);
       }
@@ -944,6 +953,13 @@ const App: React.FC = () => {
                   label="Prompts"
                   active={view === 'prompts' || selectedEcosystemItem?.kind === 'prompts'}
                   onClick={() => navigateToView('prompts')}
+                />
+                <SidebarItem
+                  icon={<FileCode2 className="w-4 h-4" />}
+                  label="Design MD"
+                  badge="New"
+                  active={view === 'designmd' || selectedEcosystemItem?.kind === 'designmd'}
+                  onClick={() => navigateToView('designmd')}
                 />
               </div>
             </div>
@@ -1192,6 +1208,8 @@ const App: React.FC = () => {
               <TemplatesPage items={templates} onSelect={(item) => setSelectedEcosystemItem({ kind: 'templates', item })} />
             ) : view === 'prompts' ? (
               <PromptsPage items={prompts} onSelect={(item) => setSelectedEcosystemItem({ kind: 'prompts', item })} />
+            ) : view === 'designmd' ? (
+              <DesignMdPage items={designMds} onSelect={(item) => setSelectedEcosystemItem({ kind: 'designmd', item })} />
             ) : view === 'coupons' ? (
               <CouponsPage 
                 coupons={coupons}
@@ -1372,14 +1390,6 @@ const App: React.FC = () => {
                       </div>
                     </div>
                   </div>
-
-                  {/* Floating Elements */}
-                  <div className="absolute inset-0 pointer-events-none opacity-100 hidden xl:block">
-                    <FloatingElement icon={<TrendingUp className="w-4 h-4" />} label="Trending" count="12 New" top="10%" left="5%" color="blue" />
-                    <FloatingElement icon={<Zap className="w-4 h-4" />} label="Productivity" count="450+" top="15%" right="8%" color="purple" />
-                    <FloatingElement icon={<Layers className="w-4 h-4" />} label="Libraries" count="2.4k" bottom="20%" left="6%" color="indigo" />
-                    <FloatingElement icon={<MessageSquare className="w-4 h-4" />} label="Chatbots" count="180+" bottom="10%" right="10%" color="cyan" />
-                  </div>
                 </section>
               )}
 
@@ -1387,7 +1397,7 @@ const App: React.FC = () => {
                 {!selectedCategory && (
                   <section className="grid grid-cols-2 md:grid-cols-4 gap-6">
                     <StatCard label="Total Tools" value={`${tools.length}+`} icon={<Layers className="w-5 h-5 text-primary" />} />
-                    <StatCard label="AI Skills & MCP" value={`${skills.length + mcpServers.length + agents.length}+`} icon={<Bot className="w-5 h-5 text-secondary" />} />
+                    <StatCard label="Ecosystem & Design MD" value={`${skills.length + mcpServers.length + agents.length + designMds.length}+`} icon={<Bot className="w-5 h-5 text-secondary" />} />
                     <StatCard label="Categories" value={String(categories.length)} icon={<LayoutGrid className="w-5 h-5 text-accent" />} />
                     <StatCard label="Templates & Prompts" value={`${templates.length + prompts.length}+`} icon={<Wand2 className="w-5 h-5 text-orange-500" />} />
                   </section>
@@ -1624,6 +1634,7 @@ const App: React.FC = () => {
                     mcpServers={mcpServers}
                     templates={templates}
                     prompts={prompts}
+                    designMds={designMds}
                     onNavigateSection={(section) => navigateToView(section)}
                     onSelectItem={(item) => setSelectedEcosystemItem(item)}
                   />
@@ -1693,6 +1704,7 @@ const App: React.FC = () => {
                         <li><button onClick={() => navigateToView('mcp')} className="hover:text-primary transition-colors">MCP Servers</button></li>
                         <li><button onClick={() => navigateToView('templates')} className="hover:text-primary transition-colors">Templates</button></li>
                         <li><button onClick={() => navigateToView('prompts')} className="hover:text-primary transition-colors">Prompts</button></li>
+                        <li><button onClick={() => navigateToView('designmd')} className="hover:text-primary transition-colors">Design MD</button></li>
                       </ul>
                     </div>
                     <div>
@@ -1753,7 +1765,7 @@ const App: React.FC = () => {
           <MobileTabButton
             icon={<Menu className="w-5 h-5" />}
             label="More"
-            active={isSidebarOpen || ['templates', 'prompts', 'marketplace', 'collections', 'articles', 'coupons', 'newest', 'newsletter'].includes(view)}
+            active={isSidebarOpen || ['templates', 'prompts', 'designmd', 'marketplace', 'collections', 'articles', 'coupons', 'newest', 'newsletter'].includes(view)}
             onClick={() => setIsSidebarOpen(true)}
           />
         </div>
@@ -1992,28 +2004,6 @@ const FeaturedSkeleton: React.FC = () => (
   </div>
 );
 
-const FloatingElement: React.FC<{ icon: React.ReactNode; label: string; count: string; top?: string; bottom?: string; left?: string; right?: string; color: string }> = ({ icon, label, count, top, bottom, left, right }) => (
-  <motion.div 
-    animate={{ 
-      y: [0, -10, 0]
-    }}
-    transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-    className="absolute flex flex-col items-center gap-1 group/chip z-20 will-change-transform"
-    style={{ top, bottom, left, right }}
-  >
-    <div className="px-6 py-4 rounded-[1.5rem] bg-[#0A0A0A]/90 border border-white/10 shadow-xl flex items-center gap-5 group-hover/chip:border-orange-500/50 transition-colors duration-200 relative overflow-hidden">
-      <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent opacity-50" />
-      <div className="w-12 h-12 rounded-2xl bg-orange-500/10 flex items-center justify-center text-orange-500 relative z-10 group-hover/chip:bg-orange-500 group-hover/chip:text-white transition-colors duration-200">
-        {icon}
-      </div>
-      <div className="text-left relative z-10">
-        <p className="text-sm font-bold text-white tracking-tight">{label}</p>
-        <p className="text-[11px] font-bold text-orange-500/80 uppercase tracking-[0.2em]">{count}</p>
-      </div>
-    </div>
-  </motion.div>
-);
-
 const FeaturedCard: React.FC<{ tool: Tool; index: number; onClick: () => void }> = memo(({ tool, index, onClick }) => (
   <motion.div 
     initial={{ opacity: 0, y: 12 }}
@@ -2185,40 +2175,41 @@ const ToolDetail: React.FC<{ tool: Tool; tools: Tool[]; onBack: () => void }> = 
         </div>
       </div>
 
-      {/* Hero Image */}
+      {/* Clean Cover Image */}
       <motion.div 
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
-        className="relative h-[280px] sm:h-[360px] md:h-[400px] rounded-[2rem] sm:rounded-[3rem] overflow-hidden border border-white/10 shadow-2xl group"
+        className="rounded-[2rem] sm:rounded-[3rem] overflow-hidden border border-white/10 shadow-2xl bg-card"
       >
-        <img 
-          src={tool.thumbnail || (tool.screenshots && tool.screenshots.length > 0 ? tool.screenshots[0] : tool.logo)} 
-          alt={`${tool.name} hero`} 
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-          referrerPolicy="no-referrer"
-          onError={(e) => {
-            const img = e.currentTarget;
-            if (img.dataset.fallbackApplied) return;
-            img.dataset.fallbackApplied = '1';
-            img.src = tool.logo;
-          }}
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
-        <div className="media-overlay-content absolute bottom-5 left-5 right-5 sm:bottom-8 sm:left-8 sm:right-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="relative h-[220px] sm:h-[340px] md:h-[400px] overflow-hidden group">
+          <img 
+            src={tool.thumbnail || (tool.screenshots && tool.screenshots.length > 0 ? tool.screenshots[0] : tool.logo)} 
+            alt={`${tool.name} cover`} 
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+            referrerPolicy="no-referrer"
+            onError={(e) => {
+              const img = e.currentTarget;
+              if (img.dataset.fallbackApplied) return;
+              img.dataset.fallbackApplied = '1';
+              img.src = tool.logo;
+            }}
+          />
+        </div>
+        <div className="p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6 border-t border-white/5">
           <div className="flex items-center gap-4 sm:gap-6 min-w-0">
-            <div className="w-14 h-14 sm:w-20 sm:h-20 shrink-0 rounded-2xl bg-black/50 backdrop-blur-md border border-white/20 p-1 shadow-2xl">
+            <div className="w-14 h-14 sm:w-20 sm:h-20 shrink-0 rounded-2xl bg-white/5 border border-white/10 p-1 shadow-xl">
               <img src={tool.logo} alt={tool.name} className="w-full h-full rounded-xl object-cover" referrerPolicy="no-referrer" />
             </div>
             <div className="space-y-1 min-w-0">
               <h1 className="text-2xl sm:text-4xl font-bold text-white font-display tracking-tight truncate">{tool.name}</h1>
-              <p className="text-sm sm:text-lg text-white/80 font-medium line-clamp-2">{tool.tagline}</p>
+              <p className="text-sm sm:text-lg text-text-secondary font-medium line-clamp-2">{tool.tagline}</p>
             </div>
           </div>
-          <div className="flex items-center gap-4">
-            <div className="px-4 py-2 rounded-xl bg-black/75 border border-white/20 text-white font-bold text-sm">
+          <div className="flex items-center gap-3 shrink-0">
+            <div className="px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-white font-bold text-sm">
               {tool.pricing}
             </div>
-            <div className="px-4 py-2 rounded-xl bg-accent/20 border border-accent/30 text-accent font-bold text-sm flex items-center gap-2">
+            <div className="px-4 py-2 rounded-xl bg-accent/15 border border-accent/30 text-accent font-bold text-sm flex items-center gap-2">
               <Star className="w-4 h-4 fill-current" /> {tool.rating}
             </div>
           </div>
@@ -2411,113 +2402,86 @@ const CollectionsPage: React.FC<{
       </div>
       {/* Featured Collection */}
       <section>
-        <motion.div
-          whileHover={{ y: -8 }}
+        <div
           onClick={() => onCollectionClick(featuredCollection)}
-          className="group cursor-pointer relative rounded-[3rem] overflow-hidden border border-white/10 shadow-2xl aspect-[21/9] md:aspect-[21/7]"
+          className="group cursor-pointer rounded-[2rem] sm:rounded-[3rem] overflow-hidden border border-white/10 shadow-2xl bg-card grid grid-cols-1 lg:grid-cols-12 hover:border-primary/30 transition-colors"
         >
-          <img 
-            src={featuredCollection.coverImage} 
-            alt={featuredCollection.title} 
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000"
-            referrerPolicy="no-referrer"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/40 to-transparent" />
-          <div className="absolute inset-0 p-12 flex flex-col justify-center max-w-2xl space-y-6">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/20 border border-primary/30 text-primary text-[10px] font-bold uppercase tracking-widest">
-              <Sparkles className="w-3 h-3" />
-              <span>Featured Collection</span>
+          <div className="lg:col-span-7 relative aspect-[16/9] lg:aspect-auto lg:min-h-[320px] overflow-hidden">
+            <img 
+              src={featuredCollection.coverImage} 
+              alt={featuredCollection.title} 
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              referrerPolicy="no-referrer"
+            />
+          </div>
+          <div className="lg:col-span-5 p-6 sm:p-10 flex flex-col justify-between gap-6">
+            <div className="space-y-4">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/15 border border-primary/25 text-primary text-[10px] font-bold uppercase tracking-widest">
+                <Sparkles className="w-3 h-3" />
+                <span>Featured Collection</span>
+              </div>
+              <h2 className="text-3xl sm:text-4xl font-bold text-white leading-tight font-display group-hover:text-primary transition-colors">{featuredCollection.title}</h2>
+              <p className="text-base text-text-secondary line-clamp-3 leading-relaxed">{featuredCollection.description}</p>
             </div>
-            <h2 className="text-4xl md:text-6xl font-bold text-white leading-tight">{featuredCollection.title}</h2>
-            <p className="text-lg md:text-xl text-white/70 line-clamp-2">{featuredCollection.description}</p>
-            <div className="flex items-center gap-8 pt-6">
-              <div className="flex items-center gap-4">
-                <img src={featuredCollection?.author?.avatar || ''} alt={featuredCollection?.author?.name || 'Curator'} className="w-12 h-12 rounded-full border-2 border-white/20 shadow-xl" referrerPolicy="no-referrer" />
-                <div className="text-left">
-                  <p className="text-xs text-white/60 font-medium tracking-wider uppercase">Curated by</p>
-                  <p className="text-base font-bold text-white">{featuredCollection?.author?.name || 'AIToolShelf Team'}</p>
+            <div className="flex items-center justify-between pt-6 border-t border-white/5">
+              <div className="flex items-center gap-3">
+                <img src={featuredCollection?.author?.avatar || ''} alt={featuredCollection?.author?.name || 'Curator'} className="w-10 h-10 rounded-full border border-white/10" referrerPolicy="no-referrer" />
+                <div>
+                  <p className="text-[10px] text-text-secondary font-bold uppercase tracking-widest">Curated by</p>
+                  <p className="text-sm font-bold text-white">{featuredCollection?.author?.name || 'AIToolShelf'}</p>
                 </div>
               </div>
-              <div className="w-px h-10 bg-white/20" />
-              <div className="text-left">
-                <p className="text-xs text-white/60 font-medium tracking-wider uppercase">Tools</p>
-                <p className="text-base font-bold text-white">{featuredCollection?.toolCount || 0}+ Items</p>
-              </div>
+              <span className="px-4 py-2 rounded-xl bg-primary text-white text-xs font-bold flex items-center gap-2">
+                {featuredCollection?.toolCount || 0} Tools <ArrowRight className="w-4 h-4" />
+              </span>
             </div>
           </div>
-          <div className="absolute bottom-12 right-12">
-            <motion.button
-              whileHover={{ scale: 1.1, backgroundColor: '#ffffff' }}
-              className="w-20 h-20 rounded-full bg-white/90 backdrop-blur-md text-black flex items-center justify-center shadow-2xl"
-            >
-              <ArrowRight className="w-10 h-10" />
-            </motion.button>
-          </div>
-        </motion.div>
+        </div>
       </section>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-        {otherCollections.map((collection, idx) => (
-          <motion.div
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-10">
+        {otherCollections.map((collection) => (
+          <div
             key={collection.id}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: idx * 0.1 }}
-            whileHover={{ y: -12 }}
             onClick={() => onCollectionClick(collection)}
-            className="group cursor-pointer bg-card rounded-[3rem] overflow-hidden border border-white/5 shadow-2xl hover:border-secondary/40 transition-all duration-500"
+            className="glow-card group cursor-pointer bg-card rounded-[2rem] sm:rounded-[2.5rem] overflow-hidden border border-white/5 shadow-xl hover:border-secondary/40 flex flex-col justify-between"
           >
-            <div className="aspect-[21/10] relative overflow-hidden">
-              <img src={collection.coverImage} alt={collection.title} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000" referrerPolicy="no-referrer" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
-              <div className="absolute bottom-8 left-10 right-10 flex items-end justify-between">
-                <div className="space-y-2">
-                  <div className="flex gap-2">
-                    {collection.tags?.slice(0, 2).map(tag => (
-                      <span key={tag} className="px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-[10px] font-bold text-white uppercase tracking-[0.2em]">
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                  <h3 className="text-3xl font-bold text-white tracking-tight">{collection.title}</h3>
-                </div>
-                <div className="px-5 py-2.5 rounded-2xl bg-primary/90 backdrop-blur-md text-white text-xs font-bold shadow-2xl shadow-primary/40 border border-white/10">
+            <div>
+              <div className="aspect-[16/9] relative overflow-hidden bg-white/5">
+                <img src={collection.coverImage} loading="lazy" decoding="async" alt={collection.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" referrerPolicy="no-referrer" />
+                <div className="absolute top-4 right-4 px-3.5 py-1.5 rounded-full bg-black/80 text-white text-[11px] font-bold border border-white/10">
                   {collection.toolCount} Tools
                 </div>
               </div>
-            </div>
-            <div className="p-10 space-y-8">
-              <p className="text-text-secondary text-lg leading-relaxed line-clamp-3">{collection.description}</p>
-              <div className="flex items-center justify-between pt-8 border-t border-white/5">
-                <div className="flex items-center gap-4">
-                  <img src={collection.author?.avatar || ''} alt={collection.author?.name || 'Curator'} className="w-10 h-10 rounded-full border border-white/10 shadow-lg" referrerPolicy="no-referrer" />
-                  <div className="text-left">
-                    <p className="text-[10px] text-text-secondary font-bold uppercase tracking-widest">Curator</p>
-                    <p className="text-sm font-bold text-white">{collection.author?.name || 'AIToolShelf'}</p>
-                  </div>
+              <div className="p-6 sm:p-8 space-y-4">
+                <div className="flex flex-wrap gap-2">
+                  {collection.tags?.slice(0, 3).map(tag => (
+                    <span key={tag} className="px-2.5 py-1 rounded-md bg-white/5 border border-white/10 text-[10px] font-bold text-text-secondary uppercase tracking-wider">
+                      {tag}
+                    </span>
+                  ))}
                 </div>
-                <div className="flex -space-x-3">
-                  {(collection.toolIds || []).slice(0, 4).map((tid, i) => {
-                    const tool = tools.find(t => t.id === tid);
-                    return tool ? (
-                      <motion.div 
-                        key={tid} 
-                        whileHover={{ y: -4, zIndex: 10 }}
-                        className="w-10 h-10 rounded-xl border-2 border-card bg-card overflow-hidden shadow-lg"
-                      >
-                        <img src={tool.logo} alt={tool.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
-                      </motion.div>
-                    ) : null;
-                  })}
-                  {(collection.toolIds || []).length > 4 && (
-                    <div className="w-10 h-10 rounded-xl border-2 border-card bg-white/5 flex items-center justify-center text-[10px] font-bold text-text-secondary backdrop-blur-sm">
-                      +{(collection.toolIds || []).length - 4}
-                    </div>
-                  )}
-                </div>
+                <h3 className="text-2xl font-bold text-white tracking-tight font-display group-hover:text-primary transition-colors">{collection.title}</h3>
+                <p className="text-text-secondary text-sm sm:text-base leading-relaxed line-clamp-2">{collection.description}</p>
               </div>
             </div>
-          </motion.div>
+            <div className="px-6 sm:px-8 pb-6 sm:pb-8 pt-4 border-t border-white/5 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <img src={collection.author?.avatar || ''} loading="lazy" decoding="async" alt={collection.author?.name || 'Curator'} className="w-8 h-8 rounded-full border border-white/10" referrerPolicy="no-referrer" />
+                <span className="text-xs font-bold text-white">{collection.author?.name || 'AIToolShelf'}</span>
+              </div>
+              <div className="flex -space-x-2">
+                {(collection.toolIds || []).slice(0, 4).map((tid) => {
+                  const tool = tools.find(t => t.id === tid);
+                  return tool ? (
+                    <div key={tid} className="w-8 h-8 rounded-lg border-2 border-card bg-card overflow-hidden">
+                      <img src={tool.logo} loading="lazy" decoding="async" alt={tool.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
+                    </div>
+                  ) : null;
+                })}
+              </div>
+            </div>
+          </div>
         ))}
       </div>
 
@@ -2737,67 +2701,79 @@ const CollectionDetail: React.FC<{ collection: Collection; tools: Tool[]; onBack
 
   return (
     <motion.div
-      initial={{ opacity: 0, x: 20 }}
-      animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: -20 }}
-      className="space-y-16"
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -12 }}
+      className="space-y-10 py-6 pb-20"
     >
-      <div className="relative h-[60vh] -mx-10 -mt-10 rounded-b-[5rem] overflow-hidden group">
-        <img 
-          src={collection.coverImage} 
-          alt={collection.title} 
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-[2000ms]"
-          referrerPolicy="no-referrer"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-r from-background via-transparent to-transparent" />
-        
-        <div className="absolute top-12 left-12">
-          <motion.button
-            whileHover={{ scale: 1.1, x: -4 }}
-            onClick={onBack}
-            className="flex items-center gap-3 px-6 py-3 rounded-2xl bg-white/10 backdrop-blur-xl border border-white/20 text-white font-bold text-sm shadow-2xl hover:bg-white/20 transition-all"
-          >
-            <ArrowLeft className="w-5 h-5" /> Back to Collections
-          </motion.button>
+      {/* Top Back Navigation (always unobstructed above cover image) */}
+      <div className="flex items-center justify-between">
+        <button
+          type="button"
+          onClick={onBack}
+          className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-text-secondary hover:text-white hover:bg-white/10 transition-colors text-sm font-bold cursor-pointer"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span>Back to Collections</span>
+        </button>
+        <div className="flex items-center gap-2">
+          {collection?.tags?.slice(0, 3).map(tag => (
+            <span key={tag} className="hidden sm:inline-flex px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-bold uppercase tracking-widest">
+              {tag}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* Clean Collection Cover Image */}
+      <div className="rounded-[2rem] sm:rounded-[3rem] overflow-hidden border border-white/10 shadow-2xl bg-card">
+        <div className="relative h-[220px] sm:h-[340px] md:h-[420px] overflow-hidden group">
+          <img 
+            src={collection.coverImage} 
+            alt={collection.title} 
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+            referrerPolicy="no-referrer"
+          />
         </div>
 
-        <div className="absolute bottom-20 left-12 right-12 max-w-4xl space-y-8">
-          <div className="flex flex-wrap gap-3">
+        {/* Clean Metadata Below Cover Image */}
+        <div className="p-6 sm:p-10 space-y-6 border-t border-white/5">
+          <div className="flex flex-wrap gap-2 sm:hidden">
             {collection?.tags?.map(tag => (
-              <span key={tag} className="px-4 py-1.5 rounded-full bg-primary/20 border border-primary/30 text-primary text-[10px] font-bold uppercase tracking-[0.2em] shadow-2xl">
+              <span key={tag} className="px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-bold uppercase tracking-widest">
                 {tag}
               </span>
             ))}
           </div>
-          <h1 className="text-6xl md:text-8xl font-bold text-white tracking-tight leading-none font-display">{collection.title}</h1>
-          <p className="text-xl md:text-2xl text-text-secondary max-w-3xl leading-relaxed font-medium">{collection.description}</p>
-          
-          <div className="flex items-center gap-12 pt-6">
-            <div className="flex items-center gap-5">
-              <img src={collection?.author?.avatar || ''} alt={collection?.author?.name || 'Curator'} className="w-16 h-16 rounded-full border-2 border-white/20 shadow-2xl" referrerPolicy="no-referrer" />
+          <div className="space-y-3">
+            <h1 className="text-3xl sm:text-5xl md:text-6xl font-bold text-white tracking-tight leading-tight font-display">{collection.title}</h1>
+            <p className="text-base sm:text-xl text-text-secondary max-w-3xl leading-relaxed">{collection.description}</p>
+          </div>
+          <div className="flex flex-wrap items-center gap-6 sm:gap-10 pt-4 border-t border-white/5">
+            <div className="flex items-center gap-3">
+              <img src={collection?.author?.avatar || ''} alt={collection?.author?.name || 'Curator'} className="w-11 h-11 rounded-full border border-white/10" referrerPolicy="no-referrer" />
               <div>
-                <p className="text-xs text-text-secondary font-bold uppercase tracking-widest mb-1">Curated by</p>
-                <p className="text-xl font-bold text-white">{collection?.author?.name || 'AIToolShelf'}</p>
+                <p className="text-[10px] text-text-secondary font-bold uppercase tracking-widest">Curated by</p>
+                <p className="text-sm sm:text-base font-bold text-white">{collection?.author?.name || 'AIToolShelf'}</p>
               </div>
             </div>
-            <div className="w-px h-12 bg-white/10" />
+            <div className="w-px h-8 bg-white/10 hidden sm:block" />
             <div>
-              <p className="text-xs text-text-secondary font-bold uppercase tracking-widest mb-1">Total Tools</p>
-              <p className="text-xl font-bold text-white">{collection.toolCount} Hand-picked Items</p>
+              <p className="text-[10px] text-text-secondary font-bold uppercase tracking-widest">Included</p>
+              <p className="text-sm sm:text-base font-bold text-white">{collectionTools.length} Hand-picked Tools</p>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="space-y-12">
+      <div className="space-y-8">
         <div className="flex items-center justify-between">
-          <h2 className="text-4xl font-bold font-display">Inside this Collection</h2>
-          <div className="flex items-center gap-4 text-text-secondary text-sm font-bold">
-            <LayoutGrid className="w-5 h-5" /> Grid View
+          <h2 className="text-2xl sm:text-4xl font-bold font-display">Inside this Collection</h2>
+          <div className="flex items-center gap-2 text-text-secondary text-sm font-bold">
+            <LayoutGrid className="w-5 h-5" /> {collectionTools.length} Tools
           </div>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 sm:gap-8">
           {collectionTools.map((tool, idx) => (
             <ToolCard key={tool.id} tool={tool} index={idx} onClick={() => onToolClick(tool)} />
           ))}
