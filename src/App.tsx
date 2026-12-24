@@ -1332,31 +1332,11 @@ const App: React.FC = () => {
                     </motion.div>
                   )}
 
-                  {/* Royal Blue Hero Showcase (Screenshot Design Language) */}
+                  {/* Royal Blue Winter Hero Showcase */}
                   {!selectedCategory && (
-                    <section className="blue-banner-surface relative rounded-[2rem] overflow-hidden bg-gradient-to-br from-[#2B6BFF] via-[#1D68FF] to-[#3B5BDB] px-5 py-12 sm:px-12 sm:py-16 md:py-20 text-center shadow-[0_24px_60px_-15px_rgba(29,104,255,0.35)]">
-                      {/* Soft Organic Wave Geometry */}
-                      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-                        <div className="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-white/10 blur-3xl" />
-                        <div className="absolute -bottom-32 -right-16 w-[460px] h-[460px] rounded-full bg-indigo-900/25 blur-3xl" />
-                        <svg
-                          viewBox="0 0 1440 320"
-                          preserveAspectRatio="none"
-                          fill="none"
-                          aria-hidden="true"
-                          className="absolute bottom-0 inset-x-0 w-full h-44 sm:h-56 opacity-20"
-                        >
-                          <path
-                            d="M0,224 C240,120 480,300 760,210 C1040,120 1240,190 1440,130 L1440,320 L0,320 Z"
-                            fill="#FFFFFF"
-                          />
-                          <path
-                            d="M0,260 C320,310 640,170 980,245 C1180,285 1330,240 1440,215 L1440,320 L0,320 Z"
-                            fill="#FFFFFF"
-                            fillOpacity="0.45"
-                          />
-                        </svg>
-                      </div>
+                    <section className="blue-banner-surface relative rounded-[2rem] overflow-hidden bg-gradient-to-br from-[#2563EB] via-[#1D68FF] to-[#3B5BDB] px-5 py-12 sm:px-12 sm:py-16 md:py-20 text-center shadow-[0_24px_60px_-15px_rgba(29,104,255,0.35)]">
+                      {/* Animated Fluid Winter Waves, Frost Glow & Scattering Droplets */}
+                      <WinterWaveBackdrop />
 
                       <div className="relative z-10 max-w-4xl mx-auto space-y-6">
                         <p className="text-xs sm:text-sm font-medium text-blue-100">
@@ -2318,6 +2298,157 @@ const BrandMark: React.FC<{ size?: 'sm' | 'md' }> = ({ size = 'md' }) => (
       </g>
       <circle cx="24" cy="8.5" r="2" fill="#FFFFFF" />
     </svg>
+  </div>
+);
+
+const WINTER_DROPLETS: Array<{ left: string; bottom: string; size: number; dx: string; dy: string; dur: string; delay: string }> = [
+  { left: '5%', bottom: '18%', size: 5, dx: '22px', dy: '-44px', dur: '2.9s', delay: '0s' },
+  { left: '11%', bottom: '14%', size: 4, dx: '-18px', dy: '-38px', dur: '3.4s', delay: '0.7s' },
+  { left: '17%', bottom: '20%', size: 6, dx: '28px', dy: '-54px', dur: '3.1s', delay: '1.3s' },
+  { left: '23%', bottom: '15%', size: 3.5, dx: '-14px', dy: '-32px', dur: '2.6s', delay: '0.4s' },
+  { left: '29%', bottom: '21%', size: 5.5, dx: '24px', dy: '-48px', dur: '3.5s', delay: '1.8s' },
+  { left: '35%', bottom: '16%', size: 4, dx: '16px', dy: '-40px', dur: '2.8s', delay: '0.9s' },
+  { left: '41%', bottom: '19%', size: 6.5, dx: '-24px', dy: '-56px', dur: '3.6s', delay: '2.1s' },
+  { left: '47%', bottom: '15%', size: 4.5, dx: '20px', dy: '-42px', dur: '3.0s', delay: '0.2s' },
+  { left: '53%', bottom: '20%', size: 5, dx: '-22px', dy: '-50px', dur: '3.3s', delay: '1.5s' },
+  { left: '59%', bottom: '16%', size: 3.5, dx: '14px', dy: '-34px', dur: '2.7s', delay: '2.4s' },
+  { left: '65%', bottom: '22%', size: 6, dx: '26px', dy: '-52px', dur: '3.2s', delay: '0.6s' },
+  { left: '71%', bottom: '15%', size: 4, dx: '-16px', dy: '-38px', dur: '2.9s', delay: '1.9s' },
+  { left: '77%', bottom: '19%', size: 5.5, dx: '20px', dy: '-46px', dur: '3.4s', delay: '1.1s' },
+  { left: '83%', bottom: '17%', size: 4.5, dx: '-20px', dy: '-42px', dur: '3.1s', delay: '2.6s' },
+  { left: '89%', bottom: '21%', size: 6, dx: '18px', dy: '-50px', dur: '3.5s', delay: '0.3s' },
+  { left: '94%', bottom: '15%', size: 4, dx: '-22px', dy: '-36px', dur: '2.8s', delay: '1.6s' },
+];
+
+const WINTER_SNOW_FLURRIES: Array<{ left: string; top: string; size: number; drift: string; dur: string; delay: string }> = [
+  { left: '8%', top: '8%', size: 3, drift: '18px', dur: '8.5s', delay: '0s' },
+  { left: '16%', top: '4%', size: 4, drift: '-22px', dur: '10.2s', delay: '1.8s' },
+  { left: '26%', top: '10%', size: 2.5, drift: '16px', dur: '7.8s', delay: '3.2s' },
+  { left: '38%', top: '5%', size: 3.5, drift: '-14px', dur: '9.4s', delay: '0.9s' },
+  { left: '50%', top: '7%', size: 4, drift: '20px', dur: '11s', delay: '4.1s' },
+  { left: '62%', top: '3%', size: 3, drift: '-18px', dur: '8.8s', delay: '2.3s' },
+  { left: '74%', top: '9%', size: 3.5, drift: '24px', dur: '9.8s', delay: '5.0s' },
+  { left: '84%', top: '6%', size: 2.5, drift: '-16px', dur: '8.2s', delay: '1.2s' },
+  { left: '92%', top: '11%', size: 4, drift: '-20px', dur: '10.6s', delay: '3.7s' },
+];
+
+const WinterWaveBackdrop: React.FC = () => (
+  <div className="absolute inset-0 overflow-hidden pointer-events-none select-none" aria-hidden="true">
+    {/* Frosted Winter Sky Glows */}
+    <div className="absolute -top-28 -left-20 w-[420px] h-[420px] rounded-full bg-sky-200/20 blur-3xl" />
+    <div className="absolute top-6 right-1/4 w-72 h-72 rounded-full bg-cyan-200/15 blur-3xl" />
+    <div className="absolute -bottom-32 -right-16 w-[480px] h-[480px] rounded-full bg-indigo-950/35 blur-3xl" />
+
+    {/* Soft Winter Snow / Ice Mist Flurries */}
+    {WINTER_SNOW_FLURRIES.map((flake, idx) => (
+      <span
+        key={idx}
+        style={
+          {
+            left: flake.left,
+            top: flake.top,
+            width: `${flake.size}px`,
+            height: `${flake.size}px`,
+            '--snow-drift': flake.drift,
+            '--snow-dur': flake.dur,
+            '--snow-delay': flake.delay,
+          } as React.CSSProperties
+        }
+        className="winter-snow absolute rounded-full"
+      />
+    ))}
+
+    {/* Layered Seamless Fluid Winter Waves */}
+    <div className="winter-wave-swell absolute -bottom-2 inset-x-0 h-48 sm:h-60">
+      {/* Back Glacial Mist Wave */}
+      <svg
+        viewBox="0 0 2880 320"
+        preserveAspectRatio="none"
+        fill="none"
+        className="winter-wave-track-slow absolute bottom-0 left-0 w-[200%] h-full opacity-30"
+      >
+        <defs>
+          <linearGradient id="winterWaveBack" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#E0F2FE" stopOpacity="0.85" />
+            <stop offset="100%" stopColor="#93C5FD" stopOpacity="0.1" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M0,170 C240,170 480,105 720,105 C960,105 1200,170 1440,170 C1680,170 1920,105 2160,105 C2400,105 2640,170 2880,170 L2880,320 L0,320 Z"
+          fill="url(#winterWaveBack)"
+        />
+      </svg>
+
+      {/* Mid Frosted Swell Wave */}
+      <svg
+        viewBox="0 0 2880 320"
+        preserveAspectRatio="none"
+        fill="none"
+        className="winter-wave-track-mid absolute bottom-0 left-0 w-[200%] h-[86%] opacity-40"
+      >
+        <defs>
+          <linearGradient id="winterWaveMid" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.72" />
+            <stop offset="100%" stopColor="#BAE6FD" stopOpacity="0.12" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M0,150 C240,150 480,225 720,225 C960,225 1200,150 1440,150 C1680,150 1920,225 2160,225 C2400,225 2640,150 2880,150 L2880,320 L0,320 Z"
+          fill="url(#winterWaveMid)"
+        />
+        <path
+          d="M0,150 C240,150 480,225 720,225 C960,225 1200,150 1440,150 C1680,150 1920,225 2160,225 C2400,225 2640,150 2880,150"
+          stroke="#E0F2FE"
+          strokeOpacity="0.55"
+          strokeWidth="2.5"
+        />
+      </svg>
+
+      {/* Front Crisp Ice-Foam Crest Wave */}
+      <svg
+        viewBox="0 0 2880 320"
+        preserveAspectRatio="none"
+        fill="none"
+        className="winter-wave-track-fast absolute bottom-0 left-0 w-[200%] h-[72%] opacity-45"
+      >
+        <defs>
+          <linearGradient id="winterWaveFront" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.78" />
+            <stop offset="100%" stopColor="#E0F2FE" stopOpacity="0.18" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M0,210 C240,210 480,135 720,135 C960,135 1200,210 1440,210 C1680,210 1920,135 2160,135 C2400,135 2640,210 2880,210 L2880,320 L0,320 Z"
+          fill="url(#winterWaveFront)"
+        />
+        <path
+          d="M0,210 C240,210 480,135 720,135 C960,135 1200,210 1440,210 C1680,210 1920,135 2160,135 C2400,135 2640,210 2880,210"
+          stroke="#FFFFFF"
+          strokeOpacity="0.7"
+          strokeWidth="3"
+        />
+      </svg>
+
+      {/* Scattering Water Droplets & Ice Spray */}
+      {WINTER_DROPLETS.map((drop, idx) => (
+        <span
+          key={idx}
+          style={
+            {
+              left: drop.left,
+              bottom: drop.bottom,
+              width: `${drop.size}px`,
+              height: `${drop.size}px`,
+              '--drop-x': drop.dx,
+              '--drop-y': drop.dy,
+              '--drop-dur': drop.dur,
+              '--drop-delay': drop.delay,
+            } as React.CSSProperties
+          }
+          className="winter-droplet absolute rounded-full"
+        />
+      ))}
+    </div>
   </div>
 );
 
