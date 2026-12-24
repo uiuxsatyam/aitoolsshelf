@@ -804,9 +804,8 @@ const App: React.FC = () => {
         {/* Sidebar (Fluid Collapsible Floating-Icon Rail on Desktop) */}
         <aside
           onMouseLeave={handleRailLeave}
-          className={`fixed inset-y-0 left-0 z-50 bg-card/95 backdrop-blur-xl border-r border-white/10 transition-[width,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] transform ${
-            isSidebarOpen ? 'translate-x-0' : '-translate-x-full'
-          } lg:relative lg:translate-x-0 ${isSidebarCollapsed ? 'w-72 lg:w-[82px]' : 'w-72 sm:w-64'}`}
+          className={`fixed inset-y-0 left-0 z-50 bg-card/95 backdrop-blur-xl border-r border-white/10 transition-[width,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] transform ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'
+            } lg:relative lg:translate-x-0 ${isSidebarCollapsed ? 'w-72 lg:w-[82px]' : 'w-72 sm:w-64'}`}
         >
           {/* Floating Desktop Collapse Toggle */}
           <button
@@ -820,24 +819,28 @@ const App: React.FC = () => {
           </button>
 
           <div
-            className={`flex flex-col h-full pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))] transition-all duration-300 ${
-              isSidebarCollapsed ? 'p-4 lg:px-3 lg:py-5' : 'p-5 sm:p-6'
-            }`}
+            className={`flex flex-col h-full pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))] transition-all duration-300 ${isSidebarCollapsed ? 'p-4 lg:px-3 lg:py-5' : 'p-5 sm:p-6'
+              }`}
           >
-            {/* Logo */}
+            {/* Brand Wordmark */}
             <div className={`flex items-center mb-6 sm:mb-8 ${isSidebarCollapsed ? 'lg:justify-center justify-between' : 'justify-between'}`}>
               <motion.div
-                whileHover={{ scale: 1.03 }}
-                className={`flex items-center gap-3 cursor-pointer group ${isSidebarCollapsed ? 'lg:px-0 px-2' : 'px-2'}`}
+                whileHover={{ scale: 1.02 }}
+                className={`flex items-center cursor-pointer group ${isSidebarCollapsed ? 'lg:px-0 px-1' : 'px-1'}`}
                 onClick={() => navigateToView('explore')}
                 onMouseEnter={handleRailHover('ToolShelf AI')}
+                onMouseLeave={handleRailLeave}
               >
-                <BrandMark size="md" />
-                <div className={`flex flex-col overflow-hidden transition-all duration-200 ${isSidebarCollapsed ? 'lg:w-0 lg:opacity-0' : 'w-auto opacity-100'}`}>
-                  <span className="text-lg sm:text-xl font-black tracking-tight text-white font-display leading-none whitespace-nowrap">
+                {isSidebarCollapsed && (
+                  <span className="hidden lg:inline-flex items-center justify-center text-sm font-black tracking-tight text-white font-display whitespace-nowrap">
+                    TS<span className="text-primary">.AI</span>
+                  </span>
+                )}
+                <div className={`flex flex-col overflow-hidden transition-all duration-200 ${isSidebarCollapsed ? 'lg:hidden' : ''}`}>
+                  <span className="text-xl sm:text-[22px] font-black tracking-tight text-white font-display leading-none whitespace-nowrap">
                     ToolShelf <span className="text-primary">AI</span>
                   </span>
-                  <span className="text-[10px] font-bold text-text-secondary tracking-[0.22em] uppercase mt-1 whitespace-nowrap">AI Directory</span>
+                  <span className="text-[10px] font-bold text-text-secondary tracking-[0.22em] uppercase mt-1.5 whitespace-nowrap">AI Directory</span>
                 </div>
               </motion.div>
               <button
@@ -1000,11 +1003,10 @@ const App: React.FC = () => {
                         setSelectedArticle(null);
                         setSelectedMarketplaceItem(null);
                       }}
-                      className={`flex items-center cursor-pointer group/trending ${
-                        isSidebarCollapsed
-                          ? 'gap-3 p-1.5 lg:p-0 lg:justify-center lg:w-10 lg:h-10 rounded-xl lg:bg-white/5 lg:border lg:border-white/10 lg:hover:border-primary/40 lg:shadow-sm'
-                          : 'gap-3 p-1.5 rounded-xl hover:bg-white/5'
-                      }`}
+                      className={`flex items-center cursor-pointer group/trending ${isSidebarCollapsed
+                        ? 'gap-3 p-1.5 lg:p-0 lg:justify-center lg:w-10 lg:h-10 rounded-xl lg:bg-white/5 lg:border lg:border-white/10 lg:hover:border-primary/40 lg:shadow-sm'
+                        : 'gap-3 p-1.5 rounded-xl hover:bg-white/5'
+                        }`}
                     >
                       <img src={tool.logo} onError={(e) => handleLogoError(e, tool.name, tool.url)} className="w-8 h-8 rounded-lg object-cover border border-white/10 shrink-0" alt={tool.name} referrerPolicy="no-referrer" />
                       <div className={`flex-1 min-w-0 ${isSidebarCollapsed ? 'lg:hidden' : ''}`}>
@@ -1025,9 +1027,8 @@ const App: React.FC = () => {
                 onMouseEnter={handleRailHover('Submit a Tool')}
                 onMouseLeave={handleRailLeave}
                 aria-label="Submit a Tool"
-                className={`sidebar-item w-full text-primary hover:bg-primary/10 ${
-                  isSidebarCollapsed ? 'lg:justify-center lg:px-0 lg:w-11 lg:h-11 lg:rounded-2xl' : ''
-                }`}
+                className={`sidebar-item w-full text-primary hover:bg-primary/10 ${isSidebarCollapsed ? 'lg:justify-center lg:px-0 lg:w-11 lg:h-11 lg:rounded-2xl' : ''
+                  }`}
                 onClick={() => {
                   setModalType('submission');
                   setIsSubmitModalOpen(true);
@@ -1078,10 +1079,9 @@ const App: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigateToView('explore')}
-                className="flex items-center gap-2 lg:hidden min-w-0"
+                className="flex items-center lg:hidden min-w-0"
               >
-                <BrandMark size="sm" />
-                <span className="text-base font-black tracking-tight text-white font-display truncate">
+                <span className="text-lg font-black tracking-tight text-white font-display truncate">
                   ToolShelf <span className="text-primary">AI</span>
                 </span>
               </button>
@@ -2380,20 +2380,17 @@ const SidebarItem: React.FC<{
     onMouseEnter={onRailHover}
     onMouseLeave={onRailLeave}
     aria-label={label}
-    className={`sidebar-item w-full group transition-all duration-200 ${
-      collapsed ? 'lg:justify-center lg:px-0 lg:py-1.5' : ''
-    } ${active ? 'active' : ''}`}
+    className={`sidebar-item w-full group transition-all duration-200 ${collapsed ? 'lg:justify-center lg:px-0 lg:py-1.5' : ''
+      } ${active ? 'active' : ''}`}
   >
     <span
-      className={`flex items-center justify-center border transition-all duration-200 shrink-0 ${
-        collapsed
-          ? 'w-8 h-8 rounded-xl lg:w-10 lg:h-10 lg:rounded-2xl lg:shadow-sm lg:group-hover:-translate-y-0.5'
-          : 'w-8 h-8 rounded-xl'
-      } ${
-        active
+      className={`flex items-center justify-center border transition-all duration-200 shrink-0 ${collapsed
+        ? 'w-8 h-8 rounded-xl lg:w-10 lg:h-10 lg:rounded-2xl lg:shadow-sm lg:group-hover:-translate-y-0.5'
+        : 'w-8 h-8 rounded-xl'
+        } ${active
           ? 'bg-primary text-white border-primary shadow-[0_6px_16px_-4px_rgba(37,99,235,0.5)] ring-2 ring-primary/25'
           : `${SIDEBAR_TONE_CLASSES[tone]} group-hover:scale-105 group-hover:shadow-md`
-      }`}
+        }`}
     >
       {icon}
     </span>
