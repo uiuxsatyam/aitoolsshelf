@@ -54,7 +54,23 @@ import {
   Server,
   LayoutTemplate,
   Wand2,
-  FileCode2
+  FileCode2,
+  PenTool,
+  Image,
+  Video,
+  Code,
+  Music,
+  BarChart3,
+  Palette,
+  Database,
+  Box,
+  Briefcase,
+  GraduationCap,
+  HeartPulse,
+  Scale,
+  DollarSign,
+  PanelLeftClose,
+  PanelLeftOpen
 } from 'lucide-react';
 import { GoogleGenAI } from "@google/genai";
 import { motion, AnimatePresence, MotionConfig } from 'motion/react';
@@ -436,8 +452,8 @@ const AIAssistant: React.FC<{ isOpen: boolean; onClose: () => void; tools: Tool[
                       <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0 shadow-lg text-[10px] text-white font-bold tracking-tighter">TS</div>
                     )}
                     <div className={`max-w-[82%] px-6 py-4 text-sm leading-relaxed shadow-sm ${msg.role === 'user'
-                        ? 'bg-primary text-white rounded-[2rem] rounded-tr-none'
-                        : 'bg-white/5 border border-white/10 text-gray-200 backdrop-blur-sm rounded-[2rem] rounded-tl-none font-medium'
+                      ? 'bg-primary text-white rounded-[2rem] rounded-tr-none'
+                      : 'bg-white/5 border border-white/10 text-gray-200 backdrop-blur-sm rounded-[2rem] rounded-tl-none font-medium'
                       }`}>
                       {msg.content}
                     </div>
@@ -560,6 +576,27 @@ const App: React.FC = () => {
   const [isCatFilterOpen, setIsCatFilterOpen] = useState(true);
   const [isPriceFilterOpen, setIsPriceFilterOpen] = useState(true);
   const [isTagFilterOpen, setIsTagFilterOpen] = useState(true);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return localStorage.getItem('toolshelf-sidebar-collapsed') === 'true';
+  });
+  const [railTooltip, setRailTooltip] = useState<{ label: string; badge?: string; top: number } | null>(null);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('toolshelf-sidebar-collapsed', String(isSidebarCollapsed));
+    } catch {
+      // ignore storage errors
+    }
+    if (!isSidebarCollapsed) setRailTooltip(null);
+  }, [isSidebarCollapsed]);
+
+  const handleRailHover = (label: string, badge?: string) => (e: React.MouseEvent<HTMLElement>) => {
+    if (!isSidebarCollapsed) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    setRailTooltip({ label, badge, top: rect.top + rect.height / 2 });
+  };
+  const handleRailLeave = () => setRailTooltip(null);
   const [marketplaceWishlist, setMarketplaceWishlist] = useState<string[]>(() => {
     if (typeof window === 'undefined') return [];
     try {
@@ -764,24 +801,43 @@ const App: React.FC = () => {
           />
         )}
 
-        {/* Sidebar */}
+        {/* Sidebar (Fluid Collapsible Floating-Icon Rail on Desktop) */}
         <aside
-          className={`fixed inset-y-0 left-0 z-50 w-72 sm:w-64 bg-card/95 backdrop-blur-xl border-r border-white/5 transition-transform duration-300 ease-out transform ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'} lg:relative lg:translate-x-0`}
+          onMouseLeave={handleRailLeave}
+          className={`fixed inset-y-0 left-0 z-50 bg-card/95 backdrop-blur-xl border-r border-white/10 transition-[width,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] transform ${
+            isSidebarOpen ? 'translate-x-0' : '-translate-x-full'
+          } lg:relative lg:translate-x-0 ${isSidebarCollapsed ? 'w-72 lg:w-[82px]' : 'w-72 sm:w-64'}`}
         >
-          <div className="flex flex-col h-full p-5 sm:p-6 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+          {/* Floating Desktop Collapse Toggle */}
+          <button
+            type="button"
+            onClick={() => setIsSidebarCollapsed((prev) => !prev)}
+            aria-label={isSidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            title={isSidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            className="hidden lg:flex absolute -right-3.5 top-7 w-7 h-7 rounded-full bg-card border border-white/15 shadow-md items-center justify-center text-text-secondary hover:text-primary hover:border-primary/40 hover:scale-105 transition-all z-50"
+          >
+            {isSidebarCollapsed ? <PanelLeftOpen className="w-3.5 h-3.5" /> : <PanelLeftClose className="w-3.5 h-3.5" />}
+          </button>
+
+          <div
+            className={`flex flex-col h-full pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))] transition-all duration-300 ${
+              isSidebarCollapsed ? 'p-4 lg:px-3 lg:py-5' : 'p-5 sm:p-6'
+            }`}
+          >
             {/* Logo */}
-            <div className="flex items-center justify-between mb-8 sm:mb-10">
+            <div className={`flex items-center mb-6 sm:mb-8 ${isSidebarCollapsed ? 'lg:justify-center justify-between' : 'justify-between'}`}>
               <motion.div
-                whileHover={{ scale: 1.02 }}
-                className="flex items-center gap-3 px-2 cursor-pointer group"
+                whileHover={{ scale: 1.03 }}
+                className={`flex items-center gap-3 cursor-pointer group ${isSidebarCollapsed ? 'lg:px-0 px-2' : 'px-2'}`}
                 onClick={() => navigateToView('explore')}
+                onMouseEnter={handleRailHover('ToolShelf AI')}
               >
                 <BrandMark size="md" />
-                <div className="flex flex-col">
-                  <span className="text-lg sm:text-xl font-black tracking-tight text-white font-display leading-none">
+                <div className={`flex flex-col overflow-hidden transition-all duration-200 ${isSidebarCollapsed ? 'lg:w-0 lg:opacity-0' : 'w-auto opacity-100'}`}>
+                  <span className="text-lg sm:text-xl font-black tracking-tight text-white font-display leading-none whitespace-nowrap">
                     ToolShelf <span className="text-primary">AI</span>
                   </span>
-                  <span className="text-[10px] font-bold text-text-secondary tracking-[0.22em] uppercase mt-1">AI Directory</span>
+                  <span className="text-[10px] font-bold text-text-secondary tracking-[0.22em] uppercase mt-1 whitespace-nowrap">AI Directory</span>
                 </div>
               </motion.div>
               <button
@@ -795,17 +851,21 @@ const App: React.FC = () => {
             </div>
 
             {/* Navigation */}
-            <nav className="flex-1 space-y-1.5 overflow-y-auto custom-scrollbar pr-2">
-              <SidebarItem icon={<Home className="w-4 h-4" />} label="Explore" active={view === 'explore' && !selectedCategory && !selectedTool && !selectedEcosystemItem} onClick={() => navigateToView('explore')} />
-              <SidebarItem icon={<FileText className="w-4 h-4" />} label="Articles" active={view === 'articles' && !selectedArticle} onClick={() => navigateToView('articles')} />
-              <SidebarItem icon={<Layers className="w-4 h-4" />} label="Collections" active={view === 'collections' && !selectedCollection} onClick={() => navigateToView('collections')} badge="Hot" />
-              <SidebarItem icon={<ShoppingCart className="w-4 h-4" />} label="Marketplace" badge="AI" active={view === 'marketplace' && !selectedMarketplaceItem} onClick={() => navigateToView('marketplace')} />
-              <SidebarItem icon={<User className="w-4 h-4" />} label="Profile" />
+            <nav className={`flex-1 space-y-1.5 overflow-y-auto custom-scrollbar ${isSidebarCollapsed ? 'lg:pr-0 pr-2' : 'pr-2'}`}>
+              <SidebarItem collapsed={isSidebarCollapsed} tone="blue" onRailHover={handleRailHover('Explore')} onRailLeave={handleRailLeave} icon={<Home className="w-4 h-4" />} label="Explore" active={view === 'explore' && !selectedCategory && !selectedTool && !selectedEcosystemItem} onClick={() => navigateToView('explore')} />
+              <SidebarItem collapsed={isSidebarCollapsed} tone="indigo" onRailHover={handleRailHover('Articles')} onRailLeave={handleRailLeave} icon={<FileText className="w-4 h-4" />} label="Articles" active={view === 'articles' && !selectedArticle} onClick={() => navigateToView('articles')} />
+              <SidebarItem collapsed={isSidebarCollapsed} tone="violet" onRailHover={handleRailHover('Collections', 'Hot')} onRailLeave={handleRailLeave} icon={<Layers className="w-4 h-4" />} label="Collections" active={view === 'collections' && !selectedCollection} onClick={() => navigateToView('collections')} badge="Hot" />
+              <SidebarItem collapsed={isSidebarCollapsed} tone="emerald" onRailHover={handleRailHover('Marketplace', 'AI')} onRailLeave={handleRailLeave} icon={<ShoppingBag className="w-4 h-4" />} label="Marketplace" badge="AI" active={view === 'marketplace' && !selectedMarketplaceItem} onClick={() => navigateToView('marketplace')} />
+              <SidebarItem collapsed={isSidebarCollapsed} tone="cyan" onRailHover={handleRailHover('Profile')} onRailLeave={handleRailLeave} icon={<User className="w-4 h-4" />} label="Profile" />
 
-              <div className="pt-8 pb-2">
-                <p className="px-4 text-[10px] font-bold uppercase tracking-[0.2em] text-text-secondary/60 mb-4">AI Ecosystem</p>
-                <div className="space-y-1">
+              <div className={isSidebarCollapsed ? 'pt-4 pb-1 lg:pt-4 lg:pb-1 lg:border-t lg:border-white/10' : 'pt-7 pb-2'}>
+                <p className={`px-3 text-[10px] font-bold uppercase tracking-[0.2em] text-text-secondary/70 mb-3 ${isSidebarCollapsed ? 'lg:hidden' : ''}`}>AI Ecosystem</p>
+                <div className="space-y-1.5">
                   <SidebarItem
+                    collapsed={isSidebarCollapsed}
+                    tone="blue"
+                    onRailHover={handleRailHover('Skills', 'New')}
+                    onRailLeave={handleRailLeave}
                     icon={<Wrench className="w-4 h-4" />}
                     label="Skills"
                     badge="New"
@@ -813,30 +873,50 @@ const App: React.FC = () => {
                     onClick={() => navigateToView('skills')}
                   />
                   <SidebarItem
+                    collapsed={isSidebarCollapsed}
+                    tone="indigo"
+                    onRailHover={handleRailHover('Agents')}
+                    onRailLeave={handleRailLeave}
                     icon={<Bot className="w-4 h-4" />}
                     label="Agents"
                     active={view === 'agents' || selectedEcosystemItem?.kind === 'agents'}
                     onClick={() => navigateToView('agents')}
                   />
                   <SidebarItem
+                    collapsed={isSidebarCollapsed}
+                    tone="emerald"
+                    onRailHover={handleRailHover('MCP Servers')}
+                    onRailLeave={handleRailLeave}
                     icon={<Server className="w-4 h-4" />}
                     label="MCP Servers"
                     active={view === 'mcp' || selectedEcosystemItem?.kind === 'mcp'}
                     onClick={() => navigateToView('mcp')}
                   />
                   <SidebarItem
+                    collapsed={isSidebarCollapsed}
+                    tone="violet"
+                    onRailHover={handleRailHover('Templates')}
+                    onRailLeave={handleRailLeave}
                     icon={<LayoutTemplate className="w-4 h-4" />}
                     label="Templates"
                     active={view === 'templates' || selectedEcosystemItem?.kind === 'templates'}
                     onClick={() => navigateToView('templates')}
                   />
                   <SidebarItem
+                    collapsed={isSidebarCollapsed}
+                    tone="amber"
+                    onRailHover={handleRailHover('Prompts')}
+                    onRailLeave={handleRailLeave}
                     icon={<Wand2 className="w-4 h-4" />}
                     label="Prompts"
                     active={view === 'prompts' || selectedEcosystemItem?.kind === 'prompts'}
                     onClick={() => navigateToView('prompts')}
                   />
                   <SidebarItem
+                    collapsed={isSidebarCollapsed}
+                    tone="rose"
+                    onRailHover={handleRailHover('Design MD', 'New')}
+                    onRailLeave={handleRailLeave}
                     icon={<FileCode2 className="w-4 h-4" />}
                     label="Design MD"
                     badge="New"
@@ -846,22 +926,34 @@ const App: React.FC = () => {
                 </div>
               </div>
 
-              <div className="pt-6 pb-4">
-                <p className="px-4 text-[10px] font-bold uppercase tracking-[0.2em] text-text-secondary/60 mb-4">Browse</p>
-                <div className="space-y-1">
+              <div className={isSidebarCollapsed ? 'pt-4 pb-1 lg:pt-4 lg:pb-1 lg:border-t lg:border-white/10' : 'pt-5 pb-3'}>
+                <p className={`px-3 text-[10px] font-bold uppercase tracking-[0.2em] text-text-secondary/70 mb-3 ${isSidebarCollapsed ? 'lg:hidden' : ''}`}>Browse</p>
+                <div className="space-y-1.5">
                   <SidebarItem
+                    collapsed={isSidebarCollapsed}
+                    tone="emerald"
+                    onRailHover={handleRailHover('Coupon Codes')}
+                    onRailLeave={handleRailLeave}
                     icon={<Tag className="w-4 h-4" />}
                     label="Coupon Codes"
                     active={view === 'coupons'}
                     onClick={() => navigateToView('coupons')}
                   />
                   <SidebarItem
+                    collapsed={isSidebarCollapsed}
+                    tone="blue"
+                    onRailHover={handleRailHover('Newest Additions')}
+                    onRailLeave={handleRailLeave}
                     icon={<Sparkles className="w-4 h-4" />}
                     label="Newest Additions"
                     active={view === 'newest'}
                     onClick={() => navigateToView('newest')}
                   />
                   <SidebarItem
+                    collapsed={isSidebarCollapsed}
+                    tone="indigo"
+                    onRailHover={handleRailHover('Newsletter')}
+                    onRailLeave={handleRailLeave}
                     icon={<Mail className="w-4 h-4" />}
                     label="Newsletter"
                     active={view === 'newsletter'}
@@ -870,13 +962,17 @@ const App: React.FC = () => {
                 </div>
               </div>
 
-              <div className="pt-4 pb-4">
-                <p className="px-4 text-[10px] font-bold uppercase tracking-[0.2em] text-text-secondary/60 mb-4">Categories</p>
-                <div className="space-y-1">
-                  {categories.map(cat => (
+              <div className={isSidebarCollapsed ? 'pt-4 pb-2 lg:pt-4 lg:pb-2 lg:border-t lg:border-white/10' : 'pt-4 pb-4'}>
+                <p className={`px-3 text-[10px] font-bold uppercase tracking-[0.2em] text-text-secondary/70 mb-3 ${isSidebarCollapsed ? 'lg:hidden' : ''}`}>Categories</p>
+                <div className="space-y-1.5">
+                  {categories.map((cat, idx) => (
                     <SidebarItem
                       key={cat.id}
-                      icon={<div className="w-4 h-4 flex items-center justify-center text-[10px] font-bold bg-white/5 rounded-md group-hover:bg-primary/20 transition-colors">{cat.name[0]}</div>}
+                      collapsed={isSidebarCollapsed}
+                      tone={(['blue', 'indigo', 'cyan', 'emerald', 'violet', 'amber'] as const)[idx % 6]}
+                      onRailHover={handleRailHover(cat.name)}
+                      onRailLeave={handleRailLeave}
+                      icon={getCategoryIconElement(cat.id, cat.name)}
                       label={cat.name}
                       active={selectedCategory === cat.id}
                       onClick={() => {
@@ -889,23 +985,29 @@ const App: React.FC = () => {
                 </div>
               </div>
 
-              <div className="pt-4 pb-4">
-                <p className="px-4 text-[10px] font-bold uppercase tracking-[0.2em] text-text-secondary/60 mb-4">Trending Now</p>
-                <div className="space-y-3 px-4">
+              <div className={isSidebarCollapsed ? 'pt-4 pb-3 lg:pt-4 lg:pb-3 lg:border-t lg:border-white/10' : 'pt-4 pb-4'}>
+                <p className={`px-3 text-[10px] font-bold uppercase tracking-[0.2em] text-text-secondary/70 mb-3 ${isSidebarCollapsed ? 'lg:hidden' : ''}`}>Trending Now</p>
+                <div className={isSidebarCollapsed ? 'lg:flex lg:flex-col lg:items-center lg:gap-2.5 space-y-2.5 lg:space-y-0 px-2 lg:px-0' : 'space-y-2.5 px-2'}>
                   {tools.filter(t => t.isTrending).slice(0, 3).map(tool => (
                     <motion.div
                       key={tool.id}
-                      whileHover={{ x: 4 }}
+                      whileHover={{ y: -1 }}
+                      onMouseEnter={handleRailHover(tool.name, 'Trending')}
+                      onMouseLeave={handleRailLeave}
                       onClick={() => {
                         setSelectedTool(tool);
                         setSelectedEcosystemItem(null);
                         setSelectedArticle(null);
                         setSelectedMarketplaceItem(null);
                       }}
-                      className="flex items-center gap-3 cursor-pointer group/trending"
+                      className={`flex items-center cursor-pointer group/trending ${
+                        isSidebarCollapsed
+                          ? 'gap-3 p-1.5 lg:p-0 lg:justify-center lg:w-10 lg:h-10 rounded-xl lg:bg-white/5 lg:border lg:border-white/10 lg:hover:border-primary/40 lg:shadow-sm'
+                          : 'gap-3 p-1.5 rounded-xl hover:bg-white/5'
+                      }`}
                     >
-                      <img src={tool.logo} className="w-8 h-8 rounded-lg object-cover border border-white/10" alt="" referrerPolicy="no-referrer" />
-                      <div className="flex-1 min-w-0">
+                      <img src={tool.logo} onError={(e) => handleLogoError(e, tool.name, tool.url)} className="w-8 h-8 rounded-lg object-cover border border-white/10 shrink-0" alt={tool.name} referrerPolicy="no-referrer" />
+                      <div className={`flex-1 min-w-0 ${isSidebarCollapsed ? 'lg:hidden' : ''}`}>
                         <p className="text-xs font-bold text-white truncate group-hover/trending:text-primary transition-colors">{tool.name}</p>
                         <p className="text-[10px] text-text-secondary truncate">{tool.tagline}</p>
                       </div>
@@ -916,22 +1018,53 @@ const App: React.FC = () => {
             </nav>
 
             {/* Bottom Actions */}
-            <div className="pt-6 border-t border-white/5 space-y-2">
+            <div className={`pt-4 border-t border-white/10 space-y-1.5 ${isSidebarCollapsed ? 'lg:flex lg:flex-col lg:items-center' : ''}`}>
               <motion.button
-                whileHover={{ x: 4 }}
-                className="sidebar-item w-full text-primary hover:bg-primary/10"
+                type="button"
+                whileHover={{ x: isSidebarCollapsed ? 0 : 3, y: isSidebarCollapsed ? -1 : 0 }}
+                onMouseEnter={handleRailHover('Submit a Tool')}
+                onMouseLeave={handleRailLeave}
+                aria-label="Submit a Tool"
+                className={`sidebar-item w-full text-primary hover:bg-primary/10 ${
+                  isSidebarCollapsed ? 'lg:justify-center lg:px-0 lg:w-11 lg:h-11 lg:rounded-2xl' : ''
+                }`}
                 onClick={() => {
                   setModalType('submission');
                   setIsSubmitModalOpen(true);
                 }}
               >
-                <Zap className="w-4 h-4" />
-                <span className="font-bold">Submit a Tool</span>
+                <span className={`flex items-center justify-center w-8 h-8 rounded-xl shrink-0 transition-all duration-200 border border-primary/25 bg-primary/10 text-primary ${isSidebarCollapsed ? 'lg:w-9 lg:h-9' : ''}`}>
+                  <Zap className="w-4 h-4" />
+                </span>
+                <span className={`font-bold ${isSidebarCollapsed ? 'lg:hidden' : ''}`}>Submit a Tool</span>
               </motion.button>
-              <SidebarItem icon={<Settings className="w-4 h-4" />} label="Settings" />
+              <SidebarItem
+                collapsed={isSidebarCollapsed}
+                tone="slate"
+                onRailHover={handleRailHover('Settings')}
+                onRailLeave={handleRailLeave}
+                icon={<Settings className="w-4 h-4" />}
+                label="Settings"
+                onClick={() => navigateToView('explore')}
+              />
             </div>
           </div>
         </aside>
+
+        {/* Floating Tooltip Overlay for Collapsed Sidebar Icons */}
+        {isSidebarCollapsed && railTooltip && (
+          <div
+            style={{ top: railTooltip.top }}
+            className="hidden lg:flex fixed left-[92px] -translate-y-1/2 z-[120] items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-xl border border-white/15 pointer-events-none whitespace-nowrap"
+          >
+            <span>{railTooltip.label}</span>
+            {railTooltip.badge && (
+              <span className="px-1.5 py-0.5 rounded bg-primary text-white text-[9px] font-bold uppercase">
+                {railTooltip.badge}
+              </span>
+            )}
+          </div>
+        )}
 
         {/* Main Content */}
         <main className="flex-1 flex flex-col min-w-0 overflow-hidden relative">
@@ -1030,7 +1163,7 @@ const App: React.FC = () => {
                   setModalType('submission');
                   setIsSubmitModalOpen(true);
                 }}
-                className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition-colors shrink-0"
+                className="header-submit-btn hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition-colors shrink-0"
               >
                 Submit Tool
               </button>
@@ -1230,7 +1363,7 @@ const App: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => document.getElementById('directory')?.scrollIntoView({ behavior: 'smooth' })}
-                            className="px-6 py-3 rounded-full bg-white text-blue-950 font-semibold text-sm shadow-sm hover:bg-blue-50 transition-colors"
+                            className="banner-pill-cta px-6 py-3 rounded-full bg-white text-blue-950 font-semibold text-sm shadow-sm hover:bg-blue-50 transition-colors"
                           >
                             Browse {tools.length}+ Tools
                           </button>
@@ -1290,11 +1423,10 @@ const App: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => setSpotlightTab('popular')}
-                            className={`pb-3.5 text-sm font-semibold inline-flex items-center gap-2 border-b-2 transition-colors whitespace-nowrap ${
-                              spotlightTab === 'popular'
-                                ? 'border-primary text-primary'
-                                : 'border-transparent text-text-secondary hover:text-white'
-                            }`}
+                            className={`pb-3.5 text-sm font-semibold inline-flex items-center gap-2 border-b-2 transition-colors whitespace-nowrap ${spotlightTab === 'popular'
+                              ? 'border-primary text-primary'
+                              : 'border-transparent text-text-secondary hover:text-white'
+                              }`}
                           >
                             <TrendingUp className="w-4 h-4" />
                             Popular Tools
@@ -1302,11 +1434,10 @@ const App: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => setSpotlightTab('newest')}
-                            className={`pb-3.5 text-sm font-semibold inline-flex items-center gap-2 border-b-2 transition-colors whitespace-nowrap ${
-                              spotlightTab === 'newest'
-                                ? 'border-primary text-primary'
-                                : 'border-transparent text-text-secondary hover:text-white'
-                            }`}
+                            className={`pb-3.5 text-sm font-semibold inline-flex items-center gap-2 border-b-2 transition-colors whitespace-nowrap ${spotlightTab === 'newest'
+                              ? 'border-primary text-primary'
+                              : 'border-transparent text-text-secondary hover:text-white'
+                              }`}
                           >
                             <Star className="w-4 h-4" />
                             New Tools
@@ -1314,11 +1445,10 @@ const App: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => setSpotlightTab('ecosystem')}
-                            className={`pb-3.5 text-sm font-semibold inline-flex items-center gap-2 border-b-2 transition-colors whitespace-nowrap ${
-                              spotlightTab === 'ecosystem'
-                                ? 'border-primary text-primary'
-                                : 'border-transparent text-text-secondary hover:text-white'
-                            }`}
+                            className={`pb-3.5 text-sm font-semibold inline-flex items-center gap-2 border-b-2 transition-colors whitespace-nowrap ${spotlightTab === 'ecosystem'
+                              ? 'border-primary text-primary'
+                              : 'border-transparent text-text-secondary hover:text-white'
+                              }`}
                           >
                             <Bot className="w-4 h-4" />
                             Skills &amp; MCP
@@ -1339,111 +1469,127 @@ const App: React.FC = () => {
                       </div>
 
                       {spotlightTab === 'ecosystem' ? (
-                        <div className="space-y-4">
+                        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                           {skills.slice(0, 3).map((skill) => (
                             <div
                               key={skill.id}
                               onClick={() => setSelectedEcosystemItem({ kind: 'skills', item: skill })}
-                              className="tech-card rounded-2xl p-4 sm:p-6 cursor-pointer grid grid-cols-1 md:grid-cols-12 gap-6 items-center"
+                              className="tech-card rounded-2xl p-4 cursor-pointer flex flex-col justify-between gap-3"
                             >
-                              <div className="md:col-span-6 space-y-3">
-                                <div className="flex items-center gap-2.5">
-                                  <img
-                                    src={skill.logo}
-                                    alt={skill.name}
-                                    onError={(e) => handleLogoError(e, skill.name, skill.url || 'skills-hub.ai')}
-                                    className="w-9 h-9 rounded-lg border border-white/10 bg-white/5 object-cover shrink-0"
-                                  />
-                                  <h3 className="text-lg font-bold text-white font-display truncate">{skill.name}</h3>
-                                  <ShieldCheck className="w-4 h-4 text-primary shrink-0" />
-                                </div>
-                                <p className="text-xs sm:text-sm text-text-secondary line-clamp-2 leading-relaxed">
-                                  {skill.description}
-                                </p>
-                                <div className="flex flex-wrap gap-2 text-xs text-primary font-medium">
-                                  <span>#{skill.category}</span>
-                                  {skill.tags.slice(0, 2).map((t) => (
-                                    <span key={t}>#{t.replace(/\s+/g, '')}</span>
-                                  ))}
-                                </div>
-                                <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#1D68FF] text-white text-xs font-semibold">
-                                  Inspect Skill <ExternalLink className="w-3.5 h-3.5" />
-                                </span>
-                              </div>
-                              <div className="md:col-span-6">
-                                <div className="rounded-xl bg-slate-900 p-4 border border-slate-800 space-y-2.5 text-left">
-                                  <div className="flex items-center justify-between text-[11px] text-slate-300 font-mono">
-                                    <span>SKILL.md · {skill.source || 'Registry'}</span>
-                                    <span className="px-2 py-0.5 rounded bg-white/10 text-white font-semibold">
-                                      {skill.installs.toLocaleString()} installs
-                                    </span>
+                              <div className="space-y-2.5">
+                                <div className="flex items-center justify-between gap-2">
+                                  <div className="flex items-center gap-2 min-w-0">
+                                    <img
+                                      src={skill.logo}
+                                      alt={skill.name}
+                                      onError={(e) => handleLogoError(e, skill.name, skill.url || 'skills-hub.ai')}
+                                      className="w-8 h-8 rounded-lg border border-white/10 bg-white/5 object-cover shrink-0"
+                                    />
+                                    <div className="min-w-0">
+                                      <div className="flex items-center gap-1">
+                                        <h3 className="text-sm font-bold text-white font-display truncate">{skill.name}</h3>
+                                        <ShieldCheck className="w-3.5 h-3.5 text-primary shrink-0" />
+                                      </div>
+                                      <p className="text-[11px] text-text-secondary truncate">{skill.source || skill.category}</p>
+                                    </div>
                                   </div>
-                                  <pre className="text-xs font-mono text-slate-100 whitespace-pre-wrap line-clamp-4 leading-relaxed">
-                                    {skill.skillPreview}
+                                  <span className="px-2 py-0.5 rounded-md bg-primary/10 text-primary text-[10px] font-bold shrink-0">
+                                    {skill.pricing}
+                                  </span>
+                                </div>
+
+                                <div className="rounded-xl bg-slate-900/90 p-2.5 border border-white/10 text-left">
+                                  <pre className="text-[11px] font-mono text-slate-100 whitespace-pre-wrap line-clamp-2 leading-relaxed">
+                                    {skill.installCommand}
                                   </pre>
                                 </div>
+
+                                <p className="text-xs text-text-secondary line-clamp-2 leading-relaxed">
+                                  {skill.tagline}
+                                </p>
+                              </div>
+
+                              <div className="pt-2.5 border-t border-white/5 flex items-center justify-between gap-2 text-[11px]">
+                                <span className="text-text-secondary font-medium">
+                                  {skill.installs.toLocaleString()} installs
+                                </span>
+                                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-[#1D68FF] text-white font-semibold">
+                                  Inspect <ExternalLink className="w-3 h-3" />
+                                </span>
                               </div>
                             </div>
                           ))}
                         </div>
                       ) : (
-                        <div className="space-y-4">
-                          {(spotlightTab === 'popular' ? featuredTools.slice(0, 3) : newestSpotlightTools.slice(0, 3)).map((tool) => (
-                            <div
-                              key={`split-${tool.id}`}
-                              onClick={() => setSelectedTool(tool)}
-                              className="tech-card rounded-2xl p-4 sm:p-6 cursor-pointer grid grid-cols-1 md:grid-cols-12 gap-6 items-center"
-                            >
-                              <div className="md:col-span-6 space-y-3">
-                                <div className="flex items-center gap-2.5">
-                                  <img
-                                    src={tool.logo}
-                                    alt={tool.name}
-                                    onError={(e) => handleLogoError(e, tool.name, tool.url)}
-                                    className="w-9 h-9 rounded-lg border border-white/10 bg-white/5 object-cover shrink-0"
-                                  />
-                                  <h3 className="text-lg sm:text-xl font-bold text-white font-display truncate">
-                                    {tool.name}
-                                  </h3>
-                                  <ShieldCheck className="w-4 h-4 text-primary shrink-0" />
-                                </div>
-                                <p className="text-xs sm:text-sm text-text-secondary line-clamp-2 leading-relaxed">
-                                  {tool.tagline}
-                                </p>
-                                <div className="flex flex-wrap gap-2 text-xs text-primary font-medium">
-                                  <span>#{tool.category.replace(/\s+/g, '')}</span>
-                                  {tool.tags.slice(0, 2).map((tag) => (
-                                    <span key={tag}>#{tag.replace(/\s+/g, '')}</span>
-                                  ))}
-                                </div>
-                                <div className="pt-1 flex items-center gap-3">
-                                  <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#1D68FF] hover:bg-blue-700 text-white text-xs font-semibold transition-colors">
-                                    View Tool <ExternalLink className="w-3.5 h-3.5" />
-                                  </span>
-                                  <span className="text-xs font-semibold text-text-secondary flex items-center gap-1">
-                                    <Star className="w-3.5 h-3.5 text-amber-400 fill-current" />
-                                    {tool.rating.toFixed(1)} · {tool.pricing}
+                        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                          {(spotlightTab === 'popular' ? featuredTools.slice(0, 3) : newestSpotlightTools.slice(0, 3)).map((tool) => {
+                            const host = getHostname(tool.url);
+                            return (
+                              <div
+                                key={`split-${tool.id}`}
+                                onClick={() => setSelectedTool(tool)}
+                                className="tech-card rounded-2xl p-4 cursor-pointer flex flex-col justify-between gap-3"
+                              >
+                                <div className="flex items-center justify-between gap-2">
+                                  <div className="flex items-center gap-2 min-w-0">
+                                    <img
+                                      src={tool.logo}
+                                      alt={tool.name}
+                                      onError={(e) => handleLogoError(e, tool.name, tool.url)}
+                                      className="w-8 h-8 rounded-lg border border-white/10 bg-white/5 object-cover shrink-0"
+                                    />
+                                    <div className="min-w-0">
+                                      <div className="flex items-center gap-1">
+                                        <h3 className="text-sm font-bold text-white font-display truncate">{tool.name}</h3>
+                                        <ShieldCheck className="w-3.5 h-3.5 text-primary shrink-0" />
+                                      </div>
+                                      <p className="text-[11px] font-mono text-text-secondary truncate">{host}</p>
+                                    </div>
+                                  </div>
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-[11px] font-bold text-white shrink-0">
+                                    <Star className="w-3 h-3 text-amber-400 fill-amber-400" />
+                                    {tool.rating.toFixed(1)}
                                   </span>
                                 </div>
-                              </div>
-                              <div className="md:col-span-6">
-                                <div className="relative aspect-[16/9] rounded-xl overflow-hidden border border-white/10 bg-white/5">
-                                  <img
-                                    src={tool.thumbnail || tool.screenshots[0]}
-                                    alt={tool.name}
-                                    loading="lazy"
-                                    decoding="async"
-                                    onError={(e) => handleCoverError(e, tool.logo)}
-                                    className="w-full h-full object-cover"
-                                    referrerPolicy="no-referrer"
-                                  />
-                                  <span className="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-md bg-slate-900/85 text-white text-[10px] font-bold uppercase tracking-wider">
+
+                                <div className="grid grid-cols-12 gap-3 items-center">
+                                  <div className="col-span-7 space-y-1.5">
+                                    <p className="text-xs text-text-secondary line-clamp-2 leading-relaxed">
+                                      {tool.tagline}
+                                    </p>
+                                    <div className="flex flex-wrap gap-1.5 text-[11px] text-primary font-medium">
+                                      <span className="truncate">#{tool.category.replace(/\s+/g, '')}</span>
+                                      {tool.tags[0] && (
+                                        <span className="truncate">#{tool.tags[0].replace(/\s+/g, '')}</span>
+                                      )}
+                                    </div>
+                                  </div>
+                                  <div className="col-span-5">
+                                    <div className="aspect-[16/10] rounded-lg overflow-hidden border border-white/10 bg-white/5">
+                                      <img
+                                        src={tool.thumbnail || tool.screenshots[0]}
+                                        alt={tool.name}
+                                        loading="lazy"
+                                        decoding="async"
+                                        onError={(e) => handleCoverError(e, tool.logo)}
+                                        className="w-full h-full object-cover"
+                                        referrerPolicy="no-referrer"
+                                      />
+                                    </div>
+                                  </div>
+                                </div>
+
+                                <div className="pt-2.5 border-t border-white/5 flex items-center justify-between gap-2 text-[11px]">
+                                  <span className="px-2 py-0.5 rounded bg-primary/10 text-primary font-semibold">
                                     {tool.pricing}
                                   </span>
+                                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-[#1D68FF] hover:bg-blue-700 text-white font-semibold transition-colors">
+                                    View Tool <ExternalLink className="w-3 h-3" />
+                                  </span>
                                 </div>
                               </div>
-                            </div>
-                          ))}
+                            );
+                          })}
                         </div>
                       )}
                     </section>
@@ -1480,11 +1626,10 @@ const App: React.FC = () => {
                                   setCollectionShelfTab(tab.id);
                                   setCollectionCarouselOffset(0);
                                 }}
-                                className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors ${
-                                  collectionShelfTab === tab.id
-                                    ? 'bg-white text-slate-900'
-                                    : 'text-white/85 hover:bg-white/15'
-                                }`}
+                                className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors ${collectionShelfTab === tab.id
+                                  ? 'bg-white text-slate-900'
+                                  : 'text-white/85 hover:bg-white/15'
+                                  }`}
                               >
                                 {tab.label}
                               </button>
@@ -1535,7 +1680,7 @@ const App: React.FC = () => {
                             <div
                               key={collection.id}
                               onClick={() => { setView('collections'); setSelectedCollection(collection); }}
-                              className="group cursor-pointer bg-white rounded-2xl p-4 shadow-lg flex flex-col justify-between gap-4 hover:-translate-y-1 transition-transform duration-200"
+                              className="banner-inner-card group cursor-pointer bg-white rounded-2xl p-4 shadow-lg flex flex-col justify-between gap-4 hover:-translate-y-1 transition-transform duration-200"
                             >
                               <div className="space-y-3">
                                 <div className="flex items-center justify-between text-xs">
@@ -1661,9 +1806,8 @@ const App: React.FC = () => {
                                 return (
                                   <label
                                     key={cat.id}
-                                    className={`flex items-center justify-between gap-2 text-xs cursor-pointer py-1 ${
-                                      checked ? 'text-primary font-semibold' : 'text-text-secondary hover:text-white'
-                                    }`}
+                                    className={`flex items-center justify-between gap-2 text-xs cursor-pointer py-1 ${checked ? 'text-primary font-semibold' : 'text-text-secondary hover:text-white'
+                                      }`}
                                   >
                                     <span className="flex items-center gap-2 min-w-0">
                                       <input
@@ -1703,9 +1847,8 @@ const App: React.FC = () => {
                                 return (
                                   <label
                                     key={tier}
-                                    className={`flex items-center justify-between gap-2 text-xs cursor-pointer py-0.5 ${
-                                      checked ? 'text-primary font-semibold' : 'text-text-secondary hover:text-white'
-                                    }`}
+                                    className={`flex items-center justify-between gap-2 text-xs cursor-pointer py-0.5 ${checked ? 'text-primary font-semibold' : 'text-text-secondary hover:text-white'
+                                      }`}
                                   >
                                     <span className="flex items-center gap-2">
                                       <input
@@ -1744,9 +1887,8 @@ const App: React.FC = () => {
                                 return (
                                   <label
                                     key={tag}
-                                    className={`flex items-center justify-between gap-2 text-xs cursor-pointer py-0.5 ${
-                                      checked ? 'text-primary font-semibold' : 'text-text-secondary hover:text-white'
-                                    }`}
+                                    className={`flex items-center justify-between gap-2 text-xs cursor-pointer py-0.5 ${checked ? 'text-primary font-semibold' : 'text-text-secondary hover:text-white'
+                                      }`}
                                   >
                                     <span className="flex items-center gap-2 min-w-0">
                                       <input
@@ -2146,9 +2288,8 @@ const App: React.FC = () => {
 
 const BrandMark: React.FC<{ size?: 'sm' | 'md' }> = ({ size = 'md' }) => (
   <div
-    className={`bg-gradient-to-br from-[#3B82F6] via-[#1D68FF] to-[#1D4ED8] flex items-center justify-center shadow-[0_6px_18px_rgba(29,104,255,0.3)] shrink-0 ${
-      size === 'sm' ? 'w-8 h-8 rounded-lg' : 'w-10 h-10 rounded-xl'
-    }`}
+    className={`bg-gradient-to-br from-[#3B82F6] via-[#1D68FF] to-[#1D4ED8] flex items-center justify-center shadow-[0_6px_18px_rgba(29,104,255,0.3)] shrink-0 ${size === 'sm' ? 'w-8 h-8 rounded-lg' : 'w-10 h-10 rounded-xl'
+      }`}
   >
     <svg
       viewBox="0 0 32 32"
@@ -2186,21 +2327,79 @@ const MobileTabButton: React.FC<{
   </button>
 );
 
+type SidebarTone = 'blue' | 'indigo' | 'emerald' | 'amber' | 'violet' | 'cyan' | 'rose';
+
+const SIDEBAR_TONE_CLASSES: Record<SidebarTone, string> = {
+  blue: 'bg-blue-500/12 text-primary border-blue-500/20',
+  indigo: 'bg-indigo-500/12 text-indigo-400 border-indigo-500/20',
+  emerald: 'bg-emerald-500/12 text-emerald-400 border-emerald-500/20',
+  amber: 'bg-amber-500/12 text-amber-400 border-amber-500/20',
+  violet: 'bg-violet-500/12 text-violet-400 border-violet-500/20',
+  cyan: 'bg-cyan-500/12 text-cyan-400 border-cyan-500/20',
+  rose: 'bg-rose-500/12 text-rose-400 border-rose-500/20',
+};
+
+const getCategoryIconElement = (id: string, name: string): React.ReactNode => {
+  const key = `${id} ${name}`.toLowerCase();
+  if (key.includes('writ') || key.includes('content') || key.includes('copy')) return <PenTool className="w-4 h-4" />;
+  if (key.includes('image') || key.includes('photo')) return <Image className="w-4 h-4" />;
+  if (key.includes('video') || key.includes('film')) return <Video className="w-4 h-4" />;
+  if (key.includes('code') || key.includes('dev') || key.includes('program')) return <Code className="w-4 h-4" />;
+  if (key.includes('audio') || key.includes('music') || key.includes('voice') || key.includes('speech')) return <Music className="w-4 h-4" />;
+  if (key.includes('market') || key.includes('seo') || key.includes('sales') || key.includes('growth')) return <BarChart3 className="w-4 h-4" />;
+  if (key.includes('design') || key.includes('ui') || key.includes('art')) return <Palette className="w-4 h-4" />;
+  if (key.includes('data') || key.includes('sql') || key.includes('analytics')) return <Database className="w-4 h-4" />;
+  if (key.includes('3d') || key.includes('model')) return <Box className="w-4 h-4" />;
+  if (key.includes('chat') || key.includes('assistant')) return <MessageSquare className="w-4 h-4" />;
+  if (key.includes('agent') || key.includes('auto')) return <Bot className="w-4 h-4" />;
+  if (key.includes('research') || key.includes('search')) return <Search className="w-4 h-4" />;
+  if (key.includes('security')) return <ShieldCheck className="w-4 h-4" />;
+  if (key.includes('edu') || key.includes('learn')) return <GraduationCap className="w-4 h-4" />;
+  if (key.includes('health') || key.includes('med')) return <HeartPulse className="w-4 h-4" />;
+  if (key.includes('legal')) return <Scale className="w-4 h-4" />;
+  if (key.includes('fin')) return <DollarSign className="w-4 h-4" />;
+  if (key.includes('hr') || key.includes('business') || key.includes('workflow')) return <Briefcase className="w-4 h-4" />;
+  if (key.includes('product')) return <Zap className="w-4 h-4" />;
+  return <Sparkles className="w-4 h-4" />;
+};
+
 const SidebarItem: React.FC<{
   icon: React.ReactNode;
   label: string;
   active?: boolean;
   badge?: string;
+  collapsed?: boolean;
+  tone?: SidebarTone;
+  onRailHover?: (e: React.MouseEvent<HTMLButtonElement>) => void;
+  onRailLeave?: () => void;
   onClick?: () => void;
-}> = ({ icon, label, active, badge, onClick }) => (
+}> = ({ icon, label, active, badge, collapsed, tone = 'blue', onRailHover, onRailLeave, onClick }) => (
   <button
+    type="button"
     onClick={onClick}
-    className={`sidebar-item w-full group ${active ? 'active' : ''}`}
+    onMouseEnter={onRailHover}
+    onMouseLeave={onRailLeave}
+    aria-label={label}
+    className={`sidebar-item w-full group transition-all duration-200 ${
+      collapsed ? 'lg:justify-center lg:px-0 lg:py-1.5' : ''
+    } ${active ? 'active' : ''}`}
   >
-    <span className={`${active ? 'text-primary' : 'text-text-secondary group-hover:text-white'} transition-colors duration-300`}>{icon}</span>
-    <span className="flex-1 text-left font-medium">{label}</span>
+    <span
+      className={`flex items-center justify-center border transition-all duration-200 shrink-0 ${
+        collapsed
+          ? 'w-8 h-8 rounded-xl lg:w-10 lg:h-10 lg:rounded-2xl lg:shadow-sm lg:group-hover:-translate-y-0.5'
+          : 'w-8 h-8 rounded-xl'
+      } ${
+        active
+          ? 'bg-primary text-white border-primary shadow-[0_6px_16px_-4px_rgba(37,99,235,0.5)] ring-2 ring-primary/25'
+          : `${SIDEBAR_TONE_CLASSES[tone]} group-hover:scale-105 group-hover:shadow-md`
+      }`}
+    >
+      {icon}
+    </span>
+    <span className={`flex-1 text-left font-medium truncate ${collapsed ? 'lg:hidden' : ''}`}>{label}</span>
     {badge && (
-      <span className={`px-2 py-0.5 rounded-md text-[9px] font-bold uppercase tracking-wider ${badge === 'Hot' ? 'bg-primary/15 text-primary' : 'bg-primary/20 text-primary'}`}>
+      <span className={`px-2 py-0.5 rounded-md text-[9px] font-bold uppercase tracking-wider bg-primary/15 text-primary shrink-0 ${collapsed ? 'lg:hidden' : ''}`}>
         {badge}
       </span>
     )}
@@ -2218,8 +2417,8 @@ const ThemeToggle: React.FC<{ theme: 'dark' | 'light'; onToggle: () => void }> =
       title={isLight ? 'Switch to dark mode' : 'Switch to light mode'}
       onClick={onToggle}
       className={`relative w-[68px] h-9 rounded-full p-1 border transition-colors duration-300 overflow-hidden cursor-pointer flex items-center ${isLight
-          ? 'bg-gradient-to-r from-amber-100 via-orange-100 to-sky-100 border-orange-300/70 shadow-[0_4px_16px_rgba(255,107,0,0.22)]'
-          : 'bg-[#0F172A] border-white/15 shadow-[inset_0_2px_6px_rgba(0,0,0,0.6)]'
+        ? 'bg-gradient-to-r from-amber-100 via-orange-100 to-sky-100 border-orange-300/70 shadow-[0_4px_16px_rgba(255,107,0,0.22)]'
+        : 'bg-[#0F172A] border-white/15 shadow-[inset_0_2px_6px_rgba(0,0,0,0.6)]'
         }`}
     >
       {/* Animated Sky Stars / Sun Glow */}
@@ -2243,8 +2442,8 @@ const ThemeToggle: React.FC<{ theme: 'dark' | 'light'; onToggle: () => void }> =
         animate={{ x: isLight ? 32 : 0 }}
         transition={{ type: 'spring', stiffness: 420, damping: 28 }}
         className={`relative z-10 w-7 h-7 rounded-full flex items-center justify-center shadow-md ${isLight
-            ? 'bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-orange-500/40'
-            : 'bg-gradient-to-br from-slate-800 to-indigo-950 text-amber-200 border border-white/15'
+          ? 'bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-orange-500/40'
+          : 'bg-gradient-to-br from-slate-800 to-indigo-950 text-amber-200 border border-white/15'
           }`}
       >
         <AnimatePresence mode="wait" initial={false}>
@@ -2400,13 +2599,12 @@ const FeaturedCard: React.FC<{ tool: Tool; index: number; onClick: () => void }>
       <div className="px-4 py-2.5 border-t border-white/5 flex items-center justify-between text-[11px]">
         <div className="flex items-center gap-2 min-w-0">
           <span
-            className={`font-semibold px-2 py-0.5 rounded border shrink-0 ${
-              tool.pricing === 'Free'
-                ? 'bg-green-500/10 text-emerald-400 border-green-500/20'
-                : tool.pricing === 'Freemium'
-                  ? 'bg-orange-500/10 text-orange-400 border-orange-500/20'
-                  : 'bg-amber-500/10 text-amber-400 border-amber-500/20'
-            }`}
+            className={`font-semibold px-2 py-0.5 rounded border shrink-0 ${tool.pricing === 'Free'
+              ? 'bg-green-500/10 text-emerald-400 border-green-500/20'
+              : tool.pricing === 'Freemium'
+                ? 'bg-orange-500/10 text-orange-400 border-orange-500/20'
+                : 'bg-amber-500/10 text-amber-400 border-amber-500/20'
+              }`}
           >
             {tool.pricing}
           </span>
@@ -2464,9 +2662,8 @@ const ToolCard: React.FC<{ tool: Tool; index: number; onClick: () => void }> = m
               {[1, 2, 3, 4, 5].map((s) => (
                 <Star
                   key={s}
-                  className={`w-3.5 h-3.5 ${
-                    s <= fullStars ? 'text-amber-400 fill-amber-400' : 'text-slate-300'
-                  }`}
+                  className={`w-3.5 h-3.5 ${s <= fullStars ? 'text-amber-400 fill-amber-400' : 'text-slate-300'
+                    }`}
                 />
               ))}
               <span className="text-xs font-bold text-white ml-1.5">{tool.rating.toFixed(1)}</span>
@@ -2797,11 +2994,10 @@ const CollectionsPage: React.FC<{
               key={tab.id}
               type="button"
               onClick={() => setCollectionTab(tab.id)}
-              className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors ${
-                collectionTab === tab.id
-                  ? 'bg-primary text-white'
-                  : 'text-text-secondary hover:text-white'
-              }`}
+              className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors ${collectionTab === tab.id
+                ? 'bg-primary text-white'
+                : 'text-text-secondary hover:text-white'
+                }`}
             >
               {tab.label}
             </button>

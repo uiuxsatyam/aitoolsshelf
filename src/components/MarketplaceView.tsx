@@ -438,7 +438,7 @@ export const MarketplacePage: React.FC<{
               <div
                 key={item.id}
                 onClick={() => onSelectItem(item)}
-                className="group/spot cursor-pointer rounded-2xl bg-white border border-white/20 overflow-hidden shadow-lg hover:-translate-y-1 transition-transform flex flex-col"
+                className="banner-inner-card group/spot cursor-pointer rounded-2xl bg-white border border-white/20 overflow-hidden shadow-lg hover:-translate-y-1 transition-transform flex flex-col"
               >
                 <div className="aspect-[16/10] overflow-hidden bg-slate-100 border-b border-slate-200">
                   <img

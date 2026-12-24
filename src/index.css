@@ -6,12 +6,12 @@
   --font-display: "Outfit", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
   
-  --color-background: #070B14;
-  --color-card: #0E1525;
-  --color-primary: #1D68FF;
-  --color-secondary: #3B5BDB;
+  --color-background: #060B16;
+  --color-card: #0D1526;
+  --color-primary: #3B82F6;
+  --color-secondary: #6366F1;
   --color-accent: #10B981;
-  --color-text-primary: #FFFFFF;
+  --color-text-primary: #F8FAFC;
   --color-text-secondary: #94A3B8;
 }
 
@@ -22,10 +22,10 @@
   }
 
   body {
-    @apply bg-background text-text-primary antialiased selection:bg-primary/25 selection:text-white;
+    @apply bg-background text-text-primary antialiased selection:bg-primary/30 selection:text-white;
     background-image: 
-      radial-gradient(circle at 50% -20%, rgba(29, 104, 255, 0.08), transparent 70%),
-      radial-gradient(circle at 0% 100%, rgba(59, 91, 219, 0.05), transparent 50%);
+      radial-gradient(circle at 50% -18%, rgba(59, 130, 246, 0.14), transparent 65%),
+      radial-gradient(circle at 0% 100%, rgba(99, 102, 241, 0.08), transparent 50%);
     touch-action: manipulation;
   }
 
@@ -92,12 +92,12 @@
   }
 
   .sidebar-item.active {
-    @apply text-white bg-white/5;
+    @apply text-[#60A5FA] bg-blue-500/12;
   }
 
   .sidebar-item.active::after {
     content: '';
-    @apply absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 bg-primary rounded-r-full shadow-[0_0_10px_rgba(29,104,255,0.6)];
+    @apply absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 bg-[#60A5FA] rounded-r-full shadow-[0_0_10px_rgba(96,165,250,0.65)];
   }
 
   .glow-button {
@@ -120,7 +120,7 @@
   }
 
   .category-pill.active {
-    @apply bg-primary/10 border-primary/30 text-primary shadow-[0_0_15px_rgba(29,104,255,0.12)];
+    @apply bg-blue-500/15 border-blue-400/40 text-[#60A5FA] shadow-[0_0_15px_rgba(59,130,246,0.16)];
   }
 
   .custom-scrollbar::-webkit-scrollbar {
@@ -166,6 +166,87 @@
     grid-auto-rows: minmax(100px, auto);
     gap: 1.5rem;
   }
+}
+
+/* Dark Mode Harmonized Cobalt & WCAG AA Accessibility */
+html:not(.light) .tech-card,
+html:not(.light) .glow-card {
+  background-color: #0D1526;
+  border-color: rgba(148, 163, 184, 0.14);
+}
+
+html:not(.light) .tech-card:hover,
+html:not(.light) .glow-card:hover {
+  border-color: rgba(96, 165, 250, 0.55);
+  box-shadow:
+    0 0 0 1px rgba(96, 165, 250, 0.25),
+    0 14px 32px -12px rgba(37, 99, 235, 0.35);
+}
+
+/* Bright accessible sky-cobalt for primary text/links in Dark Mode (>7:1 contrast on #0D1526) */
+html:not(.light) .text-primary,
+html:not(.light) .text-\[\#1D68FF\] {
+  color: #60A5FA !important;
+}
+
+html:not(.light) .bg-primary,
+html:not(.light) .bg-\[\#1D68FF\] {
+  background-color: #2563EB !important;
+  color: #FFFFFF !important;
+}
+
+html:not(.light) .bg-primary:hover,
+html:not(.light) .bg-\[\#1D68FF\]:hover {
+  background-color: #3B82F6 !important;
+}
+
+/* Midnight Sapphire Banner Surfaces in Dark Mode (harmonizes with dark theme without glare) */
+html:not(.light) .blue-banner-surface {
+  background-image: linear-gradient(135deg, #10245E 0%, #17378C 52%, #0F2357 100%) !important;
+  border: 1px solid rgba(96, 165, 250, 0.24) !important;
+  box-shadow: 0 24px 60px -15px rgba(15, 23, 42, 0.85) !important;
+}
+
+html:not(.light) .blue-banner-surface .text-blue-100 {
+  color: #CBD5E1 !important;
+}
+
+/* Cards inside blue showcase banners become sleek midnight cards in Dark Mode */
+html:not(.light) .blue-banner-surface .banner-inner-card {
+  background-color: #0D1526 !important;
+  border: 1px solid rgba(96, 165, 250, 0.22) !important;
+  color: #F8FAFC !important;
+}
+
+html:not(.light) .blue-banner-surface .banner-inner-card .text-slate-900 {
+  color: #F8FAFC !important;
+}
+
+html:not(.light) .blue-banner-surface .banner-inner-card .text-slate-600,
+html:not(.light) .blue-banner-surface .banner-inner-card .text-slate-700 {
+  color: #CBD5E1 !important;
+}
+
+html:not(.light) .blue-banner-surface .banner-inner-card .text-slate-500 {
+  color: #94A3B8 !important;
+}
+
+html:not(.light) .blue-banner-surface .banner-inner-card .border-slate-200 {
+  border-color: rgba(148, 163, 184, 0.16) !important;
+}
+
+html:not(.light) .blue-banner-surface .banner-pill-cta {
+  background-color: #F8FAFC !important;
+  color: #0F172A !important;
+}
+
+html:not(.light) .header-submit-btn {
+  background-color: #2563EB !important;
+  color: #FFFFFF !important;
+}
+
+html:not(.light) .header-submit-btn:hover {
+  background-color: #3B82F6 !important;
 }
 
 /* Light Mode Theme (Screenshot Cobalt Blue & Crisp White Design Language) */
@@ -215,6 +296,12 @@ html.light .sidebar-item.active {
   color: #1D68FF;
   background-color: rgba(29, 104, 255, 0.08);
 }
+
+html.light .sidebar-item .text-indigo-400 { color: #4F46E5 !important; }
+html.light .sidebar-item .text-amber-400 { color: #D97706 !important; }
+html.light .sidebar-item .text-violet-400 { color: #7C3AED !important; }
+html.light .sidebar-item .text-cyan-400 { color: #0891B2 !important; }
+html.light .sidebar-item .text-rose-400 { color: #E11D48 !important; }
 
 html.light .category-pill {
   background-color: #FFFFFF;
