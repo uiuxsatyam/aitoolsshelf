@@ -379,29 +379,29 @@ export const MarketplacePage: React.FC<{
 
   return (
     <div className="space-y-12 pb-20 pt-4 sm:pt-6">
-      {/* AI-Focused Hero Section (no eyebrow banner, clean unobstructed artwork) */}
-      <section className="relative p-6 sm:p-10 rounded-3xl bg-[#0A0A0A] border border-white/10 overflow-hidden">
+      {/* AI-Focused Hero Section (Cobalt Blue Showcase Banner + Clean White Cards) */}
+      <section className="blue-banner-surface relative p-6 sm:p-10 rounded-3xl bg-gradient-to-br from-[#2B6BFF] via-[#1D68FF] to-[#3B5BDB] overflow-hidden shadow-[0_20px_50px_-15px_rgba(29,104,255,0.3)]">
         <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-7 space-y-5 text-left">
             <h1 className="text-3xl sm:text-5xl font-bold font-display text-white tracking-tight leading-[1.08]">
               AI Marketplace for Tools, Templates, Bullet Points &amp; Skills
             </h1>
-            <p className="text-base sm:text-lg text-text-secondary max-w-2xl leading-relaxed">
+            <p className="text-base sm:text-lg text-blue-100 max-w-2xl leading-relaxed">
               Source ready-to-run AI bundles, streaming app templates, executive AI bullet point engines, SKILL.md packs, and MCP server kits — alongside curated design systems and UI assets.
             </p>
 
-            {/* Quick Priority Stats Row (inline metadata, not metric boxes) */}
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs sm:text-sm text-text-secondary pt-1">
-              <span className="flex items-center gap-2 font-medium text-white">
-                <Bot className="w-4 h-4 text-primary" />
+            {/* Quick Priority Stats Row (inline metadata) */}
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs sm:text-sm text-blue-100 pt-1">
+              <span className="flex items-center gap-2 font-semibold text-white">
+                <Bot className="w-4 h-4 text-white" />
                 {aiCoreItems.length} AI-Native Packs
               </span>
               <span className="flex items-center gap-2">
-                <ListChecks className="w-4 h-4 text-primary" />
+                <ListChecks className="w-4 h-4 text-blue-100" />
                 {categoryCounts.get('AI Bullet Points') ?? 0} Bullet Point Engines
               </span>
               <span className="flex items-center gap-2">
-                <Layers className="w-4 h-4 text-text-secondary" />
+                <Layers className="w-4 h-4 text-blue-100" />
                 {items.length} Total Listings
               </span>
             </div>
@@ -413,9 +413,9 @@ export const MarketplacePage: React.FC<{
                   resetFilters();
                   document.getElementById('ai-core-shelves')?.scrollIntoView({ behavior: 'smooth' });
                 }}
-                className="px-6 py-3.5 rounded-xl bg-primary text-white font-bold text-sm hover:bg-primary/90 transition-colors flex items-center gap-2"
+                className="px-6 py-3 rounded-full bg-white text-blue-950 font-bold text-sm hover:bg-blue-50 transition-colors flex items-center gap-2 shadow-sm"
               >
-                <Sparkles className="w-4 h-4" />
+                <Sparkles className="w-4 h-4 text-[#1D68FF]" />
                 Explore AI Core
               </button>
               <button
@@ -424,23 +424,23 @@ export const MarketplacePage: React.FC<{
                   setModalType('submission');
                   setIsSubmitModalOpen(true);
                 }}
-                className="px-6 py-3.5 rounded-xl bg-white/5 border border-white/10 text-white font-semibold text-sm hover:bg-white/10 transition-colors flex items-center gap-2"
+                className="px-6 py-3 rounded-full bg-white/10 border border-white/40 text-white font-semibold text-sm hover:bg-white/20 transition-colors flex items-center gap-2"
               >
-                <Zap className="w-4 h-4 text-primary" />
+                <Zap className="w-4 h-4 text-white" />
                 Submit AI Product
               </button>
             </div>
           </div>
 
-          {/* Desktop 2-card clean AI Spotlight (zero overlaid text) */}
+          {/* Clean White Spotlight Cards inside Cobalt Banner */}
           <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-4">
             {spotlightPair.map((item) => (
               <div
                 key={item.id}
                 onClick={() => onSelectItem(item)}
-                className="group/spot cursor-pointer rounded-2xl border border-white/10 bg-white/[0.03] overflow-hidden hover:border-primary/40 transition-colors flex flex-col"
+                className="group/spot cursor-pointer rounded-2xl bg-white border border-white/20 overflow-hidden shadow-lg hover:-translate-y-1 transition-transform flex flex-col"
               >
-                <div className="aspect-[16/10] overflow-hidden bg-white/5 border-b border-white/5">
+                <div className="aspect-[16/10] overflow-hidden bg-slate-100 border-b border-slate-200">
                   <img
                     src={item.image}
                     alt={item.title}
@@ -449,17 +449,17 @@ export const MarketplacePage: React.FC<{
                     className="w-full h-full object-cover group-hover/spot:scale-[1.03] transition-transform duration-300"
                   />
                 </div>
-                <div className="p-3.5 space-y-1.5">
+                <div className="p-3.5 space-y-1">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-semibold text-primary truncate">
+                    <span className="text-[11px] font-semibold text-[#1D68FF] truncate">
                       {item.category}
                     </span>
-                    <span className="text-xs font-bold text-white">{item.price}</span>
+                    <span className="text-xs font-bold text-slate-900">{item.price}</span>
                   </div>
-                  <h2 className="text-sm font-bold text-white group-hover/spot:text-primary transition-colors line-clamp-1">
+                  <h2 className="text-sm font-bold text-slate-900 group-hover/spot:text-[#1D68FF] transition-colors line-clamp-1">
                     {item.title}
                   </h2>
-                  <p className="text-[11px] text-text-secondary line-clamp-1">
+                  <p className="text-[11px] text-slate-500 line-clamp-1">
                     {item.format ?? item.author.name}
                   </p>
                 </div>
