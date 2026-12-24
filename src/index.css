@@ -411,6 +411,18 @@ html.light .blue-banner-surface .text-white {
   color: #FFFFFF !important;
 }
 
+html.light .blue-banner-surface .text-white\/90 {
+  color: rgba(255, 255, 255, 0.92) !important;
+}
+
+html.light .blue-banner-surface .text-white\/85 {
+  color: rgba(255, 255, 255, 0.88) !important;
+}
+
+html.light .blue-banner-surface .text-white\/80 {
+  color: rgba(255, 255, 255, 0.82) !important;
+}
+
 html.light .blue-banner-surface .bg-white {
   background-color: #FFFFFF !important;
   color: #0F172A !important;

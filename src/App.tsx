@@ -1339,8 +1339,22 @@ const App: React.FC = () => {
                       <div className="absolute inset-0 overflow-hidden pointer-events-none">
                         <div className="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-white/10 blur-3xl" />
                         <div className="absolute -bottom-32 -right-16 w-[460px] h-[460px] rounded-full bg-indigo-900/25 blur-3xl" />
-                        <svg viewBox="0 0 1200 400" fill="none" className="absolute bottom-0 inset-x-0 w-full h-48 opacity-20">
-                          <path d="M0 320C240 220 460 390 740 260C960 158 1090 220 1200 180V400H0V320Z" fill="#FFFFFF" />
+                        <svg
+                          viewBox="0 0 1440 320"
+                          preserveAspectRatio="none"
+                          fill="none"
+                          aria-hidden="true"
+                          className="absolute bottom-0 inset-x-0 w-full h-44 sm:h-56 opacity-20"
+                        >
+                          <path
+                            d="M0,224 C240,120 480,300 760,210 C1040,120 1240,190 1440,130 L1440,320 L0,320 Z"
+                            fill="#FFFFFF"
+                          />
+                          <path
+                            d="M0,260 C320,310 640,170 980,245 C1180,285 1330,240 1440,215 L1440,320 L0,320 Z"
+                            fill="#FFFFFF"
+                            fillOpacity="0.45"
+                          />
                         </svg>
                       </div>
 
