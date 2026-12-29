@@ -74,7 +74,8 @@ import {
   Target,
   Workflow,
   Languages,
-  Compass
+  Compass,
+  Megaphone
 } from 'lucide-react';
 import { GoogleGenAI } from "@google/genai";
 import { motion, AnimatePresence, MotionConfig } from 'motion/react';
@@ -2082,27 +2083,43 @@ const App: React.FC = () => {
                           </div>
                         </div>
                       </div>
-                      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
-                        {categories.map((cat) => (
-                          <motion.button
-                            key={cat.id}
-                            whileHover={{ y: -3 }}
-                            onClick={() => {
-                              setSelectedCategory(cat.id);
-                              setSelectedUseCase(null);
-                              document.getElementById('directory')?.scrollIntoView({ behavior: 'smooth' });
-                            }}
-                            className={`tech-card flex flex-col items-center gap-3 p-5 rounded-2xl transition-all group ${selectedCategory === cat.id ? 'bg-primary/10 border-primary/50 ring-1 ring-primary/30' : ''}`}
-                          >
-                            <div className="w-11 h-11 rounded-xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-colors">
-                              {getCategoryIconElement(cat.id, cat.name)}
-                            </div>
-                            <div className="text-center">
-                              <p className="text-xs sm:text-sm font-bold text-white group-hover:text-primary transition-colors">{cat.name}</p>
-                              <p className="text-[10px] font-medium text-text-secondary uppercase tracking-wider mt-0.5">{tools.filter(t => t.category === cat.id).length} Tools</p>
-                            </div>
-                          </motion.button>
-                        ))}
+                      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3.5 sm:gap-4">
+                        {categories.map((cat, idx) => {
+                          const tone = (['blue', 'indigo', 'violet', 'emerald', 'amber', 'cyan', 'rose'] as const)[idx % 7];
+                          const isSelected = selectedCategory === cat.id;
+                          const toolCount = tools.filter(t => t.category === cat.id).length;
+                          return (
+                            <motion.button
+                              key={cat.id}
+                              type="button"
+                              whileHover={{ y: -3 }}
+                              onClick={() => {
+                                setSelectedCategory(cat.id);
+                                setSelectedUseCase(null);
+                                document.getElementById('directory')?.scrollIntoView({ behavior: 'smooth' });
+                              }}
+                              className={`tech-card flex flex-col items-center gap-3 p-5 rounded-2xl transition-all group ${isSelected ? 'bg-primary/10 ring-2 ring-primary/40' : ''}`}
+                            >
+                              <div
+                                className={`cat-icon-badge w-14 h-14 rounded-2xl border flex items-center justify-center shadow-sm transition-all duration-200 group-hover:scale-110 group-hover:-rotate-3 ${
+                                  isSelected
+                                    ? 'bg-primary text-white border-primary shadow-[0_8px_20px_-6px_rgba(37,99,235,0.55)]'
+                                    : CATEGORY_BADGE_TONES[tone]
+                                }`}
+                              >
+                                {getCategoryIconElement(cat.id, cat.name, 'w-6 h-6')}
+                              </div>
+                              <div className="text-center space-y-0.5">
+                                <p className="text-xs sm:text-sm font-bold text-white group-hover:text-primary transition-colors leading-snug">
+                                  {cat.name}
+                                </p>
+                                <p className="text-[10px] font-semibold text-text-secondary uppercase tracking-wider">
+                                  {toolCount} Tools
+                                </p>
+                              </div>
+                            </motion.button>
+                          );
+                        })}
                       </div>
                     </section>
 
@@ -2602,35 +2619,45 @@ const SIDEBAR_TONE_CLASSES: Record<SidebarTone, string> = {
   rose: 'bg-rose-500/12 text-rose-400 border-rose-500/20',
 };
 
-const getCategoryIconElement = (id: string, name: string): React.ReactNode => {
+const CATEGORY_BADGE_TONES: Record<SidebarTone, string> = {
+  blue: 'bg-gradient-to-br from-blue-500/20 to-sky-500/10 text-primary border-blue-500/25',
+  indigo: 'bg-gradient-to-br from-indigo-500/20 to-blue-500/10 text-indigo-400 border-indigo-500/25',
+  emerald: 'bg-gradient-to-br from-emerald-500/20 to-teal-500/10 text-emerald-400 border-emerald-500/25',
+  amber: 'bg-gradient-to-br from-amber-500/20 to-orange-500/10 text-amber-400 border-amber-500/25',
+  violet: 'bg-gradient-to-br from-violet-500/20 to-purple-500/10 text-violet-400 border-violet-500/25',
+  cyan: 'bg-gradient-to-br from-cyan-500/20 to-sky-500/10 text-cyan-400 border-cyan-500/25',
+  rose: 'bg-gradient-to-br from-rose-500/20 to-pink-500/10 text-rose-400 border-rose-500/25',
+};
+
+const getCategoryIconElement = (id: string, name: string, sizeClass = 'w-4 h-4'): React.ReactNode => {
   const key = `${id} ${name}`.toLowerCase();
-  if (key.includes('writ') || key.includes('content') || key.includes('copy')) return <PenTool className="w-4 h-4" />;
-  if (key.includes('image') || key.includes('photo')) return <Image className="w-4 h-4" />;
-  if (key.includes('video') || key.includes('avatar') || key.includes('film')) return <Video className="w-4 h-4" />;
-  if (key.includes('code') || key.includes('dev') || key.includes('program')) return <Code className="w-4 h-4" />;
-  if (key.includes('audio') || key.includes('music') || key.includes('voice') || key.includes('speech')) return <Music className="w-4 h-4" />;
-  if (key.includes('nocode') || key.includes('no-code') || key.includes('website')) return <Globe className="w-4 h-4" />;
-  if (key.includes('ecom') || key.includes('fashion')) return <ShoppingBag className="w-4 h-4" />;
-  if (key.includes('seo') || key.includes('visibility')) return <TrendingUp className="w-4 h-4" />;
-  if (key.includes('sale') || key.includes('lead')) return <Target className="w-4 h-4" />;
-  if (key.includes('market') || key.includes('growth')) return <BarChart3 className="w-4 h-4" />;
-  if (key.includes('design') || key.includes('present') || key.includes('art')) return <Palette className="w-4 h-4" />;
-  if (key.includes('data') || key.includes('sql') || key.includes('analytics')) return <Database className="w-4 h-4" />;
-  if (key.includes('3d') || key.includes('model') || key.includes('gaming')) return <Box className="w-4 h-4" />;
-  if (key.includes('chat') || key.includes('assistant')) return <MessageSquare className="w-4 h-4" />;
-  if (key.includes('auto')) return <Workflow className="w-4 h-4" />;
-  if (key.includes('agent')) return <Bot className="w-4 h-4" />;
-  if (key.includes('research') || key.includes('search')) return <Search className="w-4 h-4" />;
-  if (key.includes('security') || key.includes('detect') || key.includes('osint')) return <ShieldCheck className="w-4 h-4" />;
-  if (key.includes('translat') || key.includes('dubb')) return <Languages className="w-4 h-4" />;
-  if (key.includes('edu') || key.includes('learn')) return <GraduationCap className="w-4 h-4" />;
-  if (key.includes('health') || key.includes('med')) return <HeartPulse className="w-4 h-4" />;
-  if (key.includes('legal')) return <Scale className="w-4 h-4" />;
-  if (key.includes('fin') || key.includes('account')) return <DollarSign className="w-4 h-4" />;
-  if (key.includes('hr') || key.includes('resume') || key.includes('job') || key.includes('business')) return <Briefcase className="w-4 h-4" />;
-  if (key.includes('estate') || key.includes('travel') || key.includes('lifestyle')) return <Compass className="w-4 h-4" />;
-  if (key.includes('product')) return <Zap className="w-4 h-4" />;
-  return <Sparkles className="w-4 h-4" />;
+  if (key.includes('writ') || key.includes('content') || key.includes('copy')) return <PenTool className={sizeClass} />;
+  if (key.includes('image') || key.includes('photo')) return <Image className={sizeClass} />;
+  if (key.includes('video') || key.includes('avatar') || key.includes('film')) return <Video className={sizeClass} />;
+  if (key.includes('code') || key.includes('dev') || key.includes('program')) return <Code className={sizeClass} />;
+  if (key.includes('audio') || key.includes('music') || key.includes('voice') || key.includes('speech')) return <Music className={sizeClass} />;
+  if (key.includes('nocode') || key.includes('no-code') || key.includes('website')) return <Globe className={sizeClass} />;
+  if (key.includes('ecom') || key.includes('fashion')) return <ShoppingBag className={sizeClass} />;
+  if (key.includes('seo') || key.includes('visibility')) return <TrendingUp className={sizeClass} />;
+  if (key.includes('sale') || key.includes('lead')) return <Target className={sizeClass} />;
+  if (key.includes('market') || key.includes('social')) return <Megaphone className={sizeClass} />;
+  if (key.includes('design') || key.includes('present') || key.includes('art')) return <Palette className={sizeClass} />;
+  if (key.includes('data') || key.includes('sql') || key.includes('analytics')) return <BarChart3 className={sizeClass} />;
+  if (key.includes('3d') || key.includes('model') || key.includes('gaming')) return <Box className={sizeClass} />;
+  if (key.includes('chat') || key.includes('assistant')) return <MessageSquare className={sizeClass} />;
+  if (key.includes('auto')) return <Workflow className={sizeClass} />;
+  if (key.includes('agent')) return <Bot className={sizeClass} />;
+  if (key.includes('research') || key.includes('search')) return <Search className={sizeClass} />;
+  if (key.includes('security') || key.includes('detect') || key.includes('osint')) return <ShieldCheck className={sizeClass} />;
+  if (key.includes('translat') || key.includes('dubb')) return <Languages className={sizeClass} />;
+  if (key.includes('edu') || key.includes('learn')) return <GraduationCap className={sizeClass} />;
+  if (key.includes('health') || key.includes('med')) return <HeartPulse className={sizeClass} />;
+  if (key.includes('legal')) return <Scale className={sizeClass} />;
+  if (key.includes('fin') || key.includes('account')) return <DollarSign className={sizeClass} />;
+  if (key.includes('hr') || key.includes('resume') || key.includes('job') || key.includes('business')) return <Briefcase className={sizeClass} />;
+  if (key.includes('estate') || key.includes('travel') || key.includes('lifestyle')) return <Compass className={sizeClass} />;
+  if (key.includes('product')) return <Zap className={sizeClass} />;
+  return <Sparkles className={sizeClass} />;
 };
 
 const SidebarItem: React.FC<{
