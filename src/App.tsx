@@ -1763,7 +1763,7 @@ const App: React.FC = () => {
                   <section id="directory" className="pt-4 space-y-6">
                     <div className="flex flex-col lg:flex-row gap-7 items-start">
                       {/* Left Sidebar: Apply Filters */}
-                      <aside className="w-full lg:w-64 shrink-0 rounded-2xl border border-white/10 bg-card p-4 space-y-4 lg:sticky lg:top-4">
+                      <aside className="w-full lg:w-64 shrink-0 rounded-2xl border border-slate-400/25 bg-card shadow-sm p-4 space-y-4 lg:sticky lg:top-4">
                         <div className="flex items-center justify-between">
                           <h2 className="text-sm font-bold text-white">Apply Filters</h2>
                           {(selectedCategory || selectedUseCase || directoryPricing !== 'all' || selectedTags.length > 0 || searchQuery) && (
@@ -2086,15 +2086,15 @@ const App: React.FC = () => {
                         {categories.map((cat) => (
                           <motion.button
                             key={cat.id}
-                            whileHover={{ y: -4 }}
+                            whileHover={{ y: -3 }}
                             onClick={() => {
                               setSelectedCategory(cat.id);
                               setSelectedUseCase(null);
                               document.getElementById('directory')?.scrollIntoView({ behavior: 'smooth' });
                             }}
-                            className={`flex flex-col items-center gap-3 p-6 rounded-2xl border transition-all group ${selectedCategory === cat.id ? 'bg-primary/10 border-primary/40' : 'bg-card border-white/10 hover:border-primary/30'}`}
+                            className={`tech-card flex flex-col items-center gap-3 p-5 rounded-2xl transition-all group ${selectedCategory === cat.id ? 'bg-primary/10 border-primary/50 ring-1 ring-primary/30' : ''}`}
                           >
-                            <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-colors">
+                            <div className="w-11 h-11 rounded-xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-colors">
                               {getCategoryIconElement(cat.id, cat.name)}
                             </div>
                             <div className="text-center">
@@ -2142,7 +2142,7 @@ const App: React.FC = () => {
                                 setSelectedCategory(null);
                                 document.getElementById('directory')?.scrollIntoView({ behavior: 'smooth' });
                               }}
-                              className={`tech-card text-left p-4 rounded-2xl border transition-all flex flex-col justify-between gap-3 ${isActive ? 'border-primary bg-primary/10' : ''}`}
+                              className={`tech-card text-left p-4 rounded-2xl transition-all flex flex-col justify-between gap-3 ${isActive ? 'ring-1 ring-primary/40 bg-primary/10' : ''}`}
                             >
                               <div className="flex items-start justify-between gap-2">
                                 <p className="text-sm font-bold text-white leading-snug">{useCase}</p>
@@ -2894,7 +2894,7 @@ const FeaturedCard: React.FC<{ tool: Tool; index: number; onClick: () => void }>
 
 const ToolCard: React.FC<{ tool: Tool; index: number; onClick: () => void }> = memo(({ tool, onClick }) => {
   const host = getHostname(tool.url);
-  const fullStars = Math.round(tool.rating);
+  const categoryName = CATEGORIES.find((c) => c.id === tool.category)?.name || tool.category;
 
   return (
     <article
@@ -2902,84 +2902,81 @@ const ToolCard: React.FC<{ tool: Tool; index: number; onClick: () => void }> = m
       className="tech-card group cursor-pointer rounded-2xl flex flex-col justify-between"
     >
       <div>
-        <div className="relative aspect-[16/9] w-full overflow-hidden bg-white/5 border-b border-white/5">
+        <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-900/20 border-b border-white/10">
           <img
             src={tool.thumbnail || (tool.screenshots && tool.screenshots.length > 0 ? tool.screenshots[0] : tool.logo)}
             alt={`${tool.name} preview`}
             loading="lazy"
             decoding="async"
-            className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300 ease-out"
+            className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-300 ease-out"
             referrerPolicy="no-referrer"
             onError={(e) => handleCoverError(e, tool.logo)}
           />
+          <div className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-slate-950/55 via-slate-950/15 to-transparent pointer-events-none" />
           {tool.isNew && (
-            <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-red-500 text-white text-[9px] font-bold uppercase tracking-wider shadow-sm">
+            <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-emerald-500 text-white text-[9px] font-bold uppercase tracking-wider shadow-sm border border-white/25">
               New
             </span>
           )}
-          <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md bg-slate-900/80 text-white text-[10px] font-semibold">
+          <span className="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-slate-950/75 backdrop-blur-md text-white border border-white/20 text-[10px] font-semibold shadow-sm">
             {tool.pricing}
           </span>
         </div>
 
-        <div className="p-4 space-y-2">
-          {/* 5-star amber row + rating score (Screenshot directory card pattern) */}
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-0.5">
-              {[1, 2, 3, 4, 5].map((s) => (
-                <Star
-                  key={s}
-                  className={`w-3.5 h-3.5 ${s <= fullStars ? 'text-amber-400 fill-amber-400' : 'text-slate-300'
-                    }`}
-                />
-              ))}
-              <span className="text-xs font-bold text-white ml-1.5">{tool.rating.toFixed(1)}</span>
+        <div className="p-4 space-y-3">
+          {/* App Identity Header */}
+          <div className="flex items-start justify-between gap-2.5">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <img
+                src={tool.logo}
+                alt={tool.name}
+                loading="lazy"
+                decoding="async"
+                className="w-9 h-9 rounded-xl object-cover border border-white/15 bg-white/5 shadow-sm shrink-0"
+                referrerPolicy="no-referrer"
+                onError={(e) => handleLogoError(e, tool.name, tool.url)}
+              />
+              <div className="min-w-0">
+                <h3 className="font-bold text-white text-sm sm:text-[15px] leading-snug truncate group-hover:text-primary transition-colors font-display">
+                  {tool.name}
+                </h3>
+                <p className="text-[11px] font-mono text-text-secondary truncate flex items-center gap-1">
+                  <Globe className="w-3 h-3 shrink-0 opacity-75" />
+                  {host}
+                </p>
+              </div>
             </div>
+
+            <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-amber-500/12 border border-amber-400/30 text-amber-500 text-[11px] font-bold shrink-0">
+              <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
+              {tool.rating.toFixed(1)}
+            </div>
+          </div>
+
+          <p className="text-text-secondary text-xs line-clamp-2 leading-relaxed">
+            {tool.tagline}
+          </p>
+
+          <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-primary/10 text-primary border border-primary/20 text-[10px] font-semibold truncate max-w-[165px]">
+              <Tag className="w-2.5 h-2.5 shrink-0" />
+              {categoryName}
+            </span>
             {tool.isTrending && (
-              <span className="text-[10px] font-semibold text-primary inline-flex items-center gap-0.5">
-                <TrendingUp className="w-3 h-3" /> Popular
+              <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 text-[10px] font-semibold">
+                <TrendingUp className="w-2.5 h-2.5" /> Popular
               </span>
             )}
           </div>
-
-          <div className="flex items-center gap-2.5 pt-0.5">
-            <img
-              src={tool.logo}
-              alt={tool.name}
-              loading="lazy"
-              decoding="async"
-              className="w-7 h-7 rounded-lg object-cover border border-white/10 bg-white/5 shrink-0"
-              referrerPolicy="no-referrer"
-              onError={(e) => handleLogoError(e, tool.name, tool.url)}
-            />
-            <h3 className="font-bold text-white text-sm sm:text-base truncate group-hover:text-primary transition-colors font-display">
-              {tool.name}
-            </h3>
-          </div>
-
-          <div className="flex items-center gap-3 text-[11px] font-medium text-text-secondary">
-            <span className="inline-flex items-center gap-1 truncate">
-              <Tag className="w-3 h-3 text-primary shrink-0" />
-              {tool.category}
-            </span>
-            <span className="inline-flex items-center gap-1 truncate font-mono">
-              <Globe className="w-3 h-3 shrink-0" />
-              {host}
-            </span>
-          </div>
-
-          <p className="text-text-secondary text-xs line-clamp-2 leading-relaxed pt-0.5">
-            {tool.tagline}
-          </p>
         </div>
       </div>
 
-      <div className="px-4 py-2.5 border-t border-white/5 flex items-center justify-between gap-2 text-[11px]">
-        <span className="truncate text-text-secondary">
+      <div className="px-4 py-2.5 border-t border-white/10 bg-white/[0.02] flex items-center justify-between gap-2 text-[11px]">
+        <span className="truncate text-text-secondary font-medium">
           {tool.useCases?.[0] || tool.features?.[0] || tool.tags?.[0] || tool.pricing}
         </span>
-        <span className="inline-flex items-center gap-1 font-semibold text-primary shrink-0">
-          Inspect <ChevronRight className="w-3 h-3" />
+        <span className="inline-flex items-center gap-1 font-semibold text-primary shrink-0 group-hover:translate-x-0.5 transition-transform">
+          View <ChevronRight className="w-3 h-3" />
         </span>
       </div>
     </article>
