@@ -831,7 +831,7 @@ const App: React.FC = () => {
         <aside
           onMouseLeave={handleRailLeave}
           className={`fixed inset-y-0 left-0 z-50 bg-card/95 backdrop-blur-xl border-r border-white/10 transition-[width,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] transform ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'
-            } lg:relative lg:translate-x-0 ${isSidebarCollapsed ? 'w-72 lg:w-[82px]' : 'w-72 sm:w-64'}`}
+            } lg:relative lg:translate-x-0 ${isSidebarCollapsed ? 'w-72 lg:w-[80px]' : 'w-72 lg:w-[268px]'}`}
         >
           {/* Floating Desktop Collapse Toggle */}
           <button
@@ -839,17 +839,17 @@ const App: React.FC = () => {
             onClick={() => setIsSidebarCollapsed((prev) => !prev)}
             aria-label={isSidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             title={isSidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className="hidden lg:flex absolute -right-3.5 top-7 w-7 h-7 rounded-full bg-card border border-white/15 shadow-md items-center justify-center text-text-secondary hover:text-primary hover:border-primary/40 hover:scale-105 transition-all z-50"
+            className="hidden lg:flex absolute -right-3.5 top-6 w-7 h-7 rounded-full bg-card border border-white/15 shadow-md items-center justify-center text-text-secondary hover:text-primary hover:border-primary/40 hover:scale-105 transition-all z-50"
           >
             {isSidebarCollapsed ? <PanelLeftOpen className="w-3.5 h-3.5" /> : <PanelLeftClose className="w-3.5 h-3.5" />}
           </button>
 
           <div
-            className={`flex flex-col h-full pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))] transition-all duration-300 ${isSidebarCollapsed ? 'p-4 lg:px-3 lg:py-5' : 'p-5 sm:p-6'
+            className={`flex flex-col h-full pt-[max(1rem,env(safe-area-inset-top))] pb-[max(0.85rem,env(safe-area-inset-bottom))] transition-all duration-300 ${isSidebarCollapsed ? 'p-3.5 lg:px-2.5 lg:py-4' : 'px-3.5 py-4'
               }`}
           >
             {/* Brand Wordmark */}
-            <div className={`flex items-center mb-6 sm:mb-8 ${isSidebarCollapsed ? 'lg:justify-center justify-between' : 'justify-between'}`}>
+            <div className={`flex items-center mb-4 ${isSidebarCollapsed ? 'lg:justify-center justify-between' : 'justify-between px-1.5'}`}>
               <motion.div
                 whileHover={{ scale: 1.02 }}
                 className={`flex items-center cursor-pointer group ${isSidebarCollapsed ? 'lg:px-0 px-1' : 'px-1'}`}
@@ -880,22 +880,22 @@ const App: React.FC = () => {
             </div>
 
             {/* Navigation */}
-            <nav className={`flex-1 space-y-1.5 overflow-y-auto custom-scrollbar ${isSidebarCollapsed ? 'lg:pr-0 pr-2' : 'pr-2'}`}>
-              <SidebarItem collapsed={isSidebarCollapsed} tone="blue" onRailHover={handleRailHover('Explore')} onRailLeave={handleRailLeave} icon={<Home className="w-4 h-4" />} label="Explore" active={view === 'explore' && !selectedCategory && !selectedTool && !selectedEcosystemItem} onClick={() => navigateToView('explore')} />
-              <SidebarItem collapsed={isSidebarCollapsed} tone="indigo" onRailHover={handleRailHover('Articles')} onRailLeave={handleRailLeave} icon={<FileText className="w-4 h-4" />} label="Articles" active={view === 'articles' && !selectedArticle} onClick={() => navigateToView('articles')} />
-              <SidebarItem collapsed={isSidebarCollapsed} tone="violet" onRailHover={handleRailHover('Collections', 'Hot')} onRailLeave={handleRailLeave} icon={<Layers className="w-4 h-4" />} label="Collections" active={view === 'collections' && !selectedCollection} onClick={() => navigateToView('collections')} badge="Hot" />
-              <SidebarItem collapsed={isSidebarCollapsed} tone="emerald" onRailHover={handleRailHover('Marketplace', 'AI')} onRailLeave={handleRailLeave} icon={<ShoppingBag className="w-4 h-4" />} label="Marketplace" badge="AI" active={view === 'marketplace' && !selectedMarketplaceItem} onClick={() => navigateToView('marketplace')} />
-              <SidebarItem collapsed={isSidebarCollapsed} tone="cyan" onRailHover={handleRailHover('Profile')} onRailLeave={handleRailLeave} icon={<User className="w-4 h-4" />} label="Profile" />
+            <nav className={`flex-1 space-y-0.5 overflow-y-auto custom-scrollbar ${isSidebarCollapsed ? 'lg:pr-0 pr-1' : 'pr-1'}`}>
+              <SidebarItem collapsed={isSidebarCollapsed} tone="blue" onRailHover={handleRailHover('Explore')} onRailLeave={handleRailLeave} icon={<Home className="w-3.5 h-3.5" />} label="Explore" active={view === 'explore' && !selectedCategory && !selectedTool && !selectedEcosystemItem} onClick={() => navigateToView('explore')} />
+              <SidebarItem collapsed={isSidebarCollapsed} tone="indigo" onRailHover={handleRailHover('Articles')} onRailLeave={handleRailLeave} icon={<FileText className="w-3.5 h-3.5" />} label="Articles" active={view === 'articles' && !selectedArticle} onClick={() => navigateToView('articles')} />
+              <SidebarItem collapsed={isSidebarCollapsed} tone="violet" onRailHover={handleRailHover('Collections', 'Hot')} onRailLeave={handleRailLeave} icon={<Layers className="w-3.5 h-3.5" />} label="Collections" active={view === 'collections' && !selectedCollection} onClick={() => navigateToView('collections')} badge="Hot" />
+              <SidebarItem collapsed={isSidebarCollapsed} tone="emerald" onRailHover={handleRailHover('Marketplace', 'AI')} onRailLeave={handleRailLeave} icon={<ShoppingBag className="w-3.5 h-3.5" />} label="Marketplace" badge="AI" active={view === 'marketplace' && !selectedMarketplaceItem} onClick={() => navigateToView('marketplace')} />
+              <SidebarItem collapsed={isSidebarCollapsed} tone="cyan" onRailHover={handleRailHover('Profile')} onRailLeave={handleRailLeave} icon={<User className="w-3.5 h-3.5" />} label="Profile" />
 
-              <div className={isSidebarCollapsed ? 'pt-4 pb-1 lg:pt-4 lg:pb-1 lg:border-t lg:border-white/10' : 'pt-7 pb-2'}>
-                <p className={`px-3 text-[10px] font-bold uppercase tracking-[0.2em] text-text-secondary/70 mb-3 ${isSidebarCollapsed ? 'lg:hidden' : ''}`}>AI Ecosystem</p>
-                <div className="space-y-1.5">
+              <div className={isSidebarCollapsed ? 'pt-3 pb-1 lg:pt-3 lg:pb-1 lg:border-t lg:border-white/10' : 'pt-4 pb-1'}>
+                <p className={`px-2.5 text-[10px] font-bold uppercase tracking-[0.18em] text-text-secondary/70 mb-1.5 ${isSidebarCollapsed ? 'lg:hidden' : ''}`}>AI Ecosystem</p>
+                <div className="space-y-0.5">
                   <SidebarItem
                     collapsed={isSidebarCollapsed}
                     tone="blue"
                     onRailHover={handleRailHover('Skills', 'New')}
                     onRailLeave={handleRailLeave}
-                    icon={<Wrench className="w-4 h-4" />}
+                    icon={<Wrench className="w-3.5 h-3.5" />}
                     label="Skills"
                     badge="New"
                     active={view === 'skills' || selectedEcosystemItem?.kind === 'skills'}
@@ -906,7 +906,7 @@ const App: React.FC = () => {
                     tone="indigo"
                     onRailHover={handleRailHover('Agents')}
                     onRailLeave={handleRailLeave}
-                    icon={<Bot className="w-4 h-4" />}
+                    icon={<Bot className="w-3.5 h-3.5" />}
                     label="Agents"
                     active={view === 'agents' || selectedEcosystemItem?.kind === 'agents'}
                     onClick={() => navigateToView('agents')}
@@ -916,7 +916,7 @@ const App: React.FC = () => {
                     tone="emerald"
                     onRailHover={handleRailHover('MCP Servers')}
                     onRailLeave={handleRailLeave}
-                    icon={<Server className="w-4 h-4" />}
+                    icon={<Server className="w-3.5 h-3.5" />}
                     label="MCP Servers"
                     active={view === 'mcp' || selectedEcosystemItem?.kind === 'mcp'}
                     onClick={() => navigateToView('mcp')}
@@ -926,7 +926,7 @@ const App: React.FC = () => {
                     tone="violet"
                     onRailHover={handleRailHover('Templates')}
                     onRailLeave={handleRailLeave}
-                    icon={<LayoutTemplate className="w-4 h-4" />}
+                    icon={<LayoutTemplate className="w-3.5 h-3.5" />}
                     label="Templates"
                     active={view === 'templates' || selectedEcosystemItem?.kind === 'templates'}
                     onClick={() => navigateToView('templates')}
@@ -936,7 +936,7 @@ const App: React.FC = () => {
                     tone="amber"
                     onRailHover={handleRailHover('Prompts')}
                     onRailLeave={handleRailLeave}
-                    icon={<Wand2 className="w-4 h-4" />}
+                    icon={<Wand2 className="w-3.5 h-3.5" />}
                     label="Prompts"
                     active={view === 'prompts' || selectedEcosystemItem?.kind === 'prompts'}
                     onClick={() => navigateToView('prompts')}
@@ -946,7 +946,7 @@ const App: React.FC = () => {
                     tone="rose"
                     onRailHover={handleRailHover('Design MD', 'New')}
                     onRailLeave={handleRailLeave}
-                    icon={<FileCode2 className="w-4 h-4" />}
+                    icon={<FileCode2 className="w-3.5 h-3.5" />}
                     label="Design MD"
                     badge="New"
                     active={view === 'designmd' || selectedEcosystemItem?.kind === 'designmd'}
@@ -955,15 +955,15 @@ const App: React.FC = () => {
                 </div>
               </div>
 
-              <div className={isSidebarCollapsed ? 'pt-4 pb-1 lg:pt-4 lg:pb-1 lg:border-t lg:border-white/10' : 'pt-5 pb-3'}>
-                <p className={`px-3 text-[10px] font-bold uppercase tracking-[0.2em] text-text-secondary/70 mb-3 ${isSidebarCollapsed ? 'lg:hidden' : ''}`}>Browse</p>
-                <div className="space-y-1.5">
+              <div className={isSidebarCollapsed ? 'pt-3 pb-1 lg:pt-3 lg:pb-1 lg:border-t lg:border-white/10' : 'pt-3.5 pb-1'}>
+                <p className={`px-2.5 text-[10px] font-bold uppercase tracking-[0.18em] text-text-secondary/70 mb-1.5 ${isSidebarCollapsed ? 'lg:hidden' : ''}`}>Browse</p>
+                <div className="space-y-0.5">
                   <SidebarItem
                     collapsed={isSidebarCollapsed}
                     tone="emerald"
                     onRailHover={handleRailHover('Coupon Codes')}
                     onRailLeave={handleRailLeave}
-                    icon={<Tag className="w-4 h-4" />}
+                    icon={<Tag className="w-3.5 h-3.5" />}
                     label="Coupon Codes"
                     active={view === 'coupons'}
                     onClick={() => navigateToView('coupons')}
@@ -973,7 +973,7 @@ const App: React.FC = () => {
                     tone="blue"
                     onRailHover={handleRailHover('Newest Additions')}
                     onRailLeave={handleRailLeave}
-                    icon={<Sparkles className="w-4 h-4" />}
+                    icon={<Sparkles className="w-3.5 h-3.5" />}
                     label="Newest Additions"
                     active={view === 'newest'}
                     onClick={() => navigateToView('newest')}
@@ -983,7 +983,7 @@ const App: React.FC = () => {
                     tone="indigo"
                     onRailHover={handleRailHover('Newsletter')}
                     onRailLeave={handleRailLeave}
-                    icon={<Mail className="w-4 h-4" />}
+                    icon={<Mail className="w-3.5 h-3.5" />}
                     label="Newsletter"
                     active={view === 'newsletter'}
                     onClick={() => navigateToView('newsletter')}
@@ -991,9 +991,9 @@ const App: React.FC = () => {
                 </div>
               </div>
 
-              <div className={isSidebarCollapsed ? 'pt-4 pb-2 lg:pt-4 lg:pb-2 lg:border-t lg:border-white/10' : 'pt-4 pb-4'}>
-                <p className={`px-3 text-[10px] font-bold uppercase tracking-[0.2em] text-text-secondary/70 mb-3 ${isSidebarCollapsed ? 'lg:hidden' : ''}`}>Categories</p>
-                <div className="space-y-1.5">
+              <div className={isSidebarCollapsed ? 'pt-3 pb-1 lg:pt-3 lg:pb-1 lg:border-t lg:border-white/10' : 'pt-3.5 pb-2'}>
+                <p className={`px-2.5 text-[10px] font-bold uppercase tracking-[0.18em] text-text-secondary/70 mb-1.5 ${isSidebarCollapsed ? 'lg:hidden' : ''}`}>Categories</p>
+                <div className="space-y-0.5">
                   {categories.map((cat, idx) => (
                     <SidebarItem
                       key={cat.id}
@@ -1014,9 +1014,9 @@ const App: React.FC = () => {
                 </div>
               </div>
 
-              <div className={isSidebarCollapsed ? 'pt-4 pb-3 lg:pt-4 lg:pb-3 lg:border-t lg:border-white/10' : 'pt-4 pb-4'}>
-                <p className={`px-3 text-[10px] font-bold uppercase tracking-[0.2em] text-text-secondary/70 mb-3 ${isSidebarCollapsed ? 'lg:hidden' : ''}`}>Trending Now</p>
-                <div className={isSidebarCollapsed ? 'lg:flex lg:flex-col lg:items-center lg:gap-2.5 space-y-2.5 lg:space-y-0 px-2 lg:px-0' : 'space-y-2.5 px-2'}>
+              <div className={isSidebarCollapsed ? 'pt-3 pb-2 lg:pt-3 lg:pb-2 lg:border-t lg:border-white/10' : 'pt-3 pb-2'}>
+                <p className={`px-2.5 text-[10px] font-bold uppercase tracking-[0.18em] text-text-secondary/70 mb-1.5 ${isSidebarCollapsed ? 'lg:hidden' : ''}`}>Trending Now</p>
+                <div className={isSidebarCollapsed ? 'lg:flex lg:flex-col lg:items-center lg:gap-2 space-y-1.5 lg:space-y-0 px-1 lg:px-0' : 'space-y-1.5 px-1'}>
                   {tools.filter(t => t.isTrending).slice(0, 3).map(tool => (
                     <motion.div
                       key={tool.id}
@@ -1030,14 +1030,14 @@ const App: React.FC = () => {
                         setSelectedMarketplaceItem(null);
                       }}
                       className={`flex items-center cursor-pointer group/trending ${isSidebarCollapsed
-                        ? 'gap-3 p-1.5 lg:p-0 lg:justify-center lg:w-10 lg:h-10 rounded-xl lg:bg-white/5 lg:border lg:border-white/10 lg:hover:border-primary/40 lg:shadow-sm'
-                        : 'gap-3 p-1.5 rounded-xl hover:bg-white/5'
+                        ? 'gap-2.5 p-1 lg:p-0 lg:justify-center lg:w-9 lg:h-9 rounded-xl lg:bg-white/5 lg:border lg:border-white/10 lg:hover:border-primary/40 lg:shadow-sm'
+                        : 'gap-2.5 px-2 py-1.5 rounded-xl hover:bg-white/5'
                         }`}
                     >
-                      <img src={tool.logo} onError={(e) => handleLogoError(e, tool.name, tool.url)} className="w-8 h-8 rounded-lg object-cover border border-white/10 shrink-0" alt={tool.name} referrerPolicy="no-referrer" />
+                      <img src={tool.logo} onError={(e) => handleLogoError(e, tool.name, tool.url)} className="w-7 h-7 rounded-lg object-cover border border-white/10 shrink-0" alt={tool.name} referrerPolicy="no-referrer" />
                       <div className={`flex-1 min-w-0 ${isSidebarCollapsed ? 'lg:hidden' : ''}`}>
-                        <p className="text-xs font-bold text-white truncate group-hover/trending:text-primary transition-colors">{tool.name}</p>
-                        <p className="text-[10px] text-text-secondary truncate">{tool.tagline}</p>
+                        <p className="text-xs font-bold text-white leading-tight group-hover/trending:text-primary transition-colors">{tool.name}</p>
+                        <p className="text-[10px] text-text-secondary line-clamp-1">{tool.tagline}</p>
                       </div>
                     </motion.div>
                   ))}
@@ -1046,31 +1046,31 @@ const App: React.FC = () => {
             </nav>
 
             {/* Bottom Actions */}
-            <div className={`pt-4 border-t border-white/10 space-y-1.5 ${isSidebarCollapsed ? 'lg:flex lg:flex-col lg:items-center' : ''}`}>
+            <div className={`pt-2.5 border-t border-white/10 space-y-1 ${isSidebarCollapsed ? 'lg:flex lg:flex-col lg:items-center' : ''}`}>
               <motion.button
                 type="button"
-                whileHover={{ x: isSidebarCollapsed ? 0 : 3, y: isSidebarCollapsed ? -1 : 0 }}
+                whileHover={{ x: isSidebarCollapsed ? 0 : 2, y: isSidebarCollapsed ? -1 : 0 }}
                 onMouseEnter={handleRailHover('Submit a Tool')}
                 onMouseLeave={handleRailLeave}
                 aria-label="Submit a Tool"
-                className={`sidebar-item w-full text-primary hover:bg-primary/10 ${isSidebarCollapsed ? 'lg:justify-center lg:px-0 lg:w-11 lg:h-11 lg:rounded-2xl' : ''
+                className={`sidebar-item w-full text-primary hover:bg-primary/10 ${isSidebarCollapsed ? 'lg:justify-center lg:px-0 lg:w-10 lg:h-10 lg:rounded-2xl' : ''
                   }`}
                 onClick={() => {
                   setModalType('submission');
                   setIsSubmitModalOpen(true);
                 }}
               >
-                <span className={`flex items-center justify-center w-8 h-8 rounded-xl shrink-0 transition-all duration-200 border border-primary/25 bg-primary/10 text-primary ${isSidebarCollapsed ? 'lg:w-9 lg:h-9' : ''}`}>
-                  <Zap className="w-4 h-4" />
+                <span className={`flex items-center justify-center w-7 h-7 rounded-lg shrink-0 transition-all duration-200 border border-primary/25 bg-primary/10 text-primary ${isSidebarCollapsed ? 'lg:w-9 lg:h-9 lg:rounded-xl' : ''}`}>
+                  <Zap className="w-3.5 h-3.5" />
                 </span>
-                <span className={`font-bold ${isSidebarCollapsed ? 'lg:hidden' : ''}`}>Submit a Tool</span>
+                <span className={`font-bold whitespace-normal leading-tight ${isSidebarCollapsed ? 'lg:hidden' : ''}`}>Submit a Tool</span>
               </motion.button>
               <SidebarItem
                 collapsed={isSidebarCollapsed}
-                tone="slate"
+                tone="cyan"
                 onRailHover={handleRailHover('Settings')}
                 onRailLeave={handleRailLeave}
-                icon={<Settings className="w-4 h-4" />}
+                icon={<Settings className="w-3.5 h-3.5" />}
                 label="Settings"
                 onClick={() => navigateToView('explore')}
               />
@@ -2655,8 +2655,8 @@ const SidebarItem: React.FC<{
   >
     <span
       className={`flex items-center justify-center border transition-all duration-200 shrink-0 ${collapsed
-        ? 'w-8 h-8 rounded-xl lg:w-10 lg:h-10 lg:rounded-2xl lg:shadow-sm lg:group-hover:-translate-y-0.5'
-        : 'w-8 h-8 rounded-xl'
+        ? 'w-7 h-7 rounded-lg lg:w-10 lg:h-10 lg:rounded-2xl lg:shadow-sm lg:group-hover:-translate-y-0.5'
+        : 'w-7 h-7 rounded-lg'
         } ${active
           ? 'bg-primary text-white border-primary shadow-[0_6px_16px_-4px_rgba(37,99,235,0.5)] ring-2 ring-primary/25'
           : `${SIDEBAR_TONE_CLASSES[tone]} group-hover:scale-105 group-hover:shadow-md`
@@ -2664,7 +2664,7 @@ const SidebarItem: React.FC<{
     >
       {icon}
     </span>
-    <span className={`flex-1 text-left font-medium truncate ${collapsed ? 'lg:hidden' : ''}`}>{label}</span>
+    <span className={`flex-1 text-left font-medium leading-tight whitespace-normal ${collapsed ? 'lg:hidden' : ''}`}>{label}</span>
     {badge && (
       <span className={`px-2 py-0.5 rounded-md text-[9px] font-bold uppercase tracking-wider bg-primary/15 text-primary shrink-0 ${collapsed ? 'lg:hidden' : ''}`}>
         {badge}
