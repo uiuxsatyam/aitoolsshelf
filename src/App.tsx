@@ -70,7 +70,11 @@ import {
   Scale,
   DollarSign,
   PanelLeftClose,
-  PanelLeftOpen
+  PanelLeftOpen,
+  Target,
+  Workflow,
+  Languages,
+  Compass
 } from 'lucide-react';
 import { GoogleGenAI } from "@google/genai";
 import { motion, AnimatePresence, MotionConfig } from 'motion/react';
@@ -570,10 +574,12 @@ const App: React.FC = () => {
   const [directoryPricing, setDirectoryPricing] = useState<'all' | 'Free' | 'Freemium' | 'Paid'>('all');
   const [directorySort, setDirectorySort] = useState<'default' | 'rating' | 'trending' | 'newest'>('default');
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const [selectedUseCase, setSelectedUseCase] = useState<string | null>(null);
   const [spotlightTab, setSpotlightTab] = useState<'popular' | 'newest' | 'ecosystem'>('popular');
   const [collectionShelfTab, setCollectionShelfTab] = useState<'all' | 'new' | 'popular'>('all');
   const [collectionCarouselOffset, setCollectionCarouselOffset] = useState(0);
   const [isCatFilterOpen, setIsCatFilterOpen] = useState(true);
+  const [isUseCaseFilterOpen, setIsUseCaseFilterOpen] = useState(true);
   const [isPriceFilterOpen, setIsPriceFilterOpen] = useState(true);
   const [isTagFilterOpen, setIsTagFilterOpen] = useState(true);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(() => {
@@ -638,6 +644,7 @@ const App: React.FC = () => {
     setView(nextView);
     setSelectedTool(null);
     setSelectedCategory(null);
+    setSelectedUseCase(null);
     setSelectedCollection(null);
     setSelectedArticle(null);
     setSelectedMarketplaceItem(null);
@@ -682,9 +689,12 @@ const App: React.FC = () => {
 
         if (toolsData.length > 0) {
           const mergedTools = new Map(TOOLS.map((t) => [t.id, t]));
+          const seenNames = new Set(TOOLS.map((t) => t.name.trim().toLowerCase()));
           for (const item of toolsData) {
-            if (!mergedTools.has(item.id) && item.thumbnail && !item.thumbnail.includes('picsum.photos') && !item.thumbnail.includes('s0.wp.com/mshots')) {
+            const normName = (item.name || '').trim().toLowerCase();
+            if (!mergedTools.has(item.id) && normName && !seenNames.has(normName) && item.thumbnail && !item.thumbnail.includes('picsum.photos') && !item.thumbnail.includes('s0.wp.com/mshots')) {
               mergedTools.set(item.id, item);
+              seenNames.add(normName);
             }
           }
           setTools(Array.from(mergedTools.values()));
@@ -731,16 +741,22 @@ const App: React.FC = () => {
     const matched = tools.filter(tool => {
       const name = tool.name || '';
       const tagline = tool.tagline || '';
+      const desc = tool.description || '';
       const tags = tool.tags || [];
+      const useCases = tool.useCases || [];
       const matchesSearch = !q || name.toLowerCase().includes(q) ||
         tagline.toLowerCase().includes(q) ||
-        tags.some(tag => tag.toLowerCase().includes(q));
+        desc.toLowerCase().includes(q) ||
+        tool.category.toLowerCase().includes(q) ||
+        tags.some(tag => tag.toLowerCase().includes(q)) ||
+        useCases.some(uc => uc.toLowerCase().includes(q));
       const matchesCategory = selectedCategory ? tool.category === selectedCategory : true;
+      const matchesUseCase = selectedUseCase ? useCases.includes(selectedUseCase) : true;
       const matchesPricing = directoryPricing === 'all' ? true : tool.pricing === directoryPricing;
       const matchesTags =
         selectedTags.length === 0 ||
         selectedTags.some((tag) => tags.some((t) => t.toLowerCase() === tag.toLowerCase()));
-      return matchesSearch && matchesCategory && matchesPricing && matchesTags;
+      return matchesSearch && matchesCategory && matchesUseCase && matchesPricing && matchesTags;
     });
 
     if (directorySort === 'rating') {
@@ -753,7 +769,17 @@ const App: React.FC = () => {
       return [...matched].sort((a, b) => Number(Boolean(b.isNew)) - Number(Boolean(a.isNew)) || b.rating - a.rating);
     }
     return matched;
-  }, [searchQuery, selectedCategory, directoryPricing, directorySort, selectedTags, tools]);
+  }, [searchQuery, selectedCategory, selectedUseCase, directoryPricing, directorySort, selectedTags, tools]);
+
+  const topUseCases = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const t of tools) {
+      for (const uc of t.useCases || []) {
+        counts.set(uc, (counts.get(uc) ?? 0) + 1);
+      }
+    }
+    return Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
+  }, [tools]);
 
   const newestSpotlightTools = useMemo(() => {
     return tools.filter(t => t.isNew).slice(0, 4);
@@ -1376,7 +1402,7 @@ const App: React.FC = () => {
                             <Search className="ml-4 text-slate-400 w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
                             <input
                               type="text"
-                              placeholder="Search 513+ AI tools, skills, MCP servers, prompts..."
+                              placeholder={`Search ${tools.length.toLocaleString()}+ AI tools, use cases, skills, MCP servers...`}
                               className="w-full bg-transparent px-3 sm:px-4 py-2 text-sm sm:text-base text-slate-900 placeholder:text-slate-400 outline-none"
                               value={searchQuery}
                               onChange={(e) => setSearchQuery(e.target.value)}
@@ -1740,11 +1766,12 @@ const App: React.FC = () => {
                       <aside className="w-full lg:w-64 shrink-0 rounded-2xl border border-white/10 bg-card p-4 space-y-4 lg:sticky lg:top-4">
                         <div className="flex items-center justify-between">
                           <h2 className="text-sm font-bold text-white">Apply Filters</h2>
-                          {(selectedCategory || directoryPricing !== 'all' || selectedTags.length > 0 || searchQuery) && (
+                          {(selectedCategory || selectedUseCase || directoryPricing !== 'all' || selectedTags.length > 0 || searchQuery) && (
                             <button
                               type="button"
                               onClick={() => {
                                 setSelectedCategory(null);
+                                setSelectedUseCase(null);
                                 setDirectoryPricing('all');
                                 setSelectedTags([]);
                                 setSearchQuery('');
@@ -1811,6 +1838,58 @@ const App: React.FC = () => {
                                         className="rounded border-white/20 text-primary focus:ring-primary shrink-0"
                                       />
                                       <span className="truncate">{cat.name}</span>
+                                    </span>
+                                    <span className="text-[11px] font-mono shrink-0">{count}</span>
+                                  </label>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Use Cases Accordion */}
+                        <div className="border-t border-white/10 pt-3 space-y-2">
+                          <button
+                            type="button"
+                            onClick={() => setIsUseCaseFilterOpen((o) => !o)}
+                            className="w-full flex items-center justify-between text-xs font-bold text-white"
+                          >
+                            <span className="flex items-center gap-1.5">
+                              <Target className="w-3.5 h-3.5 text-primary" />
+                              Use Cases
+                            </span>
+                            <ChevronDown className={`w-3.5 h-3.5 transition-transform ${isUseCaseFilterOpen ? 'rotate-180' : ''}`} />
+                          </button>
+                          {isUseCaseFilterOpen && (
+                            <div className="space-y-1.5 max-h-56 overflow-y-auto custom-scrollbar pr-1">
+                              <label className="flex items-center justify-between gap-2 text-xs cursor-pointer py-1 text-text-secondary hover:text-white">
+                                <span className="flex items-center gap-2">
+                                  <input
+                                    type="checkbox"
+                                    checked={!selectedUseCase}
+                                    onChange={() => setSelectedUseCase(null)}
+                                    className="rounded border-white/20 text-primary focus:ring-primary"
+                                  />
+                                  <span>All Use Cases</span>
+                                </span>
+                                <span className="text-[11px] font-mono">{tools.length}</span>
+                              </label>
+                              {topUseCases.map(([useCase, count]) => {
+                                const checked = selectedUseCase === useCase;
+                                return (
+                                  <label
+                                    key={useCase}
+                                    className={`flex items-center justify-between gap-2 text-xs cursor-pointer py-1 ${checked ? 'text-primary font-semibold' : 'text-text-secondary hover:text-white'
+                                      }`}
+                                  >
+                                    <span className="flex items-center gap-2 min-w-0">
+                                      <input
+                                        type="checkbox"
+                                        checked={checked}
+                                        onChange={() => setSelectedUseCase(checked ? null : useCase)}
+                                        className="rounded border-white/20 text-primary focus:ring-primary shrink-0"
+                                      />
+                                      <span className="truncate">{useCase}</span>
                                     </span>
                                     <span className="text-[11px] font-mono shrink-0">{count}</span>
                                   </label>
@@ -1913,10 +1992,15 @@ const App: React.FC = () => {
                         <div className="flex flex-wrap items-center justify-between gap-3 pb-2 border-b border-white/10">
                           <div>
                             <h2 className="text-xl sm:text-2xl font-bold font-display text-white">
-                              {selectedCategory ? `${categories.find(c => c.id === selectedCategory)?.name} Directory` : 'Full AI Directory'}
+                              {selectedUseCase
+                                ? selectedUseCase
+                                : selectedCategory
+                                  ? `${categories.find(c => c.id === selectedCategory)?.name} Directory`
+                                  : 'Full AI Directory'}
                             </h2>
                             <p className="text-xs text-text-secondary">
                               Showing {Math.min(visibleToolsCount, filteredTools.length)} of {filteredTools.length} AI tools
+                              {selectedCategory && selectedUseCase ? ` · Filtered by ${categories.find(c => c.id === selectedCategory)?.name}` : ''}
                             </p>
                           </div>
 
@@ -1943,6 +2027,7 @@ const App: React.FC = () => {
                               type="button"
                               onClick={() => {
                                 setSelectedCategory(null);
+                                setSelectedUseCase(null);
                                 setDirectoryPricing('all');
                                 setSelectedTags([]);
                                 setSearchQuery('');
@@ -2001,58 +2086,91 @@ const App: React.FC = () => {
                         {categories.map((cat) => (
                           <motion.button
                             key={cat.id}
-                            whileHover={{ y: -4, backgroundColor: 'rgba(59, 130, 246, 0.05)' }}
+                            whileHover={{ y: -4 }}
                             onClick={() => {
                               setSelectedCategory(cat.id);
-                              window.scrollTo({ top: 0, behavior: 'smooth' });
+                              setSelectedUseCase(null);
+                              document.getElementById('directory')?.scrollIntoView({ behavior: 'smooth' });
                             }}
-                            className={`flex flex-col items-center gap-4 p-8 rounded-[2rem] border transition-all group ${selectedCategory === cat.id ? 'bg-primary/10 border-primary/30' : 'bg-card border-white/5'}`}
+                            className={`flex flex-col items-center gap-3 p-6 rounded-2xl border transition-all group ${selectedCategory === cat.id ? 'bg-primary/10 border-primary/40' : 'bg-card border-white/10 hover:border-primary/30'}`}
                           >
-                            <div className="w-14 h-14 rounded-2xl bg-white/5 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
-                              <span className="text-2xl group-hover:scale-110 transition-transform">{cat.name[0]}</span>
+                            <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-colors">
+                              {getCategoryIconElement(cat.id, cat.name)}
                             </div>
                             <div className="text-center">
-                              <p className="text-sm font-bold text-white group-hover:text-primary transition-colors">{cat.name}</p>
-                              <p className="text-[10px] font-medium text-text-secondary uppercase tracking-wider">{tools.filter(t => t.category === cat.id).length} Tools</p>
+                              <p className="text-xs sm:text-sm font-bold text-white group-hover:text-primary transition-colors">{cat.name}</p>
+                              <p className="text-[10px] font-medium text-text-secondary uppercase tracking-wider mt-0.5">{tools.filter(t => t.category === cat.id).length} Tools</p>
                             </div>
                           </motion.button>
                         ))}
                       </div>
                     </section>
 
-                    {/* Browse by Workflow Section */}
-                    <section className="space-y-10 pt-16 border-t border-white/5">
-                      <div className="flex items-center justify-between">
+                    {/* Browse by Use Case Section */}
+                    <section className="space-y-8 pt-14 border-t border-white/10">
+                      <div className="flex flex-wrap items-center justify-between gap-4">
                         <div className="flex items-center gap-4">
-                          <div className="w-12 h-12 rounded-2xl bg-accent/10 flex items-center justify-center">
-                            <Zap className="text-accent w-6 h-6" />
+                          <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center">
+                            <Target className="text-primary w-6 h-6" />
                           </div>
                           <div>
-                            <h2 className="text-3xl font-bold font-display">Optimize your Workflow</h2>
-                            <p className="text-text-secondary text-sm">Streamline your process with these specialized tags</p>
+                            <h2 className="text-2xl sm:text-3xl font-bold font-display text-white">Browse by Use Case</h2>
+                            <p className="text-text-secondary text-sm">Discover the best AI tools arranged by what you need to accomplish</p>
                           </div>
                         </div>
-                      </div>
-                      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
-                        {Array.from(new Set(tools.flatMap(t => t.tags))).slice(0, 12).map((tag) => (
-                          <motion.button
-                            key={tag}
-                            whileHover={{ scale: 1.05, borderColor: 'rgba(16, 185, 129, 0.5)' }}
-                            onClick={() => setSearchQuery(tag)}
-                            className="flex flex-col items-center gap-4 p-8 rounded-[2.5rem] bg-card border border-white/5 transition-all group relative overflow-hidden"
+                        {selectedUseCase && (
+                          <button
+                            type="button"
+                            onClick={() => setSelectedUseCase(null)}
+                            className="text-xs font-semibold text-primary hover:underline"
                           >
-                            <div className="absolute top-0 right-0 p-4 opacity-0 group-hover:opacity-100 transition-opacity">
-                              <Plus className="w-4 h-4 text-accent" />
-                            </div>
-                            <div className="w-14 h-14 rounded-2xl bg-white/5 flex items-center justify-center group-hover:bg-accent/20 transition-colors">
-                              <Sparkles className="w-7 h-7 text-text-secondary group-hover:text-accent" />
-                            </div>
-                            <div className="text-center">
-                              <p className="text-sm font-bold text-white group-hover:text-accent transition-colors">{tag}</p>
-                              <p className="text-[10px] font-medium text-text-secondary uppercase tracking-wider">{(tools || []).filter(t => (t.tags || []).includes(tag)).length} Tools</p>
-                            </div>
-                          </motion.button>
-                        ))}
+                            Clear Use Case Filter
+                          </button>
+                        )}
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                        {topUseCases.slice(0, 16).map(([useCase, count]) => {
+                          const ucTools = tools.filter(t => (t.useCases || []).includes(useCase)).slice(0, 3);
+                          const isActive = selectedUseCase === useCase;
+                          return (
+                            <motion.button
+                              key={useCase}
+                              type="button"
+                              whileHover={{ y: -3 }}
+                              onClick={() => {
+                                setSelectedUseCase(isActive ? null : useCase);
+                                setSelectedCategory(null);
+                                document.getElementById('directory')?.scrollIntoView({ behavior: 'smooth' });
+                              }}
+                              className={`tech-card text-left p-4 rounded-2xl border transition-all flex flex-col justify-between gap-3 ${isActive ? 'border-primary bg-primary/10' : ''}`}
+                            >
+                              <div className="flex items-start justify-between gap-2">
+                                <p className="text-sm font-bold text-white leading-snug">{useCase}</p>
+                                <span className="px-2 py-0.5 rounded-full bg-primary/15 text-primary text-[11px] font-bold shrink-0">
+                                  {count}
+                                </span>
+                              </div>
+                              <div className="flex items-center justify-between pt-2 border-t border-white/5">
+                                <div className="flex -space-x-2">
+                                  {ucTools.map((ut) => (
+                                    <img
+                                      key={ut.id}
+                                      src={ut.logo}
+                                      alt={ut.name}
+                                      loading="lazy"
+                                      onError={(e) => handleLogoError(e, ut.name, ut.url)}
+                                      className="w-6 h-6 rounded-full border border-white/20 bg-card object-cover"
+                                      referrerPolicy="no-referrer"
+                                    />
+                                  ))}
+                                </div>
+                                <span className="text-[11px] font-semibold text-primary inline-flex items-center gap-1">
+                                  Explore <ArrowRight className="w-3 h-3" />
+                                </span>
+                              </div>
+                            </motion.button>
+                          );
+                        })}
                       </div>
                     </section>
                   </div>
@@ -2488,22 +2606,29 @@ const getCategoryIconElement = (id: string, name: string): React.ReactNode => {
   const key = `${id} ${name}`.toLowerCase();
   if (key.includes('writ') || key.includes('content') || key.includes('copy')) return <PenTool className="w-4 h-4" />;
   if (key.includes('image') || key.includes('photo')) return <Image className="w-4 h-4" />;
-  if (key.includes('video') || key.includes('film')) return <Video className="w-4 h-4" />;
+  if (key.includes('video') || key.includes('avatar') || key.includes('film')) return <Video className="w-4 h-4" />;
   if (key.includes('code') || key.includes('dev') || key.includes('program')) return <Code className="w-4 h-4" />;
   if (key.includes('audio') || key.includes('music') || key.includes('voice') || key.includes('speech')) return <Music className="w-4 h-4" />;
-  if (key.includes('market') || key.includes('seo') || key.includes('sales') || key.includes('growth')) return <BarChart3 className="w-4 h-4" />;
-  if (key.includes('design') || key.includes('ui') || key.includes('art')) return <Palette className="w-4 h-4" />;
+  if (key.includes('nocode') || key.includes('no-code') || key.includes('website')) return <Globe className="w-4 h-4" />;
+  if (key.includes('ecom') || key.includes('fashion')) return <ShoppingBag className="w-4 h-4" />;
+  if (key.includes('seo') || key.includes('visibility')) return <TrendingUp className="w-4 h-4" />;
+  if (key.includes('sale') || key.includes('lead')) return <Target className="w-4 h-4" />;
+  if (key.includes('market') || key.includes('growth')) return <BarChart3 className="w-4 h-4" />;
+  if (key.includes('design') || key.includes('present') || key.includes('art')) return <Palette className="w-4 h-4" />;
   if (key.includes('data') || key.includes('sql') || key.includes('analytics')) return <Database className="w-4 h-4" />;
-  if (key.includes('3d') || key.includes('model')) return <Box className="w-4 h-4" />;
+  if (key.includes('3d') || key.includes('model') || key.includes('gaming')) return <Box className="w-4 h-4" />;
   if (key.includes('chat') || key.includes('assistant')) return <MessageSquare className="w-4 h-4" />;
-  if (key.includes('agent') || key.includes('auto')) return <Bot className="w-4 h-4" />;
+  if (key.includes('auto')) return <Workflow className="w-4 h-4" />;
+  if (key.includes('agent')) return <Bot className="w-4 h-4" />;
   if (key.includes('research') || key.includes('search')) return <Search className="w-4 h-4" />;
-  if (key.includes('security')) return <ShieldCheck className="w-4 h-4" />;
+  if (key.includes('security') || key.includes('detect') || key.includes('osint')) return <ShieldCheck className="w-4 h-4" />;
+  if (key.includes('translat') || key.includes('dubb')) return <Languages className="w-4 h-4" />;
   if (key.includes('edu') || key.includes('learn')) return <GraduationCap className="w-4 h-4" />;
   if (key.includes('health') || key.includes('med')) return <HeartPulse className="w-4 h-4" />;
   if (key.includes('legal')) return <Scale className="w-4 h-4" />;
-  if (key.includes('fin')) return <DollarSign className="w-4 h-4" />;
-  if (key.includes('hr') || key.includes('business') || key.includes('workflow')) return <Briefcase className="w-4 h-4" />;
+  if (key.includes('fin') || key.includes('account')) return <DollarSign className="w-4 h-4" />;
+  if (key.includes('hr') || key.includes('resume') || key.includes('job') || key.includes('business')) return <Briefcase className="w-4 h-4" />;
+  if (key.includes('estate') || key.includes('travel') || key.includes('lifestyle')) return <Compass className="w-4 h-4" />;
   if (key.includes('product')) return <Zap className="w-4 h-4" />;
   return <Sparkles className="w-4 h-4" />;
 };
@@ -2851,7 +2976,7 @@ const ToolCard: React.FC<{ tool: Tool; index: number; onClick: () => void }> = m
 
       <div className="px-4 py-2.5 border-t border-white/5 flex items-center justify-between gap-2 text-[11px]">
         <span className="truncate text-text-secondary">
-          {tool.features?.[0] || tool.tags?.[0] || tool.pricing}
+          {tool.useCases?.[0] || tool.features?.[0] || tool.tags?.[0] || tool.pricing}
         </span>
         <span className="inline-flex items-center gap-1 font-semibold text-primary shrink-0">
           Inspect <ChevronRight className="w-3 h-3" />
@@ -3354,8 +3479,8 @@ const CollectionsPage: React.FC<{
               <div key={category.id} className="space-y-6">
                 <div className="flex items-center justify-between px-2">
                   <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-lg">
-                      {category.name[0]}
+                    <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+                      {getCategoryIconElement(category.id, category.name)}
                     </div>
                     <h3 className="text-xl font-bold text-white">{category.name}</h3>
                     <span className="text-[10px] font-bold text-text-secondary bg-white/5 px-2 py-0.5 rounded-full border border-white/5">
@@ -3408,18 +3533,27 @@ const CollectionsPage: React.FC<{
                     <ArrowRight className="w-4 h-4" />
                   </button>
                 </div>
-                <div className="flex flex-wrap gap-4">
-                  {useCaseTools.map(tool => (
+                <div className="flex flex-wrap gap-3">
+                  {useCaseTools.slice(0, 6).map(tool => (
                     <motion.div
                       key={tool.id}
                       whileHover={{ scale: 1.05 }}
                       onClick={() => onToolClick(tool)}
-                      className="flex items-center gap-3 p-2 pr-4 rounded-xl bg-white/5 border border-white/5 cursor-pointer hover:border-secondary/30 transition-all"
+                      className="flex items-center gap-2.5 p-2 pr-3.5 rounded-xl bg-white/5 border border-white/10 cursor-pointer hover:border-secondary/30 transition-all"
                     >
-                      <img src={tool.logo} onError={(e) => handleLogoError(e, tool.name, tool.url)} className="w-8 h-8 rounded-lg object-cover" alt="" referrerPolicy="no-referrer" />
+                      <img src={tool.logo} onError={(e) => handleLogoError(e, tool.name, tool.url)} className="w-7 h-7 rounded-lg object-cover" alt={tool.name} referrerPolicy="no-referrer" />
                       <span className="text-xs font-bold text-white">{tool.name}</span>
                     </motion.div>
                   ))}
+                  {useCaseTools.length > 6 && (
+                    <button
+                      type="button"
+                      onClick={() => onFilter(useCase)}
+                      className="px-3.5 py-2 rounded-xl bg-secondary/15 text-secondary text-xs font-bold hover:bg-secondary/25 transition-colors"
+                    >
+                      +{useCaseTools.length - 6} more
+                    </button>
+                  )}
                 </div>
               </div>
             );

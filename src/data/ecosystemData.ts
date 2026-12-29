@@ -15,6 +15,21 @@ import {
   SCREENSHOT_TEMPLATES,
   SCREENSHOT_PROMPTS,
 } from './screenshotResources';
+import {
+  CSV_AGENT_ITEMS,
+  CSV_MCP_ITEMS,
+  CSV_PROMPT_ITEMS,
+} from './csvCatalog';
+
+const dedupeByName = <T extends { name?: string; title?: string }>(items: T[]): T[] => {
+  const seen = new Set<string>();
+  return items.filter((item) => {
+    const key = (item.name || item.title || '').trim().toLowerCase();
+    if (!key || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+};
 
 const RAW_SKILLS: SkillItem[] = [
   {
@@ -569,9 +584,10 @@ const RAW_AGENTS: AgentItem[] = [
   },
   ...EXTRA_AGENTS,
   ...SCREENSHOT_AGENTS,
+  ...CSV_AGENT_ITEMS,
 ];
 
-export const AGENTS: AgentItem[] = RAW_AGENTS.map((agent) => ({
+export const AGENTS: AgentItem[] = dedupeByName(RAW_AGENTS).map((agent) => ({
   ...agent,
   logo: agent.logo || faviconUrl(agent.url || 'https://github.com'),
 }));
@@ -768,9 +784,10 @@ const RAW_MCP_SERVERS: McpServerItem[] = [
   },
   ...EXTRA_MCP_SERVERS,
   ...SCREENSHOT_MCP_SERVERS,
+  ...CSV_MCP_ITEMS,
 ];
 
-export const MCP_SERVERS: McpServerItem[] = RAW_MCP_SERVERS.map((server) => ({
+export const MCP_SERVERS: McpServerItem[] = dedupeByName(RAW_MCP_SERVERS).map((server) => ({
   ...server,
   logo: server.logo || faviconUrl(server.url),
 }));
@@ -886,7 +903,7 @@ export const TEMPLATES: TemplateItem[] = RAW_TEMPLATES.map((tpl) => ({
   logo: tpl.logo || faviconUrl(tpl.previewUrl || tpl.author.name),
 }));
 
-export const PROMPTS: PromptItem[] = [
+export const PROMPTS: PromptItem[] = dedupeByName([
   {
     id: 'pr1',
     title: 'Senior Staff Architect Review',
@@ -1044,6 +1061,7 @@ Format strictly as:
   },
   ...EXTRA_PROMPTS,
   ...SCREENSHOT_PROMPTS,
-];
+  ...CSV_PROMPT_ITEMS,
+]);
 
 export const DESIGN_MD_ITEMS: DesignMdItem[] = EXTRA_DESIGN_MD_ITEMS;
