@@ -131,9 +131,23 @@ export interface SkillItem {
     | 'Security'
     | 'Testing'
     | 'Documents'
-    | 'Data & ML';
+    | 'Data & ML'
+    | 'AI & Agents'
+    | 'Marketing & SEO'
+    | '3D & Creative'
+    | 'Business & Finance';
+  useCases?: string[];
   author: string;
-  source?: 'Skills Hub' | 'MCP Market' | 'SkillsLLM' | 'AIToolShelf';
+  source?:
+    | 'Skills Hub'
+    | 'MCP Market'
+    | 'SkillsLLM'
+    | 'UI Skills'
+    | 'OpenAI Skills'
+    | 'Claude Marketplaces'
+    | 'MCPServers.org'
+    | 'TasteSkill'
+    | 'AIToolShelf';
   securityStatus?: 'Verified' | 'Audited';
   stars?: number;
   compatibilities: string[];
@@ -147,6 +161,7 @@ export interface SkillItem {
   isNew?: boolean;
   url?: string;
   logo?: string;
+  lastSeen?: string;
 }
 
 export interface AgentItem {
@@ -176,7 +191,16 @@ export interface McpServerItem {
   name: string;
   tagline: string;
   description: string;
-  category: 'Databases' | 'Developer Tools' | 'Cloud & Infra' | 'Productivity' | 'Search & Web' | 'Design';
+  category:
+    | 'Databases'
+    | 'Developer Tools'
+    | 'Cloud & Infra'
+    | 'Productivity'
+    | 'Search & Web'
+    | 'Design'
+    | 'Media & Voice';
+  useCases?: string[];
+  source?: 'MCP Market' | 'MCPServers.org' | 'AIToolShelf';
   transport: 'stdio' | 'SSE' | 'Streamable HTTP';
   packageName: string;
   installCommand: string;
@@ -190,6 +214,7 @@ export interface McpServerItem {
   tags: string[];
   url: string;
   logo?: string;
+  lastSeen?: string;
 }
 
 export interface TemplateItem {

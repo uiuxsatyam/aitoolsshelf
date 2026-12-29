@@ -107,7 +107,9 @@ import {
   TEMPLATES,
   PROMPTS,
   DESIGN_MD_ITEMS,
-  AI_MARKETPLACE_CATEGORIES
+  AI_MARKETPLACE_CATEGORIES,
+  loadAllCsvSkills,
+  TOTAL_SKILLS_COUNT,
 } from './constants';
 import {
   MarketplacePage,
@@ -566,6 +568,7 @@ const App: React.FC = () => {
   const [articles, setArticles] = useState<Article[]>(ARTICLES);
   const [coupons, setCoupons] = useState<Coupon[]>(COUPONS);
   const [skills, setSkills] = useState<SkillItem[]>(SKILLS);
+  const [isLoadingFullSkills, setIsLoadingFullSkills] = useState(true);
   const [agents, setAgents] = useState<AgentItem[]>(AGENTS);
   const [mcpServers, setMcpServers] = useState<McpServerItem[]>(MCP_SERVERS);
   const [templates, setTemplates] = useState<TemplateItem[]>(TEMPLATES);
@@ -658,6 +661,25 @@ const App: React.FC = () => {
   }, [searchQuery, selectedCategory, directoryPricing, directorySort, selectedTags]);
 
   useEffect(() => {
+    let cancelled = false;
+    loadAllCsvSkills()
+      .then((allSkills) => {
+        if (!cancelled && allSkills.length > 0) {
+          setSkills(allSkills);
+        }
+      })
+      .catch((error) => {
+        console.error('Error loading full skills catalog chunk:', error);
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoadingFullSkills(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
     const fetchData = async () => {
       try {
         const [
@@ -705,7 +727,7 @@ const App: React.FC = () => {
         if (marketData.length > 0 && marketData.length >= MARKETPLACE_ITEMS.length) setMarketplaceItems(marketData);
         if (artData.length > 0 && artData.length >= ARTICLES.length) setArticles(artData);
         if (coupData.length > 0 && coupData.length >= COUPONS.length) setCoupons(coupData);
-        if (skillsData.length > 0 && skillsData.length >= SKILLS.length) setSkills(skillsData);
+        if (skillsData.length > 0 && skillsData.length >= TOTAL_SKILLS_COUNT) setSkills(skillsData);
         if (agentsData.length > 0 && agentsData.length >= AGENTS.length) setAgents(agentsData);
         if (mcpData.length > 0 && mcpData.length >= MCP_SERVERS.length) setMcpServers(mcpData);
         if (templatesData.length > 0 && templatesData.length >= TEMPLATES.length) setTemplates(templatesData);
@@ -1257,7 +1279,11 @@ const App: React.FC = () => {
               ) : selectedEcosystemItem ? (
                 <EcosystemItemDetailView selected={selectedEcosystemItem} onBack={() => setSelectedEcosystemItem(null)} />
               ) : view === 'skills' ? (
-                <SkillsPage items={skills} onSelect={(item) => setSelectedEcosystemItem({ kind: 'skills', item })} />
+                <SkillsPage
+                  items={skills}
+                  isLoading={isLoadingFullSkills}
+                  onSelect={(item) => setSelectedEcosystemItem({ kind: 'skills', item })}
+                />
               ) : view === 'agents' ? (
                 <AgentsPage items={agents} onSelect={(item) => setSelectedEcosystemItem({ kind: 'agents', item })} />
               ) : view === 'mcp' ? (
@@ -1474,7 +1500,7 @@ const App: React.FC = () => {
                             <Bot className="w-4 h-4" />
                             Skills &amp; MCP
                             <span className="px-2 py-0.5 rounded-full bg-primary/15 text-primary text-[11px] font-bold">
-                              +{skills.length + mcpServers.length}
+                              +{(Math.max(skills.length, TOTAL_SKILLS_COUNT) + mcpServers.length).toLocaleString()}
                             </span>
                           </button>
                         </div>
@@ -1620,7 +1646,7 @@ const App: React.FC = () => {
                   {!selectedCategory && (
                     <section className="grid grid-cols-2 md:grid-cols-4 gap-4">
                       <StatCard label="Total AI Tools" value={`${tools.length}+`} icon={<Layers className="w-5 h-5 text-primary" />} />
-                      <StatCard label="Skills, Agents & MCP" value={`${skills.length + mcpServers.length + agents.length + designMds.length}+`} icon={<Bot className="w-5 h-5 text-primary" />} />
+                      <StatCard label="Skills, Agents & MCP" value={`${(Math.max(skills.length, TOTAL_SKILLS_COUNT) + mcpServers.length + agents.length + designMds.length).toLocaleString()}+`} icon={<Bot className="w-5 h-5 text-primary" />} />
                       <StatCard label="Categories" value={String(categories.length)} icon={<LayoutGrid className="w-5 h-5 text-primary" />} />
                       <StatCard label="Templates & Prompts" value={`${templates.length + prompts.length}+`} icon={<Wand2 className="w-5 h-5 text-primary" />} />
                     </section>

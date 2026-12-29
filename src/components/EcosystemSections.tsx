@@ -1,4 +1,4 @@
-import React, { memo, useEffect, useMemo, useState } from 'react';
+import React, { memo, useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   ArrowLeft,
@@ -19,6 +19,7 @@ import {
   ShieldCheck,
   Sparkles,
   Star,
+  Target,
   Terminal,
   Wand2,
   Wrench,
@@ -84,8 +85,13 @@ interface SectionShellProps {
   search: string;
   onSearchChange: (val: string) => void;
   categories: string[];
+  categoryCounts?: Record<string, number>;
   activeCategory: string | null;
   onSelectCategory: (cat: string | null) => void;
+  useCases?: string[];
+  useCaseCounts?: Record<string, number>;
+  activeUseCase?: string | null;
+  onSelectUseCase?: (uc: string | null) => void;
   resultCount: number;
   unitLabel: string;
   toolbar?: React.ReactNode;
@@ -102,8 +108,13 @@ const SectionShell: React.FC<SectionShellProps> = ({
   search,
   onSearchChange,
   categories,
+  categoryCounts,
   activeCategory,
   onSelectCategory,
+  useCases,
+  useCaseCounts,
+  activeUseCase,
+  onSelectUseCase,
   resultCount,
   unitLabel,
   toolbar,
@@ -114,7 +125,7 @@ const SectionShell: React.FC<SectionShellProps> = ({
     animate={{ opacity: 1, y: 0 }}
     exit={{ opacity: 0, y: -12 }}
     transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-    className="space-y-12 pb-20 pt-6"
+    className="space-y-8 sm:space-y-10 pb-20 pt-6"
   >
     {/* Hero Banner */}
     <div className="relative py-10 px-5 sm:py-14 sm:px-8 md:px-12 rounded-[2rem] sm:rounded-[3rem] bg-[#0A0A0A] border border-white/5 overflow-hidden">
@@ -148,6 +159,55 @@ const SectionShell: React.FC<SectionShellProps> = ({
     {/* Optional Toolbar */}
     {toolbar}
 
+    {/* Use Case Arrangement Strip */}
+    {useCases && useCases.length > 0 && onSelectUseCase && (
+      <div className="p-4 sm:p-5 rounded-2xl bg-card border border-white/5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Target className="w-4 h-4 text-primary" />
+            <span className="text-xs font-bold uppercase tracking-widest text-white">
+              Arrange by Use Case
+            </span>
+          </div>
+          {activeUseCase && (
+            <button
+              type="button"
+              onClick={() => onSelectUseCase(null)}
+              className="text-xs font-semibold text-primary hover:underline"
+            >
+              Clear Use Case
+            </button>
+          )}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => onSelectUseCase(null)}
+            className={`category-pill text-xs ${!activeUseCase ? 'active' : ''}`}
+          >
+            All Use Cases
+          </button>
+          {useCases.map((uc) => (
+            <button
+              key={uc}
+              type="button"
+              onClick={() => onSelectUseCase(activeUseCase === uc ? null : uc)}
+              className={`category-pill text-xs inline-flex items-center gap-1.5 ${
+                activeUseCase === uc ? 'active' : ''
+              }`}
+            >
+              <span>{uc}</span>
+              {useCaseCounts?.[uc] !== undefined && (
+                <span className="text-[10px] opacity-75 font-mono">
+                  ({useCaseCounts[uc].toLocaleString()})
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+      </div>
+    )}
+
     {/* Category Pills */}
     <div className="flex flex-wrap items-center justify-between gap-4">
       <div className="flex items-center gap-2.5 overflow-x-auto py-1 custom-scrollbar">
@@ -155,20 +215,27 @@ const SectionShell: React.FC<SectionShellProps> = ({
           onClick={() => onSelectCategory(null)}
           className={`category-pill ${!activeCategory ? 'active' : ''}`}
         >
-          All
+          All Categories
         </button>
         {categories.map((cat) => (
           <button
             key={cat}
-            onClick={() => onSelectCategory(cat)}
-            className={`category-pill ${activeCategory === cat ? 'active' : ''}`}
+            onClick={() => onSelectCategory(activeCategory === cat ? null : cat)}
+            className={`category-pill inline-flex items-center gap-1.5 whitespace-nowrap ${
+              activeCategory === cat ? 'active' : ''
+            }`}
           >
-            {cat}
+            <span>{cat}</span>
+            {categoryCounts?.[cat] !== undefined && (
+              <span className="text-[10px] opacity-75 font-mono">
+                {categoryCounts[cat].toLocaleString()}
+              </span>
+            )}
           </button>
         ))}
       </div>
       <span className="text-xs font-bold uppercase tracking-widest text-text-secondary">
-        {resultCount} {unitLabel}
+        {resultCount.toLocaleString()} {unitLabel}
       </span>
     </div>
 
@@ -178,7 +245,7 @@ const SectionShell: React.FC<SectionShellProps> = ({
       <div className="p-16 rounded-[2.5rem] bg-card border border-white/5 text-center space-y-3">
         <p className="text-lg font-bold text-white">No matching {unitLabel} found</p>
         <p className="text-sm text-text-secondary">
-          Try clearing your search filter or choosing another category.
+          Try clearing your search filter, use case, or choosing another category.
         </p>
       </div>
     )}
@@ -199,7 +266,7 @@ function PaginatedGrid<T extends { id: string }>({
   items,
   renderItem,
   unitLabel,
-  pageSize = 12,
+  pageSize = 24,
 }: {
   items: T[];
   renderItem: (item: T) => React.ReactNode;
@@ -217,25 +284,35 @@ function PaginatedGrid<T extends { id: string }>({
 
   return (
     <div className="space-y-10">
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
         {visibleItems.map((item) => renderItem(item))}
       </div>
       {remaining > 0 && (
-        <div className="flex items-center justify-center gap-3 pt-2">
+        <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
           <button
             type="button"
             onClick={() => setVisibleCount((c) => c + pageSize)}
             className="px-6 py-3 rounded-2xl bg-white/5 border border-white/10 text-sm font-bold text-white hover:bg-white/10 hover:border-primary/30 transition-colors"
           >
-            Load {Math.min(pageSize, remaining)} more {unitLabel} ({remaining} remaining)
+            Load {Math.min(pageSize, remaining)} more {unitLabel} ({remaining.toLocaleString()} remaining)
           </button>
-          <button
-            type="button"
-            onClick={() => setVisibleCount(items.length)}
-            className="px-5 py-3 rounded-2xl bg-primary/10 border border-primary/20 text-sm font-bold text-primary hover:bg-primary/20 transition-colors"
-          >
-            Show All
-          </button>
+          {items.length <= 240 ? (
+            <button
+              type="button"
+              onClick={() => setVisibleCount(items.length)}
+              className="px-5 py-3 rounded-2xl bg-primary/10 border border-primary/20 text-sm font-bold text-primary hover:bg-primary/20 transition-colors"
+            >
+              Show All ({items.length})
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setVisibleCount((c) => Math.min(items.length, c + 120))}
+              className="px-5 py-3 rounded-2xl bg-primary/10 border border-primary/20 text-sm font-bold text-primary hover:bg-primary/20 transition-colors"
+            >
+              Load +120
+            </button>
+          )}
         </div>
       )}
     </div>
@@ -294,7 +371,12 @@ export const SkillCard: React.FC<{ item: SkillItem; onClick: () => void }> = mem
       </div>
 
       <div className="flex flex-wrap gap-1">
-        {item.compatibilities.slice(0, 3).map((c) => (
+        {item.useCases?.[0] && (
+          <span className="px-2 py-0.5 rounded bg-primary/10 border border-primary/20 text-[10px] font-semibold text-primary truncate max-w-full">
+            {item.useCases[0]}
+          </span>
+        )}
+        {item.compatibilities.slice(0, 2).map((c) => (
           <span
             key={c}
             className="px-2 py-0.5 rounded bg-white/[0.04] border border-white/10 text-[10px] font-medium text-white/80"
@@ -421,14 +503,21 @@ export const McpCard: React.FC<{ item: McpServerItem; onClick: () => void }> = m
         <h3 className="text-base sm:text-lg font-bold text-white font-display group-hover:text-primary transition-colors line-clamp-1">
           {item.name}
         </h3>
-        <p className="text-[11px] font-mono text-primary/85 mt-0.5 truncate">{item.packageName}</p>
+        <p className="text-[11px] font-mono text-primary/85 mt-0.5 truncate">
+          {item.packageName}{item.source ? ` · ${item.source}` : ''}
+        </p>
         <p className="text-xs text-text-secondary mt-1.5 line-clamp-2 leading-relaxed">
           {item.tagline}
         </p>
       </div>
 
       <div className="flex flex-wrap gap-1">
-        {item.toolsProvided.slice(0, 3).map((toolName) => (
+        {item.useCases?.[0] && (
+          <span className="px-2 py-0.5 rounded bg-primary/10 border border-primary/20 text-[10px] font-semibold text-primary truncate max-w-full">
+            {item.useCases[0]}
+          </span>
+        )}
+        {item.toolsProvided.slice(0, 2).map((toolName) => (
           <span
             key={toolName}
             className="px-1.5 py-0.5 rounded bg-white/[0.04] border border-white/10 text-[10px] font-mono text-white/80"
@@ -436,9 +525,9 @@ export const McpCard: React.FC<{ item: McpServerItem; onClick: () => void }> = m
             {toolName}
           </span>
         ))}
-        {item.toolsProvided.length > 3 && (
+        {item.toolsProvided.length > 2 && (
           <span className="px-1.5 py-0.5 text-[10px] text-text-secondary font-mono">
-            +{item.toolsProvided.length - 3}
+            +{item.toolsProvided.length - 2}
           </span>
         )}
       </div>
@@ -671,56 +760,86 @@ export const DesignMdCard: React.FC<{ item: DesignMdItem; onClick: () => void }>
 // -------------------- Dedicated Section Pages --------------------
 
 const SKILL_REGISTRIES = [
-  { name: 'Skills Hub', url: 'https://skills-hub.ai', note: 'Open SKILL.md Registry' },
-  { name: 'MCP Market', url: 'https://mcpmarket.com/tools/skills', note: 'Leaderboard & Utilities' },
   { name: 'SkillsLLM', url: 'https://skillsllm.com', note: 'Security-Vetted Index' },
+  { name: 'Skills Hub', url: 'https://skills-hub.ai', note: 'Open SKILL.md Registry' },
+  { name: 'UI Skills', url: 'https://www.ui-skills.com', note: 'UI & Motion Craft' },
+  { name: 'MCP Market', url: 'https://mcpmarket.com/tools/skills', note: 'Leaderboard & Utilities' },
+  { name: 'OpenAI Skills', url: 'https://github.com/openai/skills', note: 'Curated Codex Skills' },
+  { name: 'MCPServers.org', url: 'https://mcpservers.org/agent-skills', note: 'Agent Skills Directory' },
+  { name: 'Claude Marketplaces', url: 'https://claudemarketplaces.com/skills', note: 'Claude Code Plugins' },
+  { name: 'TasteSkill', url: 'https://www.tasteskill.dev', note: 'Frontend Design Taste' },
 ] as const;
 
 export const SkillsPage: React.FC<{
   items: SkillItem[];
+  isLoading?: boolean;
   onSelect: (item: SkillItem) => void;
-}> = ({ items, onSelect }) => {
+}> = ({ items, isLoading = false, onSelect }) => {
   const [search, setSearch] = useState('');
+  const deferredSearch = useDeferredValue(search);
   const [category, setCategory] = useState<string | null>(null);
+  const [useCase, setUseCase] = useState<string | null>(null);
   const [sourceFilter, setSourceFilter] = useState<string | null>(null);
-  const categories = useMemo(() => Array.from(new Set(items.map((i) => i.category))), [items]);
-  const sources = useMemo(
-    () => Array.from(new Set(items.map((i) => i.source).filter(Boolean))) as string[],
-    [items]
-  );
 
-  const filtered = useMemo(
-    () =>
-      items.filter(
-        (i) =>
-          (!category || i.category === category) &&
-          (!sourceFilter || i.source === sourceFilter) &&
-          matchesText(search, [
-            i.name,
-            i.tagline,
-            i.description,
-            i.author,
-            i.source,
-            i.tags,
-            i.compatibilities,
-          ])
-      ),
-    [items, category, sourceFilter, search]
-  );
+  const { categories, categoryCounts, useCases, useCaseCounts, sources, sourceCounts } = useMemo(() => {
+    const catMap: Record<string, number> = {};
+    const ucMap: Record<string, number> = {};
+    const srcMap: Record<string, number> = {};
+    for (const item of items) {
+      catMap[item.category] = (catMap[item.category] || 0) + 1;
+      for (const uc of item.useCases || []) {
+        ucMap[uc] = (ucMap[uc] || 0) + 1;
+      }
+      if (item.source) {
+        srcMap[item.source] = (srcMap[item.source] || 0) + 1;
+      }
+    }
+    return {
+      categories: Object.keys(catMap).sort((a, b) => catMap[b] - catMap[a]),
+      categoryCounts: catMap,
+      useCases: Object.keys(ucMap).sort((a, b) => ucMap[b] - ucMap[a]),
+      useCaseCounts: ucMap,
+      sources: Object.keys(srcMap).sort((a, b) => srcMap[b] - srcMap[a]),
+      sourceCounts: srcMap,
+    };
+  }, [items]);
+
+  const filtered = useMemo(() => {
+    const q = deferredSearch.trim().toLowerCase();
+    return items.filter((i) => {
+      if (category && i.category !== category) return false;
+      if (useCase && !(i.useCases || []).includes(useCase)) return false;
+      if (sourceFilter && i.source !== sourceFilter) return false;
+      if (!q) return true;
+      return (
+        i.name.toLowerCase().includes(q) ||
+        i.category.toLowerCase().includes(q) ||
+        (i.source || '').toLowerCase().includes(q) ||
+        i.author.toLowerCase().includes(q) ||
+        (i.useCases || []).some((u) => u.toLowerCase().includes(q)) ||
+        i.tagline.toLowerCase().includes(q)
+      );
+    });
+  }, [items, category, useCase, sourceFilter, deferredSearch]);
 
   return (
     <SectionShell
-      badge="Agent Skills"
+      badge={`Agent Skills · ${items.length.toLocaleString()}${isLoading ? '+' : ''}`}
       badgeIcon={<Wrench className="w-3.5 h-3.5" />}
       title="Modular AI"
       accentWord="Skills"
-      description="Portable SKILL.md playbooks curated from Skills Hub, MCP Market, and SkillsLLM — security-vetted and ready for Claude Code, Cursor, Codex, and Antigravity."
-      searchPlaceholder="Search skills, registries, or runtimes..."
+      description="Complete catalog of portable SKILL.md modules indexed from SkillsLLM, Skills Hub, UI Skills, OpenAI Skills, Claude Marketplaces, and MCPServers.org — arranged by use case and category."
+      searchPlaceholder="Search 16,000+ skills, authors, registries, or use cases..."
       search={search}
       onSearchChange={setSearch}
       categories={categories}
+      categoryCounts={categoryCounts}
       activeCategory={category}
       onSelectCategory={setCategory}
+      useCases={useCases}
+      useCaseCounts={useCaseCounts}
+      activeUseCase={useCase}
+      onSelectUseCase={setUseCase}
       resultCount={filtered.length}
       unitLabel="skills"
       toolbar={
@@ -730,6 +849,7 @@ export const SkillsPage: React.FC<{
               Registry:
             </span>
             <button
+              type="button"
               onClick={() => setSourceFilter(null)}
               className={`px-3 py-1 rounded-lg text-xs font-bold border transition-all ${
                 !sourceFilter
@@ -737,34 +857,43 @@ export const SkillsPage: React.FC<{
                   : 'bg-white/5 border-white/10 text-text-secondary hover:text-white'
               }`}
             >
-              All Sources
+              All ({items.length.toLocaleString()})
             </button>
             {sources.map((src) => (
               <button
                 key={src}
-                onClick={() => setSourceFilter(src)}
-                className={`px-3 py-1 rounded-lg text-xs font-bold border transition-all ${
+                type="button"
+                onClick={() => setSourceFilter(sourceFilter === src ? null : src)}
+                className={`px-3 py-1 rounded-lg text-xs font-bold border transition-all inline-flex items-center gap-1.5 ${
                   sourceFilter === src
                     ? 'bg-primary/15 border-primary/30 text-primary'
                     : 'bg-white/5 border-white/10 text-text-secondary hover:text-white'
                 }`}
               >
-                {src}
+                <span>{src}</span>
+                <span className="text-[10px] opacity-75 font-mono">
+                  {sourceCounts[src].toLocaleString()}
+                </span>
               </button>
             ))}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
+            {isLoading && (
+              <span className="px-2.5 py-1 rounded-lg bg-primary/10 border border-primary/20 text-[11px] font-semibold text-primary animate-pulse">
+                Loading full catalog...
+              </span>
+            )}
             <span className="text-[11px] font-bold uppercase tracking-widest text-text-secondary">
-              Directories:
+              Sources:
             </span>
-            {SKILL_REGISTRIES.map((reg) => (
+            {SKILL_REGISTRIES.slice(0, 4).map((reg) => (
               <a
                 key={reg.name}
                 href={reg.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white/[0.04] border border-white/10 text-xs font-medium text-white/80 hover:text-primary hover:border-primary/30 transition-colors"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/10 text-xs font-medium text-white/80 hover:text-primary hover:border-primary/30 transition-colors"
                 title={reg.note}
               >
                 <span>{reg.name}</span>
@@ -837,33 +966,129 @@ export const McpPage: React.FC<{
 }> = ({ items, onSelect }) => {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState<string | null>(null);
-  const categories = useMemo(() => Array.from(new Set(items.map((i) => i.category))), [items]);
+  const [useCase, setUseCase] = useState<string | null>(null);
+  const [sourceFilter, setSourceFilter] = useState<string | null>(null);
+
+  const { categories, categoryCounts, useCases, useCaseCounts, sources, sourceCounts } = useMemo(() => {
+    const catMap: Record<string, number> = {};
+    const ucMap: Record<string, number> = {};
+    const srcMap: Record<string, number> = {};
+    for (const item of items) {
+      catMap[item.category] = (catMap[item.category] || 0) + 1;
+      for (const uc of item.useCases || []) {
+        ucMap[uc] = (ucMap[uc] || 0) + 1;
+      }
+      if (item.source) {
+        srcMap[item.source] = (srcMap[item.source] || 0) + 1;
+      }
+    }
+    return {
+      categories: Object.keys(catMap).sort((a, b) => catMap[b] - catMap[a]),
+      categoryCounts: catMap,
+      useCases: Object.keys(ucMap).sort((a, b) => ucMap[b] - ucMap[a]),
+      useCaseCounts: ucMap,
+      sources: Object.keys(srcMap).sort((a, b) => srcMap[b] - srcMap[a]),
+      sourceCounts: srcMap,
+    };
+  }, [items]);
 
   const filtered = useMemo(
     () =>
       items.filter(
         (i) =>
           (!category || i.category === category) &&
-          matchesText(search, [i.name, i.packageName, i.tagline, i.toolsProvided, i.tags])
+          (!useCase || (i.useCases || []).includes(useCase)) &&
+          (!sourceFilter || i.source === sourceFilter) &&
+          matchesText(search, [
+            i.name,
+            i.packageName,
+            i.tagline,
+            i.useCases,
+            i.toolsProvided,
+            i.source,
+            i.tags,
+          ])
       ),
-    [items, category, search]
+    [items, category, useCase, sourceFilter, search]
   );
 
   return (
     <SectionShell
-      badge="Model Context Protocol"
+      badge={`Model Context Protocol · ${items.length}`}
       badgeIcon={<Server className="w-3.5 h-3.5" />}
       title="Verified"
       accentWord="MCP Servers"
-      description="Connect your AI agents to GitHub, Postgres, Supabase, Playwright, Figma, and cloud infrastructure with ready-to-paste JSON configs."
-      searchPlaceholder="Search MCP servers, packages, or tools..."
+      description="Complete directory of Model Context Protocol servers indexed from MCPServers.org and MCP Market — arranged by use case and category with ready-to-paste JSON configs."
+      searchPlaceholder="Search MCP servers, packages, use cases, or tools..."
       search={search}
       onSearchChange={setSearch}
       categories={categories}
+      categoryCounts={categoryCounts}
       activeCategory={category}
       onSelectCategory={setCategory}
+      useCases={useCases}
+      useCaseCounts={useCaseCounts}
+      activeUseCase={useCase}
+      onSelectUseCase={setUseCase}
       resultCount={filtered.length}
       unitLabel="MCP servers"
+      toolbar={
+        sources.length > 0 ? (
+          <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-2xl bg-card border border-white/5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[11px] font-bold uppercase tracking-widest text-text-secondary mr-1">
+                Registry:
+              </span>
+              <button
+                type="button"
+                onClick={() => setSourceFilter(null)}
+                className={`px-3 py-1 rounded-lg text-xs font-bold border transition-all ${
+                  !sourceFilter
+                    ? 'bg-primary/15 border-primary/30 text-primary'
+                    : 'bg-white/5 border-white/10 text-text-secondary hover:text-white'
+                }`}
+              >
+                All ({items.length})
+              </button>
+              {sources.map((src) => (
+                <button
+                  key={src}
+                  type="button"
+                  onClick={() => setSourceFilter(sourceFilter === src ? null : src)}
+                  className={`px-3 py-1 rounded-lg text-xs font-bold border transition-all inline-flex items-center gap-1.5 ${
+                    sourceFilter === src
+                      ? 'bg-primary/15 border-primary/30 text-primary'
+                      : 'bg-white/5 border-white/10 text-text-secondary hover:text-white'
+                  }`}
+                >
+                  <span>{src}</span>
+                  <span className="text-[10px] opacity-75 font-mono">
+                    {sourceCounts[src]}
+                  </span>
+                </button>
+              ))}
+            </div>
+            <div className="flex items-center gap-2">
+              <a
+                href="https://mcpservers.org"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/10 text-xs font-medium text-white/80 hover:text-primary hover:border-primary/30 transition-colors"
+              >
+                MCPServers.org <ExternalLink className="w-3 h-3" />
+              </a>
+              <a
+                href="https://mcpmarket.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/10 text-xs font-medium text-white/80 hover:text-primary hover:border-primary/30 transition-colors"
+              >
+                MCP Market <ExternalLink className="w-3 h-3" />
+              </a>
+            </div>
+          </div>
+        ) : undefined
+      }
     >
       <PaginatedGrid
         items={filtered}
@@ -1052,6 +1277,14 @@ export const EcosystemItemDetailView: React.FC<{
                 <span className="px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-bold uppercase tracking-widest">
                   {selected.item.category}
                 </span>
+                {selected.item.useCases?.map((uc) => (
+                  <span
+                    key={uc}
+                    className="px-3 py-1 rounded-full bg-secondary/10 border border-secondary/20 text-secondary text-xs font-bold"
+                  >
+                    {uc}
+                  </span>
+                ))}
                 {selected.item.source && (
                   <span className="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-bold text-white/80">
                     {selected.item.source}
@@ -1233,6 +1466,17 @@ export const EcosystemItemDetailView: React.FC<{
                 <span className="px-3 py-1 rounded-full bg-accent/10 border border-accent/20 text-accent text-xs font-bold uppercase tracking-widest">
                   {selected.item.transport}
                 </span>
+                <span className="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-bold text-white/80">
+                  {selected.item.category}
+                </span>
+                {selected.item.useCases?.map((uc) => (
+                  <span
+                    key={uc}
+                    className="px-3 py-1 rounded-full bg-secondary/10 border border-secondary/20 text-secondary text-xs font-bold"
+                  >
+                    {uc}
+                  </span>
+                ))}
                 {selected.item.isOfficial && (
                   <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-bold uppercase tracking-widest">
                     <ShieldCheck className="w-3.5 h-3.5" /> Official Server

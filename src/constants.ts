@@ -401,4 +401,17 @@ export const COLLECTIONS: Collection[] = CSV_COLLECTIONS;
 
 export const COUPONS: Coupon[] = CSV_COUPONS;
 
-export { SKILLS, AGENTS, MCP_SERVERS, TEMPLATES, PROMPTS, DESIGN_MD_ITEMS } from './data/ecosystemData';
+export {
+  SKILLS,
+  AGENTS,
+  MCP_SERVERS,
+  TEMPLATES,
+  PROMPTS,
+  DESIGN_MD_ITEMS,
+  loadAllCsvSkills,
+  TOTAL_SKILLS_COUNT,
+  TOTAL_MCP_COUNT,
+  SKILL_CATEGORIES_ORDER,
+  SKILL_USE_CASES_ORDER,
+  MCP_USE_CASES_ORDER,
+} from './data/ecosystemData';
