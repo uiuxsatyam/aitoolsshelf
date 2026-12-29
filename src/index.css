@@ -612,3 +612,24 @@ html.light .custom-scrollbar::-webkit-scrollbar-thumb {
     animation: none !important;
   }
 }
+
+.filter-select {
+  color-scheme: dark;
+}
+
+.filter-select option {
+  background-color: #0F172A;
+  color: #F8FAFC;
+}
+
+html.light .filter-select {
+  color-scheme: light;
+  background-color: #FFFFFF !important;
+  color: #0F172A !important;
+  border-color: rgba(15, 23, 42, 0.16) !important;
+}
+
+html.light .filter-select option {
+  background-color: #FFFFFF;
+  color: #0F172A;
+}

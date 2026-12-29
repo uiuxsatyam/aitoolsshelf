@@ -92,9 +92,15 @@ interface SectionShellProps {
   useCaseCounts?: Record<string, number>;
   activeUseCase?: string | null;
   onSelectUseCase?: (uc: string | null) => void;
+  sources?: string[];
+  sourceCounts?: Record<string, number>;
+  activeSource?: string | null;
+  onSelectSource?: (src: string | null) => void;
+  totalCount?: number;
+  isLoading?: boolean;
+  onResetFilters?: () => void;
   resultCount: number;
   unitLabel: string;
-  toolbar?: React.ReactNode;
   children: React.ReactNode;
 }
 
@@ -115,142 +121,248 @@ const SectionShell: React.FC<SectionShellProps> = ({
   useCaseCounts,
   activeUseCase,
   onSelectUseCase,
+  sources,
+  sourceCounts,
+  activeSource,
+  onSelectSource,
+  totalCount,
+  isLoading = false,
+  onResetFilters,
   resultCount,
   unitLabel,
-  toolbar,
   children,
-}) => (
-  <motion.div
-    initial={{ opacity: 0, y: 12 }}
-    animate={{ opacity: 1, y: 0 }}
-    exit={{ opacity: 0, y: -12 }}
-    transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-    className="space-y-8 sm:space-y-10 pb-20 pt-6"
-  >
-    {/* Hero Banner */}
-    <div className="relative py-10 px-5 sm:py-14 sm:px-8 md:px-12 rounded-[2rem] sm:rounded-[3rem] bg-[#0A0A0A] border border-white/5 overflow-hidden">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_85%_15%,rgba(255,107,0,0.12),transparent_50%)] pointer-events-none" />
+}) => {
+  const [browseMode, setBrowseMode] = useState<'category' | 'useCase'>('category');
+  const [showAllPills, setShowAllPills] = useState(false);
 
-      <div className="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-8">
-        <div className="space-y-5 max-w-2xl">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-bold uppercase tracking-widest">
-            {badgeIcon}
-            <span>{badge}</span>
+  const hasUseCases = Boolean(useCases && useCases.length > 0 && onSelectUseCase);
+  const effectiveMode = hasUseCases ? browseMode : 'category';
+
+  const activePillList = effectiveMode === 'useCase' && useCases ? useCases : categories;
+  const activePillCounts = effectiveMode === 'useCase' ? useCaseCounts : categoryCounts;
+  const activePillValue = effectiveMode === 'useCase' ? activeUseCase ?? null : activeCategory;
+  const handleSelectPill = (val: string | null) => {
+    if (effectiveMode === 'useCase' && onSelectUseCase) {
+      onSelectUseCase(val);
+    } else {
+      onSelectCategory(val);
+    }
+  };
+
+  const MAX_COMPACT_PILLS = 7;
+  const visiblePills = showAllPills
+    ? activePillList
+    : activePillList.slice(0, MAX_COMPACT_PILLS);
+  const hiddenPillCount = Math.max(0, activePillList.length - MAX_COMPACT_PILLS);
+
+  const hasActiveFilters = Boolean(search.trim() || activeCategory || activeUseCase || activeSource);
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -12 }}
+      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+      className="space-y-7 sm:space-y-8 pb-20 pt-6"
+    >
+      {/* Hero Banner */}
+      <div className="relative py-10 px-5 sm:py-14 sm:px-8 md:px-12 rounded-[2rem] sm:rounded-[3rem] bg-[#0A0A0A] border border-white/5 overflow-hidden">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_85%_15%,rgba(255,107,0,0.12),transparent_50%)] pointer-events-none" />
+
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-8">
+          <div className="space-y-5 max-w-2xl">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-bold uppercase tracking-widest">
+              {badgeIcon}
+              <span>{badge}</span>
+            </div>
+            <h1 className="text-4xl md:text-6xl font-bold font-display text-white tracking-tight leading-[1.05]">
+              {title} <span className="text-primary">{accentWord}</span>
+            </h1>
+            <p className="text-lg text-text-secondary leading-relaxed">{description}</p>
           </div>
-          <h1 className="text-4xl md:text-6xl font-bold font-display text-white tracking-tight leading-[1.05]">
-            {title} <span className="text-primary">{accentWord}</span>
-          </h1>
-          <p className="text-lg text-text-secondary leading-relaxed">{description}</p>
-        </div>
 
-        <div className="w-full lg:w-96 relative group">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-secondary group-focus-within:text-primary transition-colors" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => onSearchChange(e.target.value)}
-            placeholder={searchPlaceholder}
-            className="w-full bg-white/5 border border-white/10 rounded-2xl py-3.5 pl-11 pr-4 text-sm text-white placeholder:text-text-secondary/60 focus:border-primary/40 focus:bg-white/[0.07] outline-none transition-all"
-          />
+          <div className="w-full lg:w-96 relative group">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-secondary group-focus-within:text-primary transition-colors" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => onSearchChange(e.target.value)}
+              placeholder={searchPlaceholder}
+              className="w-full bg-white/5 border border-white/10 rounded-2xl py-3.5 pl-11 pr-4 text-sm text-white placeholder:text-text-secondary/60 focus:border-primary/40 focus:bg-white/[0.07] outline-none transition-all"
+            />
+          </div>
         </div>
       </div>
-    </div>
 
-    {/* Optional Toolbar */}
-    {toolbar}
+      {/* Unified Filter Bar */}
+      <div className="space-y-3.5 pb-1">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          {/* Left: Browse Mode Switcher (when Use Cases exist) + Secondary Selects */}
+          <div className="flex flex-wrap items-center gap-2.5">
+            {hasUseCases && (
+              <div className="inline-flex items-center p-1 rounded-xl bg-card border border-white/10">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBrowseMode('category');
+                    setShowAllPills(false);
+                  }}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                    effectiveMode === 'category'
+                      ? 'bg-primary text-white shadow-sm'
+                      : 'text-text-secondary hover:text-white'
+                  }`}
+                >
+                  Categories
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBrowseMode('useCase');
+                    setShowAllPills(false);
+                  }}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                    effectiveMode === 'useCase'
+                      ? 'bg-primary text-white shadow-sm'
+                      : 'text-text-secondary hover:text-white'
+                  }`}
+                >
+                  <Target className="w-3.5 h-3.5" />
+                  <span>Use Cases</span>
+                </button>
+              </div>
+            )}
 
-    {/* Use Case Arrangement Strip */}
-    {useCases && useCases.length > 0 && onSelectUseCase && (
-      <div className="p-4 sm:p-5 rounded-2xl bg-card border border-white/5 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Target className="w-4 h-4 text-primary" />
-            <span className="text-xs font-bold uppercase tracking-widest text-white">
-              Arrange by Use Case
+            {hasUseCases && effectiveMode === 'category' && useCases && onSelectUseCase && (
+              <select
+                aria-label="Filter by Use Case"
+                value={activeUseCase || ''}
+                onChange={(e) => onSelectUseCase(e.target.value || null)}
+                className="filter-select px-3 py-2 rounded-xl bg-card border border-white/10 text-xs font-semibold text-white outline-none focus:border-primary/40 cursor-pointer max-w-[240px]"
+              >
+                <option value="">All Use Cases</option>
+                {useCases.map((uc) => (
+                  <option key={uc} value={uc}>
+                    {uc} {useCaseCounts?.[uc] !== undefined ? `(${useCaseCounts[uc].toLocaleString()})` : ''}
+                  </option>
+                ))}
+              </select>
+            )}
+
+            {hasUseCases && effectiveMode === 'useCase' && (
+              <select
+                aria-label="Filter by Category"
+                value={activeCategory || ''}
+                onChange={(e) => onSelectCategory(e.target.value || null)}
+                className="filter-select px-3 py-2 rounded-xl bg-card border border-white/10 text-xs font-semibold text-white outline-none focus:border-primary/40 cursor-pointer max-w-[220px]"
+              >
+                <option value="">All Categories</option>
+                {categories.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat} {categoryCounts?.[cat] !== undefined ? `(${categoryCounts[cat].toLocaleString()})` : ''}
+                  </option>
+                ))}
+              </select>
+            )}
+
+            {sources && sources.length > 0 && onSelectSource && (
+              <select
+                aria-label="Filter by Registry"
+                value={activeSource || ''}
+                onChange={(e) => onSelectSource(e.target.value || null)}
+                className="filter-select px-3 py-2 rounded-xl bg-card border border-white/10 text-xs font-semibold text-white outline-none focus:border-primary/40 cursor-pointer"
+              >
+                <option value="">
+                  All Registries {totalCount !== undefined ? `(${totalCount.toLocaleString()})` : ''}
+                </option>
+                {sources.map((src) => (
+                  <option key={src} value={src}>
+                    {src} {sourceCounts?.[src] !== undefined ? `(${sourceCounts[src].toLocaleString()})` : ''}
+                  </option>
+                ))}
+              </select>
+            )}
+          </div>
+
+          {/* Right: Count + Loading + Clear */}
+          <div className="flex items-center gap-3 ml-auto">
+            {isLoading && (
+              <span className="px-2.5 py-1 rounded-lg bg-primary/10 border border-primary/20 text-[11px] font-semibold text-primary animate-pulse">
+                Loading full catalog...
+              </span>
+            )}
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={() => {
+                  onSearchChange('');
+                  onSelectCategory(null);
+                  onSelectUseCase?.(null);
+                  onSelectSource?.(null);
+                  onResetFilters?.();
+                }}
+                className="text-xs font-semibold text-primary hover:underline"
+              >
+                Clear filters
+              </button>
+            )}
+            <span className="text-xs font-bold uppercase tracking-widest text-text-secondary">
+              {resultCount.toLocaleString()} {unitLabel}
             </span>
           </div>
-          {activeUseCase && (
-            <button
-              type="button"
-              onClick={() => onSelectUseCase(null)}
-              className="text-xs font-semibold text-primary hover:underline"
-            >
-              Clear Use Case
-            </button>
-          )}
         </div>
+
+        {/* Single Clean Row of Wrapping Pills for the Active Mode */}
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            onClick={() => onSelectUseCase(null)}
-            className={`category-pill text-xs ${!activeUseCase ? 'active' : ''}`}
+            onClick={() => handleSelectPill(null)}
+            className={`category-pill ${!activePillValue ? 'active' : ''}`}
           >
-            All Use Cases
+            All
           </button>
-          {useCases.map((uc) => (
+          {visiblePills.map((item) => (
             <button
-              key={uc}
+              key={item}
               type="button"
-              onClick={() => onSelectUseCase(activeUseCase === uc ? null : uc)}
-              className={`category-pill text-xs inline-flex items-center gap-1.5 ${
-                activeUseCase === uc ? 'active' : ''
+              onClick={() => handleSelectPill(activePillValue === item ? null : item)}
+              className={`category-pill inline-flex items-center gap-1.5 ${
+                activePillValue === item ? 'active' : ''
               }`}
             >
-              <span>{uc}</span>
-              {useCaseCounts?.[uc] !== undefined && (
+              <span>{item}</span>
+              {activePillCounts?.[item] !== undefined && (
                 <span className="text-[10px] opacity-75 font-mono">
-                  ({useCaseCounts[uc].toLocaleString()})
+                  {activePillCounts[item].toLocaleString()}
                 </span>
               )}
             </button>
           ))}
+          {hiddenPillCount > 0 && (
+            <button
+              type="button"
+              onClick={() => setShowAllPills((prev) => !prev)}
+              className="px-3 py-1.5 rounded-full text-xs font-semibold text-primary bg-primary/10 border border-primary/20 hover:bg-primary/15 transition-colors"
+            >
+              {showAllPills ? 'Show fewer' : `+${hiddenPillCount} more`}
+            </button>
+          )}
         </div>
       </div>
-    )}
 
-    {/* Category Pills */}
-    <div className="flex flex-wrap items-center justify-between gap-4">
-      <div className="flex items-center gap-2.5 overflow-x-auto py-1 custom-scrollbar">
-        <button
-          onClick={() => onSelectCategory(null)}
-          className={`category-pill ${!activeCategory ? 'active' : ''}`}
-        >
-          All Categories
-        </button>
-        {categories.map((cat) => (
-          <button
-            key={cat}
-            onClick={() => onSelectCategory(activeCategory === cat ? null : cat)}
-            className={`category-pill inline-flex items-center gap-1.5 whitespace-nowrap ${
-              activeCategory === cat ? 'active' : ''
-            }`}
-          >
-            <span>{cat}</span>
-            {categoryCounts?.[cat] !== undefined && (
-              <span className="text-[10px] opacity-75 font-mono">
-                {categoryCounts[cat].toLocaleString()}
-              </span>
-            )}
-          </button>
-        ))}
-      </div>
-      <span className="text-xs font-bold uppercase tracking-widest text-text-secondary">
-        {resultCount.toLocaleString()} {unitLabel}
-      </span>
-    </div>
-
-    {resultCount > 0 ? (
-      children
-    ) : (
-      <div className="p-16 rounded-[2.5rem] bg-card border border-white/5 text-center space-y-3">
-        <p className="text-lg font-bold text-white">No matching {unitLabel} found</p>
-        <p className="text-sm text-text-secondary">
-          Try clearing your search filter, use case, or choosing another category.
-        </p>
-      </div>
-    )}
-  </motion.div>
-);
+      {resultCount > 0 ? (
+        children
+      ) : (
+        <div className="p-16 rounded-[2.5rem] bg-card border border-white/5 text-center space-y-3">
+          <p className="text-lg font-bold text-white">No matching {unitLabel} found</p>
+          <p className="text-sm text-text-secondary">
+            Try clearing your search filter, use case, or choosing another category.
+          </p>
+        </div>
+      )}
+    </motion.div>
+  );
+};
 
 const matchesText = (query: string, fields: (string | string[] | undefined)[]) => {
   const q = query.trim().toLowerCase();
@@ -759,17 +871,6 @@ export const DesignMdCard: React.FC<{ item: DesignMdItem; onClick: () => void }>
 
 // -------------------- Dedicated Section Pages --------------------
 
-const SKILL_REGISTRIES = [
-  { name: 'SkillsLLM', url: 'https://skillsllm.com', note: 'Security-Vetted Index' },
-  { name: 'Skills Hub', url: 'https://skills-hub.ai', note: 'Open SKILL.md Registry' },
-  { name: 'UI Skills', url: 'https://www.ui-skills.com', note: 'UI & Motion Craft' },
-  { name: 'MCP Market', url: 'https://mcpmarket.com/tools/skills', note: 'Leaderboard & Utilities' },
-  { name: 'OpenAI Skills', url: 'https://github.com/openai/skills', note: 'Curated Codex Skills' },
-  { name: 'MCPServers.org', url: 'https://mcpservers.org/agent-skills', note: 'Agent Skills Directory' },
-  { name: 'Claude Marketplaces', url: 'https://claudemarketplaces.com/skills', note: 'Claude Code Plugins' },
-  { name: 'TasteSkill', url: 'https://www.tasteskill.dev', note: 'Frontend Design Taste' },
-] as const;
-
 export const SkillsPage: React.FC<{
   items: SkillItem[];
   isLoading?: boolean;
@@ -840,69 +941,14 @@ export const SkillsPage: React.FC<{
       useCaseCounts={useCaseCounts}
       activeUseCase={useCase}
       onSelectUseCase={setUseCase}
+      sources={sources}
+      sourceCounts={sourceCounts}
+      activeSource={sourceFilter}
+      onSelectSource={setSourceFilter}
+      totalCount={items.length}
+      isLoading={isLoading}
       resultCount={filtered.length}
       unitLabel="skills"
-      toolbar={
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-4 rounded-2xl bg-card border border-white/5">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-widest text-text-secondary mr-1">
-              Registry:
-            </span>
-            <button
-              type="button"
-              onClick={() => setSourceFilter(null)}
-              className={`px-3 py-1 rounded-lg text-xs font-bold border transition-all ${
-                !sourceFilter
-                  ? 'bg-primary/15 border-primary/30 text-primary'
-                  : 'bg-white/5 border-white/10 text-text-secondary hover:text-white'
-              }`}
-            >
-              All ({items.length.toLocaleString()})
-            </button>
-            {sources.map((src) => (
-              <button
-                key={src}
-                type="button"
-                onClick={() => setSourceFilter(sourceFilter === src ? null : src)}
-                className={`px-3 py-1 rounded-lg text-xs font-bold border transition-all inline-flex items-center gap-1.5 ${
-                  sourceFilter === src
-                    ? 'bg-primary/15 border-primary/30 text-primary'
-                    : 'bg-white/5 border-white/10 text-text-secondary hover:text-white'
-                }`}
-              >
-                <span>{src}</span>
-                <span className="text-[10px] opacity-75 font-mono">
-                  {sourceCounts[src].toLocaleString()}
-                </span>
-              </button>
-            ))}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {isLoading && (
-              <span className="px-2.5 py-1 rounded-lg bg-primary/10 border border-primary/20 text-[11px] font-semibold text-primary animate-pulse">
-                Loading full catalog...
-              </span>
-            )}
-            <span className="text-[11px] font-bold uppercase tracking-widest text-text-secondary">
-              Sources:
-            </span>
-            {SKILL_REGISTRIES.slice(0, 4).map((reg) => (
-              <a
-                key={reg.name}
-                href={reg.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/10 text-xs font-medium text-white/80 hover:text-primary hover:border-primary/30 transition-colors"
-                title={reg.note}
-              >
-                <span>{reg.name}</span>
-                <ExternalLink className="w-3 h-3" />
-              </a>
-            ))}
-          </div>
-        </div>
-      }
     >
       <PaginatedGrid
         items={filtered}
@@ -1030,65 +1076,13 @@ export const McpPage: React.FC<{
       useCaseCounts={useCaseCounts}
       activeUseCase={useCase}
       onSelectUseCase={setUseCase}
+      sources={sources}
+      sourceCounts={sourceCounts}
+      activeSource={sourceFilter}
+      onSelectSource={setSourceFilter}
+      totalCount={items.length}
       resultCount={filtered.length}
       unitLabel="MCP servers"
-      toolbar={
-        sources.length > 0 ? (
-          <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-2xl bg-card border border-white/5">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[11px] font-bold uppercase tracking-widest text-text-secondary mr-1">
-                Registry:
-              </span>
-              <button
-                type="button"
-                onClick={() => setSourceFilter(null)}
-                className={`px-3 py-1 rounded-lg text-xs font-bold border transition-all ${
-                  !sourceFilter
-                    ? 'bg-primary/15 border-primary/30 text-primary'
-                    : 'bg-white/5 border-white/10 text-text-secondary hover:text-white'
-                }`}
-              >
-                All ({items.length})
-              </button>
-              {sources.map((src) => (
-                <button
-                  key={src}
-                  type="button"
-                  onClick={() => setSourceFilter(sourceFilter === src ? null : src)}
-                  className={`px-3 py-1 rounded-lg text-xs font-bold border transition-all inline-flex items-center gap-1.5 ${
-                    sourceFilter === src
-                      ? 'bg-primary/15 border-primary/30 text-primary'
-                      : 'bg-white/5 border-white/10 text-text-secondary hover:text-white'
-                  }`}
-                >
-                  <span>{src}</span>
-                  <span className="text-[10px] opacity-75 font-mono">
-                    {sourceCounts[src]}
-                  </span>
-                </button>
-              ))}
-            </div>
-            <div className="flex items-center gap-2">
-              <a
-                href="https://mcpservers.org"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/10 text-xs font-medium text-white/80 hover:text-primary hover:border-primary/30 transition-colors"
-              >
-                MCPServers.org <ExternalLink className="w-3 h-3" />
-              </a>
-              <a
-                href="https://mcpmarket.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/10 text-xs font-medium text-white/80 hover:text-primary hover:border-primary/30 transition-colors"
-              >
-                MCP Market <ExternalLink className="w-3 h-3" />
-              </a>
-            </div>
-          </div>
-        ) : undefined
-      }
     >
       <PaginatedGrid
         items={filtered}
