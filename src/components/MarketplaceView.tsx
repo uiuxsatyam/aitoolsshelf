@@ -944,14 +944,14 @@ export const MarketplaceItemDetail: React.FC<{
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
         <div className="lg:col-span-2 space-y-8">
-          {/* Clean Unobstructed Cover Image */}
-          <div className="aspect-[16/9] rounded-3xl overflow-hidden border border-white/10 bg-white/5">
+          {/* Clean Uncropped Cover Image */}
+          <div className="detail-media-frame rounded-3xl overflow-hidden border border-white/10 bg-[#070B14]/60 p-2 sm:p-3 flex items-center justify-center">
             <img
               src={item.image}
               alt={item.title}
               referrerPolicy="no-referrer"
               onError={(e) => handleCoverError(e, item.logo)}
-              className="w-full h-full object-cover"
+              className="w-full h-auto max-h-[420px] object-contain rounded-2xl"
             />
           </div>
 

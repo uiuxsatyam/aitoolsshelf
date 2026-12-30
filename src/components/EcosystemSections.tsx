@@ -1548,11 +1548,11 @@ export const EcosystemItemDetailView: React.FC<{
       {selected.kind === 'templates' && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
           <div className="lg:col-span-2 space-y-8">
-            <div className="aspect-video rounded-[2.5rem] overflow-hidden border border-white/10">
+            <div className="detail-media-frame rounded-[2rem] overflow-hidden border border-white/10 bg-[#070B14]/60 p-2 sm:p-3 flex items-center justify-center">
               <img
                 src={selected.item.image}
                 alt={selected.item.title}
-                className="w-full h-full object-cover"
+                className="w-full h-auto max-h-[420px] object-contain rounded-2xl"
                 referrerPolicy="no-referrer"
               />
             </div>
@@ -1683,11 +1683,11 @@ export const EcosystemItemDetailView: React.FC<{
       {selected.kind === 'designmd' && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
           <div className="lg:col-span-2 space-y-8">
-            <div className="aspect-video rounded-[2.5rem] overflow-hidden border border-white/10 bg-white/5">
+            <div className="detail-media-frame rounded-[2rem] overflow-hidden border border-white/10 bg-[#070B14]/60 p-2 sm:p-3 flex items-center justify-center">
               <img
                 src={selected.item.thumbnail}
                 alt={selected.item.name}
-                className="w-full h-full object-cover"
+                className="w-full h-auto max-h-[420px] object-contain rounded-2xl"
                 referrerPolicy="no-referrer"
               />
             </div>
